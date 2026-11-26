@@ -6,11 +6,11 @@ import { pick } from '@/core/localized'
 import { missingKeys, type SurveyAnswers, type SurveySection } from '@/domain/survey/Survey'
 import { Note } from './common'
 
-function Scale({ name, value, onChange, from = 1, labels }: {
-  name: string; value: number | undefined; onChange: (v: number) => void; from?: number; labels?: [string, string]
+function Scale({ name, value, onChange, from = 1, to = 5, labels }: {
+  name: string; value: number | undefined; onChange: (v: number) => void; from?: number; to?: number; labels?: [string, string]
 }) {
   const { t } = useTranslation()
-  const values = Array.from({ length: 6 - from }, (_, i) => from + i)
+  const values = Array.from({ length: to - from + 1 }, (_, i) => from + i)
   return (
     <div className="scale-row">
       {labels && <span className="small muted">{labels[0]}</span>}
@@ -83,7 +83,8 @@ export function SurveyForm({ sections, onDone }: { sections: SurveySection[]; on
             }
             return <div key={it.id} className={`survey-item ${isMissing(it.id) ? 'missing' : ''}`}>{label}
               <Scale name={it.id} value={a[it.id] as number} onChange={v => set(it.id, v)} from={it.kind === 'part' ? 0 : 1}
-                labels={it.kind === 'scale' ? [t('survey.disagree'), t('survey.agree')]
+                to={it.kind === 'scale7' ? 7 : 5}
+                labels={it.kind === 'scale' || it.kind === 'scale7' ? [t('survey.disagree'), t('survey.agree')]
                   : it.kind === 'points' ? [t('survey.min'), t('survey.max')] : [t('survey.poor'), t('survey.excellent')]} /></div>
           })}
         </section>

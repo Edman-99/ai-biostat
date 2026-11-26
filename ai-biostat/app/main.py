@@ -320,11 +320,18 @@ SURVEY_KEY = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
 
 
 def sus_score(answers: dict):
-    """SUS (System Usability Scale): sus1..sus10 по шкале 1–5 → 0–100; None, если ответов не хватает."""
+    """Балл удобства 0–100 (столбец sus).
+    Преподаватели — SUS: sus1..sus10 по шкале 1–5.
+    Студенты (с v0.27.0, анкета ≤ 15 вопросов) — UMUX-Lite: umux1, umux2 по шкале 1–7, пересчёт в балл,
+    сопоставимый с SUS: 0,65 × UMUX-Lite + 22,9 (Lewis и др., 2013). None, если ответов не хватает."""
     vals = [answers.get(f"sus{i}") for i in range(1, 11)]
-    if any(not isinstance(v, int) or not 1 <= v <= 5 for v in vals):
-        return None
-    return sum((v - 1) if i % 2 == 0 else (5 - v) for i, v in enumerate(vals)) * 2.5
+    if all(isinstance(v, int) and 1 <= v <= 5 for v in vals):
+        return sum((v - 1) if i % 2 == 0 else (5 - v) for i, v in enumerate(vals)) * 2.5
+    u = [answers.get("umux1"), answers.get("umux2")]
+    if all(isinstance(v, int) and 1 <= v <= 7 for v in u):
+        raw = (u[0] - 1 + u[1] - 1) / 12 * 100
+        return round(0.65 * raw + 22.9, 1)
+    return None
 
 
 class SurveyIn(BaseModel):
@@ -348,8 +355,10 @@ def survey_submit(body: SurveyIn, user=Depends(current)):
             if not _survey_open(con, user["grp"]):
                 raise HTTPException(403, "Опросник ещё не открыт для вашей группы")
     if not a or len(a) > 80 or any(not isinstance(k, str) or not SURVEY_KEY.match(k) for k in a) or any(
-            not ((isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 5) or (isinstance(v, str) and len(v) <= 2000))
-            for v in a.values()):
+            # шкалы 0–5; UMUX-Lite (umux1, umux2) — 1–7
+            not ((isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= (7 if k.startswith("umux") else 5))
+                 or (isinstance(v, str) and len(v) <= 2000))
+            for k, v in a.items()):
         raise HTTPException(400, "Неверный формат ответов")
     sus = sus_score(a)
     with db.connect() as con:

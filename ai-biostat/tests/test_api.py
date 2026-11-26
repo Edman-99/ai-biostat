@@ -302,3 +302,20 @@ def test_custom_cases_builder_publish_and_visibility(monkeypatch):
     # перевод без ключа API — понятная ошибка
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     assert admin.post("/api/teacher/custom-cases/translate", json={"source": "ru", "target": "kk", "texts": {"a": "б"}}).status_code == 503
+
+
+def test_survey_umux_lite_score_for_students():
+    from app.main import sus_score
+    assert sus_score({"umux1": 7, "umux2": 7}) == 87.9           # 0.65 × 100 + 22.9
+    assert sus_score({"umux1": 1, "umux2": 1}) == 22.9
+    assert sus_score({"umux1": 4, "umux2": 9}) is None           # вне шкалы 1–7
+    assert sus_score({f"sus{i}": 5 if i % 2 else 1 for i in range(1, 11)}) == 100.0   # SUS преподавателя как раньше
+
+
+def test_survey_accepts_umux_scale_to_7():
+    make("T-80", "teacher"); make("P-80", "student", grp="UM1")
+    t, s = client("T-80"), client("P-80")
+    t.post("/api/teacher/survey/open", json={"group": "UM1", "open": True})
+    r = s.post("/api/survey", json={"answers": {"u1": 5, "umux1": 7, "umux2": 6}})
+    assert r.status_code == 200 and r.json()["sus"] == round(0.65 * (11 / 12 * 100) + 22.9, 1)
+    assert s.post("/api/survey", json={"answers": {"u1": 7}}).status_code == 400        # обычные шкалы — до 5

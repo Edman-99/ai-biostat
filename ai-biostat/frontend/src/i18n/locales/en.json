@@ -577,10 +577,10 @@
   },
   "surveyTab": {
    "eyebrow": "Feedback",
-   "intro": "Open the survey (SUS usability, course parts, before/now self-assessment, open questions) for a group at the end of the pilot. Students will see an invitation on their home page.",
+   "intro": "Open the survey (15 questions: rating the method, ease of use, “before/now” self-assessment, open questions) to a group at the end of the pilot. Students will see an invitation on the home page.",
    "export": "Survey answers",
    "answered": "Answered",
-   "sus": "Mean SUS (0–100)",
+   "sus": "Ease of use, SUS score (0–100)",
    "openBtn": "Open survey",
    "myTitle": "Your teacher questionnaire",
    "myLead": "Rate the usability of the panel and its sections — about 3 minutes.",
@@ -588,7 +588,7 @@
    "myStart": "Fill in",
    "myAgain": "Change answers",
    "back": "Back",
-   "note": "SUS of 68 or more means above-average usability, 80 or more is good. The export has answers by column and the SUS score for each participant."
+   "note": "Ease of use: for students — UMUX-Lite (2 questions) converted to the SUS scale; for teachers — the full SUS. 68 and above is above average, 80 and above is good. The export has answers by column and the score for each participant."
   },
   "allCases": {
    "title": "All pilot cases by programme",
@@ -1109,7 +1109,7 @@
   "eyebrow": "Feedback",
   "title": "Course survey",
   "inviteTitle": "Your teacher has opened the course survey",
-  "inviteText": "About 10 minutes. Your answers help improve the course; they are stored only by participant code.",
+  "inviteText": "15 questions, about 5 minutes. Your answers will help improve the course; they are stored only under your participant code.",
   "start": "Take the survey",
   "lead": "Please answer honestly — there are no right or wrong answers. Answers are stored only by participant code.",
   "section": {
@@ -1117,16 +1117,16 @@
    "parts": "Parts of the course",
    "self": "Your skills: before the course and now",
    "open": "Your opinion",
-   "formA": "Evaluation of the learning technology",
-   "formB": "Effectiveness of the teaching method"
+   "uni": "Rating the teaching method",
+   "umux": "Ease of use"
   },
   "hint": {
    "sus": "1 — strongly disagree, 5 — strongly agree.",
    "parts": "How useful was each part: 1 — not useful at all, 5 — very useful. “—” — did not use it.",
    "self": "Rate yourself from 1 to 5: your level before the course and now.",
    "open": "Optional, but very valuable to us.",
-   "formA": "Please rate the effectiveness of the new educational technology AI-Biostat (simulation-based biostatistics learning with AI). Choose “Yes” or “No”.",
-   "formB": "Rate the effectiveness of case-based learning (CBL) on a 5-point scale (5 — maximum, 1 — minimum)."
+   "uni": "Rate case-based learning in AI-Biostat from 1 (minimum) to 5 (maximum). In the last question: 1 — very easy, 5 — very difficult.",
+   "umux": "1 — strongly disagree, 7 — strongly agree."
   },
   "disagree": "disagree",
   "agree": "agree",

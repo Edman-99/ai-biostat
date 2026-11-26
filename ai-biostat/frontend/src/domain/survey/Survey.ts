@@ -13,9 +13,9 @@ import type { Localized } from '@/core/localized'
 type Tri = [ru: string, kk: string, en: string]
 const L = ([ru, kk, en]: Tri): Localized => ({ ru, kk, en })
 
-export type ItemKind = 'scale' | 'part' | 'prepost' | 'open' | 'yesno' | 'points'
+export type ItemKind = 'scale' | 'scale7' | 'part' | 'prepost' | 'open' | 'yesno' | 'points'
 export interface SurveyItem { id: string; kind: ItemKind; text: Localized }
-export interface SurveySection { id: 'formA' | 'formB' | 'sus' | 'parts' | 'self' | 'open'; items: SurveyItem[] }
+export interface SurveySection { id: 'uni' | 'umux' | 'sus' | 'parts' | 'self' | 'open'; items: SurveyItem[] }
 
 const item = (id: string, kind: ItemKind, t: Tri): SurveyItem => ({ id, kind, text: L(t) })
 
@@ -33,22 +33,6 @@ const SUS: Tri[] = [
 ]
 const susSection: SurveySection = { id: 'sus', items: SUS.map((t, i) => item(`sus${i + 1}`, 'scale', t)) }
 
-/** Анкета 1 — «Анкета обратной связи для обучающихся» (Да/Нет). */
-const FORM_A: Tri[] = [
-  ['Практическая значимость материала', 'Материалдың практикалық маңыздылығы', 'Practical relevance of the material'],
-  ['Доступность восприятия учебного материала', 'Оқу материалын қабылдаудың қолжетімділігі', 'Accessibility of the learning material'],
-  ['Развитие творческого мышления студентов', 'Студенттердің шығармашылық ойлауын дамыту', 'Development of students’ creative thinking'],
-  ['Способствует саморазвитию и самообразованию', 'Өзін-өзі дамытуға және өздігінен білім алуға ықпал етеді', 'Promotes self-development and self-education'],
-  ['Снятие психологической инерции у студента', 'Студенттің психологиялық инерциясын жою', 'Overcoming the student’s psychological inertia'],
-  ['Критическое осмысление учебного материала', 'Оқу материалын сыни тұрғыдан түсіну', 'Critical understanding of the learning material'],
-  ['Соответствие содержания занятия/лекции современным данным по специальности', 'Сабақ/дәріс мазмұнының мамандық бойынша заманауи деректерге сәйкестігі', 'The content of the class/lecture matches current data in the specialty'],
-  ['Качество преподавания материала', 'Материалды оқыту сапасы', 'Quality of teaching the material'],
-  ['Доступность изложения материала', 'Материалды баяндаудың түсініктілігі', 'Clarity of the presentation of the material'],
-  ['Возможность проконсультироваться с преподавателем', 'Оқытушыдан кеңес алу мүмкіндігі', 'Opportunity to consult the teacher'],
-  ['Достаточность и соответствие объёма содержания обучения Вашим ожиданиям', 'Оқыту мазмұны көлемінің жеткіліктілігі және Сіздің күтулеріңізге сәйкестігі', 'Sufficiency of the content and how well it meets your expectations'],
-  ['Трудности в освоении материала', 'Материалды меңгерудегі қиындықтар', 'Difficulties in mastering the material'],
-]
-
 /** Анкета 2 — «Анкета обратной связи 2025» (CBL), 1–5 баллов. Вопрос 12: 1 — очень легко, 5 — очень сложно. */
 const FORM_B: Tri[] = [
   ['Технология и материал пригодятся Вам в профессии?', 'Сіздің мамандығыңызға технология мен материал көмектесті ме?', 'Will the technology and material be useful to you in your profession?'],
@@ -63,6 +47,15 @@ const FORM_B: Tri[] = [
   ['Была ли у Вас возможность при выполнении заданий проконсультироваться с преподавателем?', 'Сабақ тапсырмаларын орындау барысында оқытушыдан кеңес алу мүмкіндігі болды ма?', 'Have you had the opportunity to consult a teacher when completing assignments?'],
   ['Соответствуют ли объём материала и данная методика обучения Вашим ожиданиям?', 'Бұл оқыту әдістемесінің материал көлемі Сіздің күткеніңізге сәйкес келе ме?', 'Do the volume of the material and this teaching method meet your expectations?'],
   ['Были ли трудности в освоении материала? (1 балл — было очень легко, 5 баллов — было очень сложно)', 'Материалды меңгеру кезінде қиындықтар болды ма? (1 ұпай — өте оңай болды, 5 ұпай — өте қиын болды)', 'Were there any difficulties in mastering the material? (1 point — very easy, 5 points — very difficult)'],
+]
+
+/**
+ * UMUX-Lite (Lewis и др., 2013) — 2 вопроса об удобстве вместо 10 вопросов SUS (решение автора 26.11.2026: опросник
+ * не больше 15 вопросов). Шкала 1–7; сервер пересчитывает в балл, сопоставимый с SUS: 0,65 × UMUX-Lite + 22,9.
+ */
+const UMUX: Tri[] = [
+  ['Возможности системы AI-Biostat соответствуют моим потребностям в обучении.', 'AI-Biostat жүйесінің мүмкіндіктері менің оқу қажеттіліктеріме сәйкес келеді.', 'AI-Biostat’s capabilities meet my learning requirements.'],
+  ['Системой AI-Biostat легко пользоваться.', 'AI-Biostat жүйесін пайдалану оңай.', 'AI-Biostat is easy to use.'],
 ]
 
 const SELF: SurveySection = {
@@ -80,17 +73,19 @@ const LEARNER_OPEN: SurveySection = {
   id: 'open',
   items: [
     item('open_unclear', 'open', ['Укажите вопросы, которые остались неясными', 'Түсініксіз болған сұрақтарды көрсетіңіз', 'Specify the questions that remained unclear']),
-    item('open_facts', 'open', ['Отметьте, пожалуйста, 3 ценных факта, которые Вы узнали', 'Сіз білген 3 құнды фактіні белгілеңіз', 'Please note 3 valuable facts that you learned']),
     item('open_advantages', 'open', ['Перечислите главные достоинства данного метода обучения (что помогает Вам учиться?)', 'Берілген оқу әдістемесінің негізгі жетістіктерін көрсетіңіз (оқуға не көмектеседі?)', 'List the main advantages of this teaching method (what helps you learn?)']),
     item('open_improve', 'open', ['Ваши предложения: какие изменения улучшат методику обучения?', 'Ұсыныстарыңыз: оқыту әдістемесін жақсарту үшін қандай өзгерістер жасауға болады?', 'Your suggestions: what changes would improve the teaching method?']),
-    item('open_opinion', 'open', ['Ваше мнение о данной методике', 'Бұл әдіс туралы Сіздің пікіріңіз', 'Your opinion about this technique']),
   ],
 }
 
+/**
+ * Анкета студента — 15 вопросов (решение автора 26.11.2026): 6 из анкеты университета (CBL, 1–5; анкета 1 «Да/Нет»
+ * совпадает с ней по смыслу), UMUX-Lite (2), самооценка «до/сейчас» (4), открытые (3).
+ */
+const UNI_ITEMS = [0, 1, 2, 3, 10, 11]       // практическая значимость, доступность, систематизация, саморазвитие, ожидания, трудность (обратный)
 export const LEARNER_SURVEY: SurveySection[] = [
-  { id: 'formA', items: FORM_A.map((t, i) => item(`fa${i + 1}`, 'yesno', t)) },
-  { id: 'formB', items: FORM_B.map((t, i) => item(`fb${i + 1}`, 'points', t)) },
-  susSection,
+  { id: 'uni', items: UNI_ITEMS.map((k, i) => item(`u${i + 1}`, 'points', FORM_B[k])) },
+  { id: 'umux', items: UMUX.map((t, i) => item(`umux${i + 1}`, 'scale7', t)) },
   SELF,
   LEARNER_OPEN,
 ]
@@ -103,15 +98,12 @@ export const TEACHER_SURVEY: SurveySection[] = [
       item('tpart_review', 'part', ['Проверка работ и оспаривания', 'Жұмыстарды тексеру және даулау', 'Reviewing work and disputes']),
       item('tpart_analytics', 'part', ['Аналитика группы', 'Топ аналитикасы', 'Group analytics']),
       item('tpart_participants', 'part', ['Участники, пароли и выгрузка', 'Қатысушылар, құпиясөздер және жүктеу', 'Participants, passwords and export']),
-      item('tpart_editor', 'part', ['Редактор кейсов', 'Кейс редакторы', 'Case editor']),
-      item('tpart_diag', 'part', ['Управление диагностикой и опросником', 'Диагностика мен сауалнаманы басқару', 'Managing the diagnostic and the survey']),
     ],
   },
   {
     id: 'open',
     items: [
       item('open_liked', 'open', ['Что понравилось больше всего?', 'Сізге не бәрінен көп ұнады?', 'What did you like most?']),
-      item('open_hindered', 'open', ['Что мешало или было трудным?', 'Не кедергі болды немесе қиын болды?', 'What got in the way or was difficult?']),
       item('open_improve', 'open', ['Что улучшить в первую очередь?', 'Ең алдымен нені жақсарту керек?', 'What should be improved first?']),
     ],
   },
