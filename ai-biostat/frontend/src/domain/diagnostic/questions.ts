@@ -2,7 +2,8 @@ import type { Localized } from '@/core/localized'
 import type { Block, DiagnosticQuestion } from './Diagnostic'
 
 /**
- * Диагностика пилота: два параллельных варианта по 20 вопросов (А — входная, Б — итоговая).
+ * Диагностика пилота: два параллельных варианта (А — входная, Б — итоговая). Написано по 20 вопросов,
+ * в пилоте используется 10 из них (SHORT_SET внизу файла).
  * Вопрос N варианта А и вопрос N варианта Б проверяют одно и то же умение на разном материале
  * одинаковой сложности. По 5 вопросов на компетенцию (вопросы 1–5 данные, 6–10 методы,
  * 11–15 интерпретация, 16–20 работа с ИИ). Написано Claude 17.11.2026 (исходный файл
@@ -73,7 +74,7 @@ const CORREL: Tri[] = [
   ['Корреляция Пирсона', 'Пирсон корреляциясы', 'Pearson correlation'],
 ]
 
-export const DIAGNOSTIC_A: DiagnosticQuestion[] = [
+export const DIAGNOSTIC_A_FULL: DiagnosticQuestion[] = [
   // ---------- работа с данными ----------
   q(DATA, ['Стадия ВИЧ-инфекции (1, 2, 3, 4) — это какая переменная?', 'АИТВ-инфекциясының сатысы (1, 2, 3, 4) — бұл қандай айнымалы?', 'HIV infection stage (1, 2, 3, 4) is what kind of variable?'], VAR_TYPES, 1),
   q(DATA, ['Группа крови (O, A, B, AB) — это какая переменная?', 'Қан тобы (O, A, B, AB) — бұл қандай айнымалы?', 'Blood group (O, A, B, AB) is what kind of variable?'], VAR_TYPES, 2),
@@ -148,7 +149,7 @@ export const DIAGNOSTIC_A: DiagnosticQuestion[] = [
   ], 3),
 ]
 
-export const DIAGNOSTIC_B: DiagnosticQuestion[] = [
+export const DIAGNOSTIC_B_FULL: DiagnosticQuestion[] = [
   // ---------- работа с данными ----------
   q(DATA, ['Степень тяжести состояния (лёгкая, средняя, тяжёлая) — это какая переменная?', 'Жағдайдың ауырлық дәрежесі (жеңіл, орташа, ауыр) — бұл қандай айнымалы?', 'Severity of condition (mild, moderate, severe) is what kind of variable?'], VAR_TYPES, 1),
   q(DATA, ['Семейное положение (не женат/не замужем, в браке, в разводе, вдовец/вдова) — это какая переменная?', 'Отбасылық жағдайы (некеде емес, некеде, ажырасқан, жесір) — бұл қандай айнымалы?', 'Marital status (single, married, divorced, widowed) is what kind of variable?'], VAR_TYPES, 2),
@@ -222,3 +223,12 @@ export const DIAGNOSTIC_B: DiagnosticQuestion[] = [
     ['Отказаться: сначала обезличить данные (убрать ИИН, ФИО, даты рождения)', 'Бас тарту: алдымен деректерді иесіздендіру (ЖСН, аты-жөні, туған күнін алып тастау)', 'Refuse: de-identify the data first (remove ID numbers, names, dates of birth)'],
   ], 3),
 ]
+
+/**
+ * Пилотная версия — 10 вопросов (решение автора 26.11.2026: 20 слишком много). Одни и те же номера в А и Б,
+ * поэтому пары N↔N сохраняются: данные 2, методы 3, интерпретация 3, ИИ 2.
+ * Полные наборы оставлены: по ним считаются ответы тех, кто уже прошёл диагностику из 20 вопросов.
+ */
+export const SHORT_SET = [0, 2, 5, 6, 8, 10, 11, 14, 15, 19]
+export const DIAGNOSTIC_A: DiagnosticQuestion[] = SHORT_SET.map(i => DIAGNOSTIC_A_FULL[i])
+export const DIAGNOSTIC_B: DiagnosticQuestion[] = SHORT_SET.map(i => DIAGNOSTIC_B_FULL[i])

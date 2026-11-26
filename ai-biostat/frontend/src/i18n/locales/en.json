@@ -80,13 +80,13 @@
   "exitHeader": "Final diagnostic · {{block}}",
   "exitEyebrow": "Final diagnostic · variant B",
   "exitOpenTitle": "Your teacher has opened the final diagnostic",
-  "exitOpenText": "20 questions like at the start, but different ones. Afterwards you will see how your results have changed.",
+  "exitOpenText": "10 questions like at the start, but different ones. Afterwards you will see how your results have changed.",
   "exitStart": "Take the final diagnostic",
   "compareTitle": "Your results: before and after",
   "compareLead": "Entry (variant A) and final (variant B) diagnostic across the four competencies.",
   "entry": "Entry diagnostic",
   "exit": "Final diagnostic",
-  "total": "Correct answers: {{a}} of {{n}} → {{b}} of {{n}}",
+  "total": "Correct answers: {{a}} of {{na}} → {{b}} of {{nb}}",
   "exitDone": "Final diagnostic completed. Thank you for taking part in the pilot!"
  },
  "home": {

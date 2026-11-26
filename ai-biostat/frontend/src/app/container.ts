@@ -11,7 +11,7 @@ import { GradeScale } from '@/domain/grading/GradeScale'
 import { CaseScorer } from '@/domain/scoring/CaseScorer'
 import { DebriefBuilder } from '@/domain/scoring/DebriefBuilder'
 import { DiagnosticEvaluator } from '@/domain/diagnostic/Diagnostic'
-import { DIAGNOSTIC_A, DIAGNOSTIC_B } from '@/domain/diagnostic/questions'
+import { DIAGNOSTIC_A, DIAGNOSTIC_A_FULL, DIAGNOSTIC_B, DIAGNOSTIC_B_FULL } from '@/domain/diagnostic/questions'
 import { SimulatedCodeRunner } from '@/domain/code/SimulatedCodeRunner'
 import { BrowserCodeRunner } from '@/domain/code/BrowserCodeRunner'
 import { PyodideEngine } from '@/core/runtime/PyodideEngine'
@@ -63,7 +63,7 @@ export function createServices(): Services {
   const progressApi = new ProgressApi(http)
   const language = new LanguageService(i18n)
   const aiCheck = new AiCheckEvaluator()
-  const diagnostic = new DiagnosticEvaluator(DIAGNOSTIC_A, 'A')
+  const diagnostic = new DiagnosticEvaluator(DIAGNOSTIC_A, 'A', DIAGNOSTIC_A_FULL)
   const caseEdits = new CaseEditsService(http, cases)
   return {
     aiCheck,
@@ -84,7 +84,7 @@ export function createServices(): Services {
     debrief: new DebriefBuilder(),
     diagnostic,
     caseEdits,
-    exitDiagnostic: new DiagnosticEvaluator(DIAGNOSTIC_B, 'B'),
+    exitDiagnostic: new DiagnosticEvaluator(DIAGNOSTIC_B, 'B', DIAGNOSTIC_B_FULL),
     // настоящий R/Python в браузере; если не загрузится — имитация с пометкой
     codeRunner: new BrowserCodeRunner({ Python: new PyodideEngine(), R: new WebREngine() }, new SimulatedCodeRunner()),
   }

@@ -54,7 +54,8 @@ export function DiagnosticResultScreen() {
               </div>
               <div className="legend"><span><i className="l-entry" />{t('diag.entry')}</span><span><i className="l-now" />{t('diag.exit')}</span></div>
               <p style={{ marginTop: 14, marginBottom: 0 }}><b>{t('diag.total', {
-                a: diagnostic.score(diag.answers), b: exitDiagnostic.score(exit.answers), n: diagnostic.count,
+                a: diagnostic.score(diag.answers), b: exitDiagnostic.score(exit.answers),
+                na: diagnostic.total(diag.answers), nb: exitDiagnostic.total(exit.answers),
               })}</b></p>
             </div>
             <Note kind="ok">{t('diag.exitDone')}</Note>

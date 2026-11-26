@@ -22,20 +22,33 @@ export const DEFAULT_PCT: Record<string, number> = { 'Биостатистика
 
 /**
  * Подсчёт диагностики: % верных ответов в каждой компетенции. Вопросы — domain/diagnostic/questions.ts
- * (вариант А — входная, Б — итоговая; по 5 вопросов на компетенцию).
+ * (вариант А — входная, Б — итоговая; 10 вопросов по четырём компетенциям).
  */
 export class DiagnosticEvaluator {
-  constructor(private questions: DiagnosticQuestion[], readonly variant: 'A' | 'B' = 'A') {}
+  /** legacy — полный набор из 20 вопросов: по нему считаются ответы тех, кто прошёл диагностику до сокращения. */
+  constructor(private questions: DiagnosticQuestion[], readonly variant: 'A' | 'B' = 'A',
+              private legacy: DiagnosticQuestion[] = []) {}
 
   get count() { return this.questions.length }
   question(i: number) { return this.questions[i] }
 
+  /** Набор вопросов, на который даны эти ответы (текущий или старый полный). */
+  private setFor(answers: unknown[] | undefined): DiagnosticQuestion[] {
+    return this.legacy.length && answers?.length === this.legacy.length ? this.legacy : this.questions
+  }
+
+  /** Сколько вопросов было в пройденной диагностике (10 — сейчас, 20 — у прошедших раньше). */
+  total(answers: unknown[] | undefined): number { return this.setFor(answers).length }
+
   /** Ответы сохранены для этого набора вопросов? (иначе — старое демо из 4 вопросов, проходить заново) */
-  matches(answers: unknown[] | undefined): boolean { return Array.isArray(answers) && answers.length === this.count }
+  matches(answers: unknown[] | undefined): boolean {
+    return Array.isArray(answers) && (answers.length === this.count || (this.legacy.length > 0 && answers.length === this.legacy.length))
+  }
 
   percentages(answers: (number | null)[]): Record<string, number> {
+    const questions = this.setFor(answers)
     return Object.fromEntries(BLOCK_ORDER.map(block => {
-      const items = this.questions.map((q, i) => ({ q, i })).filter(x => x.q.block === block)
+      const items = questions.map((q, i) => ({ q, i })).filter(x => x.q.block === block)
       const right = items.filter(({ q, i }) => answers[i] === q.answer).length
       return [block, items.length ? Math.round(right / items.length * 100) : 0]
     }))
@@ -43,7 +56,7 @@ export class DiagnosticEvaluator {
 
   /** Всего верных ответов (для выгрузки и сравнения «до/после»). */
   score(answers: (number | null)[]): number {
-    return this.questions.filter((q, i) => answers[i] === q.answer).length
+    return this.setFor(answers).filter((q, i) => answers[i] === q.answer).length
   }
 
   weakest(pct: Record<string, number>): string {
