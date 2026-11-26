@@ -1,27 +1,64 @@
 import { useTranslation } from 'react-i18next'
 import { Fragment } from 'react'
+import { useAppState } from '@/app/ServicesContext'
 import type { VarType } from '@/domain/cases/CaseDefinition'
+import { Note } from '@/ui/common'
 import { useCaseSession } from '../CaseSession'
 import { StepFooter } from '../StepFooter'
 
 const TYPES: VarType[] = ['q', 'n', 'o', 'b', 'id']
 
+interface GuideItem { name: string; def: string; ex: string }
+
+/** Памятка: типы переменных с примерами и что такое исход (открыта сразу — студенты путались). */
+function TypesGuide() {
+  const { t } = useTranslation()
+  const items = t('step3.guide', { returnObjects: true }) as GuideItem[]
+  return (
+    <details className="panel types-guide" open>
+      <summary><b>{t('step3.guideTitle')}</b></summary>
+      <dl>
+        {items.map(it => (
+          <Fragment key={it.name}>
+            <dt>{it.name}</dt>
+            <dd>{it.def} <span className="muted">{t('step3.example')}: {it.ex}</span></dd>
+          </Fragment>
+        ))}
+      </dl>
+      <p style={{ margin: '12px 0 0' }}><b>{t('step3.outcomeTitle')}.</b> {t('step3.outcomeText')}</p>
+    </details>
+  )
+}
+
 export function Step3Types() {
   const { t } = useTranslation()
   const { def, progress: c, level, patch, go } = useCaseSession()
+  // преподаватель смотрит кейс в предпросмотре — ему показываем правильные ответы
+  const isTeacher = useAppState().me?.role === 'teacher'
   const ro = c.locked
   const vars = def.variables
   const done = vars.filter(v => c.types[v.key]).length
+  const outcomes = [def.outcome, ...(def.outcomeAlso ?? [])]
 
   return (
     <>
       <h2>{t('step3.title')}</h2>
       <p>{t('step3.intro')}</p>
+      <TypesGuide />
+      {isTeacher && <Note kind="ok">{t('step3.keyNote')}</Note>}
       <div className="types">
         <span className="h">{t('step3.variable')}</span><span className="h">{t('step3.type')}</span><span className="h">{t('step3.outcome')}</span>
         {vars.map(v => (
           <Fragment key={v.key}>
-            <span><code>{v.key}</code> <span className="muted small">{v.label}</span></span>
+            <span>
+              <code>{v.key}</code> <span className="muted small">{v.label}</span>
+              {isTeacher && (
+                <span className="type-key small">
+                  ✓ {t('step3.key', { type: [v.expected, ...(v.accepted ?? [])].map(k => t(`step3.types.${k}`)).join(' / ') })}
+                  {outcomes.includes(v.key) && <> · <b>{t('step3.keyOutcome')}</b></>}
+                </span>
+              )}
+            </span>
             <select className="t" disabled={ro} aria-label={t('step3.typeAria', { label: v.label })} value={c.types[v.key] || ''}
               onChange={e => patch({ types: { ...c.types, [v.key]: e.target.value } })}>
               <option value="">{t('step3.choose')}</option>

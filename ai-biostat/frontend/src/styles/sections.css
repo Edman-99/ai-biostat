@@ -262,7 +262,8 @@ h1.serif{font-size:34px; line-height:1.15}
 /* Защита от снимков экрана у студентов (ui/ScreenGuard.tsx) */
 html.screen-guard body{-webkit-user-select:none; user-select:none}
 html.screen-guard input, html.screen-guard textarea{-webkit-user-select:text; user-select:text}
-.guard-watermark{position:fixed; inset:0; pointer-events:none; z-index:9990; opacity:.16; background-repeat:repeat}
+.guard-watermark{position:fixed; inset:0; pointer-events:none; z-index:9990; opacity:.2; background-repeat:repeat}
+@media (max-width:600px){ .guard-watermark{background-size:240px 150px} }
 .guard-shield{position:fixed; inset:0; z-index:9999; background:#000; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; gap:6px; font-size:18px}
 .guard-shield .small{color:#bbb; font-size:14px}
 @media print{
@@ -272,3 +273,12 @@ html.screen-guard input, html.screen-guard textarea{-webkit-user-select:text; us
 
 /* версия под логотипом бокового меню (видна и в мобильном меню ☰) */
 .side-ver{font-style:normal; font-size:11px; font-weight:500; color:var(--side-ink-2); border:1px solid currentColor; border-radius:6px; padding:0 6px; margin-left:6px; vertical-align:2px; font-variant-numeric:tabular-nums}
+
+/* шаг 3: памятка по типам переменных и ключ для преподавателя */
+.types-guide{margin:4px 0 16px; padding:14px 18px}
+.types-guide > summary{cursor:pointer}
+.types-guide dl{display:grid; grid-template-columns:minmax(180px,260px) 1fr; gap:8px 16px; margin:12px 0 0}
+.types-guide dt{font-weight:600}
+.types-guide dd{margin:0}
+.type-key{display:block; color:var(--ok, var(--accent)); margin-top:2px}
+@media (max-width:600px){ .types-guide dl{grid-template-columns:1fr; gap:2px} .types-guide dd{margin-bottom:8px} }

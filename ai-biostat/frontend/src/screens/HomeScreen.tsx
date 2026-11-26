@@ -32,7 +32,8 @@ export function HomeScreen() {
   const pct = diag.pct || DEFAULT_PCT
   const results = useCaseResults()
   // продолжить начатый кейс; если таких нет — первый ещё не пройденный наполненный кейс
-  const current = results.find(r => r.status === 'progress') ?? results.find(r => r.status === 'new')
+  const open = results.filter(r => !r.locked)
+  const current = open.find(r => r.status === 'progress') ?? open.find(r => r.status === 'new')
   const roleWord = t(me?.role === 'specialist' ? 'common.specialist' : 'common.student')
 
   return (

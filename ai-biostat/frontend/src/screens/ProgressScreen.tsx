@@ -74,12 +74,13 @@ export function ProgressScreen() {
       <h2 style={{ marginTop: 26 }}>{t('progress.casesTitle')}</h2>
       <div className="cases">
         {results.map(r => (
-          <button key={r.entry.id} className={`case ${r.status === 'empty' ? 'locked' : ''}`} aria-disabled={r.status === 'empty' || undefined}
-            onClick={() => r.status !== 'empty' && app.openCase(r.entry.id)}>
+          <button key={r.entry.id} className={`case ${r.status === 'empty' || r.locked ? 'locked' : ''}`} aria-disabled={r.status === 'empty' || r.locked || undefined}
+            onClick={() => r.status !== 'empty' && !r.locked && app.openCase(r.entry.id)}>
             <span className="n">{no(r.entry.id)}</span>
             <span><b>{pick(r.entry.title, lang)}</b><br />
               <span className="small muted">{
-                r.status === 'done' && r.sheet && r.grade ? t('progress.caseDone', { score: r.sheet.total, grade: r.grade.letter })
+                r.locked ? `🔒 ${t('casesPage.lockedFirst')}`
+                : r.status === 'done' && r.sheet && r.grade ? t('progress.caseDone', { score: r.sheet.total, grade: r.grade.letter })
                   : r.status === 'progress' ? t('casesPage.status.progress', { n: r.progress?.step ?? 1 })
                     : r.status === 'new' ? t('casesPage.status.new') : t('home.notFilled')}</span></span>
             <span className="tag">{t(`home.level.${r.entry.level}`)}</span>

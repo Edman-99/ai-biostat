@@ -183,10 +183,10 @@
  },
  "step3": {
   "title": "Step 3. Variable types",
-  "intro": "Set the type of each variable and mark the outcome — what we are explaining.",
+  "intro": "For each variable (table column) choose its type and mark one variable as the outcome. Not sure? Open the guide below.",
   "variable": "Variable",
   "type": "Type",
-  "outcome": "Outcome",
+  "outcome": "Outcome?",
   "outcomeRadio": "outcome",
   "choose": "— choose —",
   "other": "Other (with justification)",
@@ -198,8 +198,42 @@
    "n": "Categorical nominal",
    "o": "Ordinal",
    "b": "Categorical binary",
-   "id": "Identifier"
-  }
+   "id": "Identifier (ID)"
+  },
+  "guideTitle": "Guide: variable types and what the outcome is",
+  "guide": [
+   {
+    "name": "Quantitative",
+    "def": "Numbers that are measured or counted; a mean can be calculated.",
+    "ex": "age, blood pressure, viral load, BMI"
+   },
+   {
+    "name": "Categorical nominal",
+    "def": "Groups with no natural order.",
+    "ex": "sex, region, blood group, employment type"
+   },
+   {
+    "name": "Ordinal",
+    "def": "Categories with a “lower — higher” order, but unequal distances between them.",
+    "ex": "disease stage 1–4; severity: mild / moderate / severe"
+   },
+   {
+    "name": "Categorical binary",
+    "def": "Only two values, usually 0 and 1 (no / yes).",
+    "ex": "ill / healthy, smoker / non-smoker, vaccinated / not"
+   },
+   {
+    "name": "Identifier (ID)",
+    "def": "A record number. Used to find a row; not used in the analysis.",
+    "ex": "patient id, questionnaire number"
+   }
+  ],
+  "outcomeTitle": "What the outcome is",
+  "outcomeText": "The outcome is the main variable of the case: what we compare between groups or explain (the dependent variable). Other variables are factors (exposure) that may affect the outcome, and descriptive ones (age, sex). Tip: re-read the case goal in step 1 — the outcome is usually in the question “is the factor associated with …?”. Mark exactly one outcome.",
+  "key": "Correct: {{type}}",
+  "keyOutcome": "this is the outcome",
+  "keyNote": "Correct answers are visible to the teacher only (preview).",
+  "example": "e.g."
  },
  "step4": {
   "title": "Step 4. Research question",
@@ -634,7 +668,8 @@
    "recommended": "Recommended",
    "progress": "Step {{n}} of 10",
    "done": "Completed"
-  }
+  },
+  "lockedFirst": "Opens after you complete Case 1"
  },
  "tutorPage": {
   "eyebrow": "Socratic dialogue",

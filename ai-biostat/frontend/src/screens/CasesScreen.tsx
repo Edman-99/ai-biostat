@@ -13,7 +13,7 @@ function CaseCard({ r, featured }: { r: CaseResult; featured: boolean }) {
   const lang = useLang()
   const { app } = useServices()
   const { label } = useCaseLabel()
-  const open = r.status !== 'empty'
+  const open = r.status !== 'empty' && !r.locked
   const status = {
     empty: t('casesPage.status.empty'),
     new: featured ? t('casesPage.status.recommended') : t('casesPage.status.new'),
@@ -35,7 +35,7 @@ function CaseCard({ r, featured }: { r: CaseResult; featured: boolean }) {
         ? <button className={`btn ${featured ? 'primary' : ''}`} onClick={() => app.openCase(r.entry.id)}>
             {r.status === 'new' ? t('home.startCase') : r.status === 'done' ? t('casesPage.review') : t('common.cont')} →
           </button>
-        : <span className="small muted">{t('home.notFilled')}</span>}
+        : <span className="small muted">{r.locked ? `🔒 ${t('casesPage.lockedFirst')}` : t('home.notFilled')}</span>}
     </article>
   )
 }
