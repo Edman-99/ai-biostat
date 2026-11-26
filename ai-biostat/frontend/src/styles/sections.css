@@ -326,3 +326,10 @@ html.screen-guard input, html.screen-guard textarea{-webkit-user-select:text; us
 .var-chip.used{border-color:var(--accent-line); background:var(--accent-soft)}
 .var-chip.used code{color:var(--accent)}
 @media (max-width:600px){ .var-chip{max-width:100%; flex:1 1 45%} }
+
+/* «Анализ R / Python»: выбор метода и переменных, репетитор */
+.an-role{display:flex; flex-direction:column; gap:4px; margin-bottom:10px}
+.an-multi{display:flex; flex-direction:column; gap:3px; max-height:180px; overflow:auto; border:1px solid var(--line); border-radius:10px; padding:8px 10px}
+.an-event{display:flex; flex-direction:column; gap:4px; color:var(--ink-2); margin-top:4px}
+.an-tutor{margin-top:18px}
+.an-tutor .tutor-page-chat{height:460px}

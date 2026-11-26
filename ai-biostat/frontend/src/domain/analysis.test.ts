@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { parseCsv, toCsv } from './analysis/Dataset'
+import { checkChoice, defaultEvent, levelsOf, METHODS, numericChecker, storedNumberChecker, type Vars } from './analysis/Methods'
+
+/** Небольшой набор со всеми типами столбцов (кириллица в названиях — как бывает у студентов). */
+const csv = ['id,группа,sex,age,sbp_before,sbp_after,курит,болезнь,test,region',
+  ...Array.from({ length: 60 }, (_, i) => [
+    i + 1, i % 2 ? 'A' : 'B', i % 3 ? 'М' : 'Ж', 30 + (i * 7) % 40, 140 + (i * 11) % 30, 130 + (i * 13) % 30,
+    (i % 4 === 0 || i % 5 === 1) ? 'да' : 'нет', (i % 3 === 0 || i % 7 === 0) ? 1 : 0, (i % 3 === 0 || i % 8 === 0) ? 1 : 0, ['A', 'B', 'C'][i % 3],
+  ].join(','))].join('\n')
+const ds = parseCsv(csv, 'demo.csv')
+const isNum = numericChecker(ds)
+const isStoredNumber = storedNumberChecker(ds)
+
+const CHOICE: Record<string, Vars['cols']> = {
+  describe: { y: 'age' }, normality: { y: 'age' },
+  ttest: { y: 'age', g: 'группа' }, paired: { a: 'sbp_before', b: 'sbp_after' }, mannwhitney: { y: 'age', g: 'группа' },
+  wilcoxon: { a: 'sbp_before', b: 'sbp_after' }, anova: { y: 'age', g: 'region' }, kruskal: { y: 'age', g: 'region' },
+  chisq: { a: 'курит', b: 'region' }, fisher: { a: 'курит', b: 'болезнь' }, mcnemar: { a: 'test', b: 'болезнь' },
+  proportion: { y: 'болезнь' }, twoprops: { y: 'болезнь', g: 'группа' },
+  pearson: { x: 'age', y: 'sbp_before' }, spearman: { x: 'age', y: 'sbp_before' },
+  linreg: { y: 'sbp_before', xs: ['age', 'sex'] }, logreg: { y: 'болезнь', xs: ['age', 'курит'] },
+  orrr: { exp: 'курит', out: 'болезнь' }, diagnostic: { test: 'test', ref: 'болезнь' },
+}
+const varsFor = (key: string): Vars => {
+  const cols = CHOICE[key]
+  const event: Record<string, string> = {}
+  Object.entries(cols).forEach(([role, col]) => { if (typeof col === 'string') event[role] = defaultEvent(levelsOf(ds, col)) })
+  return { cols, event, isNum, isStoredNumber }
+}
+
+describe('модуль анализа: статистические методы', () => {
+  it('у каждого метода есть пример выбора, и он проходит проверку', () => {
+    expect(Object.keys(CHOICE).sort()).toEqual(METHODS.map(m => m.key).sort())
+    METHODS.forEach(m => expect(checkChoice(m, ds, varsFor(m.key)), m.key).toBeNull())
+  })
+
+  it('неподходящие переменные отклоняются с понятной причиной', () => {
+    const t = METHODS.find(m => m.key === 'ttest')!
+    expect(checkChoice(t, ds, { cols: { y: 'sex', g: 'группа' }, event: {}, isNum })?.key).toBe('notNumeric')
+    expect(checkChoice(t, ds, { cols: { y: 'age', g: 'region' }, event: {}, isNum })?.key).toBe('levels')
+    expect(checkChoice(t, ds, { cols: { y: 'age' }, event: {}, isNum })?.key).toBe('choose')
+    const p = METHODS.find(m => m.key === 'pearson')!
+    expect(checkChoice(p, ds, { cols: { x: 'age', y: 'age' }, event: {}, isNum })?.key).toBe('same')
+  })
+
+  it('событие по умолчанию: 1 / да, иначе последнее значение', () => {
+    expect(defaultEvent(['0', '1'])).toBe('1')
+    expect(defaultEvent(['да', 'нет'])).toBe('да')
+    expect(defaultEvent(['A', 'B'])).toBe('B')
+  })
+
+  it('код читает data.csv, обращается к столбцам по имени, событие — с нужным типом', () => {
+    const c = METHODS.find(m => m.key === 'orrr')!.build(varsFor('orrr'))
+    expect(c.r).toContain('read.csv("data.csv"')
+    expect(c.python).toContain('d2["курит"] == "да"')
+    expect(c.python).toContain('d2["болезнь"] == 1')
+    expect(METHODS.find(m => m.key === 'ttest')!.build(varsFor('ttest')).r).toContain('`age` ~ `группа`')
+  })
+})
+
+/** AIB_ANALYSIS=<папка> npx vitest run analysis — код всех методов и data.csv для проверки настоящим Python/R. */
+describe.runIf(!!process.env.AIB_ANALYSIS)('выгрузка кода методов', () => {
+  it('пишет файлы', () => {
+    const dir = process.env.AIB_ANALYSIS!
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, 'data.csv'), toCsv(ds.columns, ds.rows))
+    METHODS.forEach(m => {
+      const c = m.build(varsFor(m.key))
+      writeFileSync(join(dir, `${m.key}.py`), c.python)
+      writeFileSync(join(dir, `${m.key}.R`), c.r)
+    })
+  })
+})

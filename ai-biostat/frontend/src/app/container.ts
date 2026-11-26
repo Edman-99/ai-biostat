@@ -14,7 +14,8 @@ import { DebriefBuilder } from '@/domain/scoring/DebriefBuilder'
 import { DiagnosticEvaluator } from '@/domain/diagnostic/Diagnostic'
 import { DIAGNOSTIC_A, DIAGNOSTIC_A_FULL, DIAGNOSTIC_B, DIAGNOSTIC_B_FULL } from '@/domain/diagnostic/questions'
 import { SimulatedCodeRunner } from '@/domain/code/SimulatedCodeRunner'
-import { BrowserCodeRunner } from '@/domain/code/BrowserCodeRunner'
+import { BrowserCodeRunner, type CodeEngine } from '@/domain/code/BrowserCodeRunner'
+import type { CodeLang } from '@/domain/progress/types'
 import { PyodideEngine } from '@/core/runtime/PyodideEngine'
 import { WebREngine } from '@/core/runtime/WebREngine'
 import type { CodeRunner } from '@/domain/code/CodeRunner'
@@ -50,6 +51,8 @@ export interface Services {
   /** итоговая диагностика (вариант Б) */
   exitDiagnostic: DiagnosticEvaluator
   codeRunner: CodeRunner
+  /** те же движки R/Python — для раздела «Анализ R / Python» */
+  engines: Record<CodeLang, CodeEngine>
   caseEdits: CaseEditsService
   aiCheck: AiCheckEvaluator
   analytics: GroupAnalytics
@@ -67,6 +70,7 @@ export function createServices(): Services {
   const aiCheck = new AiCheckEvaluator()
   const diagnostic = new DiagnosticEvaluator(DIAGNOSTIC_A, 'A', DIAGNOSTIC_A_FULL)
   const caseEdits = new CaseEditsService(http, cases)
+  const engines: Record<CodeLang, CodeEngine> = { Python: new PyodideEngine(), R: new WebREngine() }
   return {
     aiCheck,
     analytics: new GroupAnalytics(cases, scorer, aiCheck),
@@ -89,6 +93,7 @@ export function createServices(): Services {
     caseEdits,
     exitDiagnostic: new DiagnosticEvaluator(DIAGNOSTIC_B, 'B', DIAGNOSTIC_B_FULL),
     // настоящий R/Python в браузере; если не загрузится — имитация с пометкой
-    codeRunner: new BrowserCodeRunner({ Python: new PyodideEngine(), R: new WebREngine() }, new SimulatedCodeRunner()),
+    codeRunner: new BrowserCodeRunner(engines, new SimulatedCodeRunner()),
+    engines,
   }
 }

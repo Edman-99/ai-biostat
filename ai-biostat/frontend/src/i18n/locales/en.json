@@ -704,7 +704,7 @@
  "analysis": {
   "eyebrow": "Data analysis tools",
   "title": "R and Python module",
-  "lead": "Upload an anonymised CSV file or use the training dataset. The system calculates descriptive statistics and shows reproducible R and Python code.",
+  "lead": "Upload a de-identified CSV file or use the learning dataset, choose a method and variables — the calculation runs in real R or Python right in the browser. The code can be copied to RStudio or Jupyter with the same result.",
   "mode": "Training mode",
   "step1": "1. Dataset",
   "privacy": "Do not upload names or other personal data. The file is processed only in your browser and is not sent to the server.",
@@ -751,7 +751,213 @@
    "R / Python",
    "Interpretation",
    "Decision"
-  ]
+  ],
+  "step2m": "2. Method",
+  "step3": "3. Variables",
+  "step4": "4. Run",
+  "when": "When to use",
+  "read": "How to read the result",
+  "event": "Which value of “{{col}}” is the “event”",
+  "runEngine": "▶ Run in {{lang}}",
+  "running": "Running…",
+  "chooseCol": "— choose a column —",
+  "multiHint": "Tick one or more variables",
+  "outputEmpty": "Choose a method and variables and press “Run”.",
+  "runError": "Run error: {{err}}",
+  "engineFail": "R/Python did not load — check the internet and try again. You can copy the code and run it yourself.",
+  "group": {
+   "describe": "Describing data",
+   "compare": "Comparing a quantitative variable",
+   "categorical": "Categorical data",
+   "association": "Association and regression",
+   "epi": "Epidemiological measures"
+  },
+  "problem": {
+   "choose": "Choose all variables for the method.",
+   "notNumeric": "“{{col}}” is not quantitative (numbers with more than 5 distinct values are needed).",
+   "notBinary": "“{{col}}”: exactly 2 values are needed, now {{n}}.",
+   "levels": "“{{col}}”: {{need}} groups are needed, now {{n}}.",
+   "tooManyLevels": "“{{col}}”: too many distinct values ({{n}}) for a categorical variable.",
+   "same": "The same variable is chosen twice."
+  },
+  "tutorTitle": "Ask the AI tutor",
+  "tutorLead": "The tutor sees the chosen method and variables. Ask whether the method fits and how to understand the result.",
+  "tutorQuick": [
+   "Does this method fit my data?",
+   "How do I interpret this result?",
+   "What does the p-value mean in this output?"
+  ],
+  "tutorContext": "“R / Python analysis” section. Method: {{method}}. Variables: {{vars}}.",
+  "m": {
+   "describe": {
+    "name": "Descriptive statistics",
+    "when": "The first step of any analysis: mean, SD, median, quartiles — or a frequency table.",
+    "read": "Look at the centre and spread, the minimum and maximum (any impossible values?).",
+    "roles": {
+     "y": "Variable"
+    }
+   },
+   "normality": {
+    "name": "Normality test (Shapiro–Wilk)",
+    "when": "Before a t-test/ANOVA: is the distribution close to normal.",
+    "read": "p < 0.05 — the distribution differs from normal; with large samples also look at a histogram.",
+    "roles": {
+     "y": "Quantitative variable"
+    }
+   },
+   "ttest": {
+    "name": "t-test for two independent groups",
+    "when": "Compare means of a quantitative variable in two independent groups; distribution close to normal.",
+    "read": "Group means, t, df, p and the 95% CI of the mean difference. The Welch line — if group variances differ.",
+    "roles": {
+     "y": "Quantitative outcome",
+     "g": "Group (2 values)"
+    }
+   },
+   "paired": {
+    "name": "Paired t-test",
+    "when": "The same participants measured twice (before/after); differences normally distributed.",
+    "read": "Mean difference, its 95% CI, t, df and p.",
+    "roles": {
+     "a": "First measurement (before)",
+     "b": "Second measurement (after)"
+    }
+   },
+   "mannwhitney": {
+    "name": "Mann–Whitney test",
+    "when": "Two independent groups, skewed distribution or ordinal scale.",
+    "read": "Medians and quartiles by group, W (U) and p.",
+    "roles": {
+     "y": "Quantitative/ordinal outcome",
+     "g": "Group (2 values)"
+    }
+   },
+   "wilcoxon": {
+    "name": "Wilcoxon signed-rank test",
+    "when": "Paired measurements, differences not normally distributed.",
+    "read": "Median of differences, V (W) and p.",
+    "roles": {
+     "a": "First measurement (before)",
+     "b": "Second measurement (after)"
+    }
+   },
+   "anova": {
+    "name": "One-way ANOVA",
+    "when": "Compare means in three or more independent groups.",
+    "read": "F and p of the overall test; which pairs differ — Tukey (p adj).",
+    "roles": {
+     "y": "Quantitative outcome",
+     "g": "Group (2 or more values)"
+    }
+   },
+   "kruskal": {
+    "name": "Kruskal–Wallis test",
+    "when": "Three or more independent groups, skewed distribution.",
+    "read": "Medians by group, Kruskal–Wallis χ² and p.",
+    "roles": {
+     "y": "Quantitative/ordinal outcome",
+     "g": "Group (2 or more values)"
+    }
+   },
+   "chisq": {
+    "name": "χ² test (contingency table)",
+    "when": "Association of two categorical variables / comparing proportions across groups.",
+    "read": "Table, row proportions, χ², df and p. If the minimum expected count is < 5, Fisher’s exact test is better.",
+    "roles": {
+     "a": "First categorical variable (rows)",
+     "b": "Second categorical variable (columns)"
+    }
+   },
+   "fisher": {
+    "name": "Fisher’s exact test",
+    "when": "A 2×2 table with small expected counts.",
+    "read": "Odds ratio and exact p.",
+    "roles": {
+     "a": "First variable (2 values)",
+     "b": "Second variable (2 values)"
+    }
+   },
+   "mcnemar": {
+    "name": "McNemar’s test",
+    "when": "Paired binary data: the same participants/events, two results.",
+    "read": "Agreement table, McNemar χ² and p (discordant cells matter).",
+    "roles": {
+     "a": "First assessment (2 values)",
+     "b": "Second assessment (2 values)"
+    }
+   },
+   "proportion": {
+    "name": "Proportion and its 95% CI",
+    "when": "Estimate the proportion of an event (prevalence, coverage) with an exact CI.",
+    "read": "k of n, proportion and 95% CI (Clopper–Pearson).",
+    "roles": {
+     "y": "Binary variable"
+    }
+   },
+   "twoprops": {
+    "name": "Comparing two proportions",
+    "when": "Proportion of an event in two independent groups, difference with a CI.",
+    "read": "Proportions by group, z (χ²), p and the 95% CI of the difference (percentage points).",
+    "roles": {
+     "y": "Binary outcome",
+     "g": "Group (2 values)"
+    }
+   },
+   "pearson": {
+    "name": "Pearson correlation",
+    "when": "Linear association of two quantitative variables.",
+    "read": "r (strength and direction), 95% CI and p; r² is the share of common variability.",
+    "roles": {
+     "x": "First quantitative variable",
+     "y": "Second quantitative variable"
+    }
+   },
+   "spearman": {
+    "name": "Spearman correlation",
+    "when": "Monotonic association; skewed distributions or ordinal scales.",
+    "read": "ρ (rho) and p.",
+    "roles": {
+     "x": "First variable",
+     "y": "Second variable"
+    }
+   },
+   "linreg": {
+    "name": "Linear regression",
+    "when": "A quantitative outcome and one or more predictors.",
+    "read": "Coefficients (how much the outcome changes), their 95% CI and p; R² is the share of explained variability.",
+    "roles": {
+     "y": "Quantitative outcome",
+     "xs": "Predictors"
+    }
+   },
+   "logreg": {
+    "name": "Logistic regression",
+    "when": "A binary outcome and one or more predictors; adjusted odds ratios.",
+    "read": "OR = exp(coefficient), 95% CI and p for each predictor.",
+    "roles": {
+     "y": "Binary outcome",
+     "xs": "Predictors"
+    }
+   },
+   "orrr": {
+    "name": "Odds ratio and risk ratio (2×2)",
+    "when": "Factor (exposure) and outcome — both binary. RR for cohorts/RCTs, OR for case-control.",
+    "read": "Risks by group, OR and RR with 95% CI, χ² and p.",
+    "roles": {
+     "exp": "Factor / exposure (2 values)",
+     "out": "Outcome (2 values)"
+    }
+   },
+   "diagnostic": {
+    "name": "Diagnostic accuracy of a test",
+    "when": "A new test against a reference standard.",
+    "read": "Sensitivity, specificity, PPV, NPV with 95% CI. PPV and NPV depend on prevalence.",
+    "roles": {
+     "test": "Test result (2 values)",
+     "ref": "Reference diagnosis (2 values)"
+    }
+   }
+  }
  },
  "aicheck": {
   "eyebrow": "Critical appraisal of AI",

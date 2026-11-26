@@ -1,14 +1,22 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Lang } from '@/api/types'
+import type { ChatMessage } from '@/api/TutorApi'
 import { useServices } from '@/app/ServicesContext'
 import { generateCase21Rows } from '@/cases/case21/data'
 import { useLang } from '@/core/i18n'
-import { codeFor } from '@/domain/analysis/CodeTemplates'
-import { parseCsv, type Dataset } from '@/domain/analysis/Dataset'
-import { describe, isNumericColumn, type Summary } from '@/domain/analysis/Descriptives'
+import { parseCsv, toCsv, type Dataset } from '@/domain/analysis/Dataset'
+import { describe, type Summary } from '@/domain/analysis/Descriptives'
+import {
+  checkChoice, defaultEvent, levelsOf, METHOD_GROUPS, methodByKey, METHODS, numericChecker, storedNumberChecker,
+  type CodePair, type Vars,
+} from '@/domain/analysis/Methods'
+import { RUN_TIMEOUT_MS, shortError } from '@/domain/code/BrowserCodeRunner'
+import type { CodeLang } from '@/domain/progress/types'
+import { TUTOR_URL } from '@/screens/player/TutorPanel'
 import { PageHead } from '@/ui/AppShell'
 import { Note } from '@/ui/common'
+import { TutorChat, useTutorStatus } from '@/ui/TutorChat'
 import { LearnerShell } from './LearnerShell'
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -70,20 +78,25 @@ function SummaryView({ s, column }: { s: Summary; column: string }) {
 
 export function AnalysisScreen() {
   const { t } = useTranslation()
-  const { research } = useServices()
+  const { research, engines } = useServices()
   const lang = useLang()
+  const status = useTutorStatus()
   const [ds, setDs] = useState<Dataset | null>(null)
   const [error, setError] = useState('')
-  const [column, setColumn] = useState('')
-  const [asCategory, setAsCategory] = useState(false)
-  const [result, setResult] = useState<{ column: string; summary: Summary } | null>(null)
+  const [methodKey, setMethodKey] = useState('describe')
+  const [cols, setCols] = useState<Record<string, string | string[]>>({})
+  const [events, setEvents] = useState<Record<string, string>>({})
+  const [runLang, setRunLang] = useState<CodeLang>('Python')
+  const [busy, setBusy] = useState<'' | 'loading' | 'running'>('')
+  const [result, setResult] = useState<{ method: string; summary?: { column: string; s: Summary }; output?: string; error?: string; code: CodePair } | null>(null)
   const [tab, setTab] = useState<Tab>('results')
+  const [chat, setChat] = useState<ChatMessage[]>([])
 
-  const load = (d: Dataset) => {
-    setDs(d); setError(''); setResult(null); setAsCategory(false)
-    setColumn(d.columns.find(c => isNumericColumn(d.rows.map(r => r[c]))) ?? d.columns[0])
-  }
+  const method = methodByKey(methodKey)!
+  const isNum = useMemo(() => (ds ? numericChecker(ds) : () => false), [ds])
+  const isStoredNumber = useMemo(() => (ds ? storedNumberChecker(ds) : () => false), [ds])
 
+  const load = (d: Dataset) => { setDs(d); setError(''); setResult(null); setCols({}); setEvents({}) }
   const onFile = (file: File | undefined) => {
     if (!file) return
     if (file.size > MAX_FILE_BYTES) { setError(t('analysis.tooBig')); return }
@@ -94,16 +107,41 @@ export function AnalysisScreen() {
     reader.readAsText(file)
   }
 
-  const numeric = useMemo(() => (ds && column ? isNumericColumn(ds.rows.map(r => r[column])) : false), [ds, column])
+  const setCol = (role: string, col: string) => {
+    setCols(c => ({ ...c, [role]: col }))
+    if (ds && col) setEvents(e => ({ ...e, [role]: defaultEvent(levelsOf(ds, col)) }))
+  }
+  const toggleMulti = (role: string, col: string, on: boolean) =>
+    setCols(c => { const cur = ([] as string[]).concat(c[role] ?? []); return { ...c, [role]: on ? [...cur, col] : cur.filter(x => x !== col) } })
 
-  const run = () => {
-    if (!ds) return
-    const summary = describe(ds, column, asCategory)
-    setResult({ column, summary }); setTab('results')
-    research.trackSection('analysis_run', { kind: summary.kind, learning: ds.name === 'case21_hiv_employment.csv' })
+  const vars: Vars = { cols, event: events, isNum, isStoredNumber }
+  const problem = ds ? checkChoice(method, ds, vars) : null
+  const label = (role: string) => t(`analysis.m.${methodKey}.roles.${role}`)
+
+  const run = async () => {
+    if (!ds || problem) return
+    const code = method.build(vars)
+    setTab('results')
+    research.trackSection('analysis_run', { method: methodKey, lang: runLang, learning: ds.name === 'case21_hiv_employment.csv' })
+    if (methodKey === 'describe') {
+      const column = String(cols.y)
+      setResult({ method: methodKey, summary: { column, s: describe(ds, column, !isNum(column)) }, code })
+      return
+    }
+    const engine = engines[runLang]
+    try {
+      if (!engine.loaded) { setBusy('loading'); await engine.load() }
+    } catch { setBusy(''); setResult({ method: methodKey, error: t('analysis.engineFail'), code }); return }
+    setBusy('running')
+    const res = await engine.run(runLang === 'R' ? code.r : code.python, [{ name: 'data.csv', content: toCsv(ds.columns, ds.rows) }], RUN_TIMEOUT_MS)
+    setBusy('')
+    setResult(res.ok
+      ? { method: methodKey, output: res.output.trimEnd(), code }
+      : { method: methodKey, output: res.output, error: t('analysis.runError', { err: shortError(res.error ?? (res.timeout ? 'timeout' : '')) }), code })
   }
 
-  const code = ds && result ? codeFor(ds, result.column, result.summary) : null
+  const usedVars = method.roles.map(r => `${label(r.key)}: ${([] as string[]).concat(cols[r.key] ?? []).join(', ') || '—'}`).join('; ')
+  const shown = result && methodByKey(result.method)
 
   return (
     <LearnerShell>
@@ -125,22 +163,58 @@ export function AnalysisScreen() {
                 : t('analysis.noData')}
           </div>
 
-          <h3 style={{ marginTop: 20 }}>{t('analysis.step2')}</h3>
-          <select className="t" disabled={!ds} value={column} aria-label={t('analysis.step2')}
-            onChange={e => { setColumn(e.target.value); setAsCategory(false) }}>
-            {ds ? ds.columns.map(c => <option key={c} value={c}>{c}</option>) : <option>{t('analysis.noData')}</option>}
+          <h3 style={{ marginTop: 20 }}>{t('analysis.step2m')}</h3>
+          <select className="t" value={methodKey} aria-label={t('analysis.step2m')}
+            onChange={e => { setMethodKey(e.target.value); setCols({}); setEvents({}) }}>
+            {METHOD_GROUPS.map(g => (
+              <optgroup key={g} label={t(`analysis.group.${g}`)}>
+                {METHODS.filter(m => m.group === g).map(m => <option key={m.key} value={m.key}>{t(`analysis.m.${m.key}.name`)}</option>)}
+              </optgroup>
+            ))}
           </select>
-          {ds && (
-            <p className="small muted" style={{ margin: '8px 0 0' }}>
-              {numeric ? t('analysis.detectedNumeric') : t('analysis.detectedCategorical')}
-              {numeric && (
-                <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 }}>
-                  <input type="checkbox" checked={asCategory} onChange={e => setAsCategory(e.target.checked)} /> {t('analysis.asCategory')}
+          <p className="small" style={{ margin: '8px 0 0' }}><b>{t('analysis.when')}:</b> {t(`analysis.m.${methodKey}.when`)}</p>
+
+          <h3 style={{ marginTop: 20 }}>{t('analysis.step3')}</h3>
+          {method.roles.map(role => (
+            <div key={role.key} className="an-role">
+              <label className="small"><b>{label(role.key)}</b></label>
+              {role.multi ? (
+                <div className="an-multi">
+                  <span className="small muted">{t('analysis.multiHint')}</span>
+                  {(ds?.columns ?? []).map(c => (
+                    <label key={c} className="row small" style={{ gap: 6 }}>
+                      <input type="checkbox" disabled={!ds} checked={([] as string[]).concat(cols[role.key] ?? []).includes(c)}
+                        onChange={e => toggleMulti(role.key, c, e.target.checked)} /> <code>{c}</code>
+                    </label>
+                  ))}
+                </div>
+              ) : (
+                <select className="t" disabled={!ds} value={String(cols[role.key] ?? '')} onChange={e => setCol(role.key, e.target.value)}>
+                  <option value="">{t('analysis.chooseCol')}</option>
+                  {(ds?.columns ?? []).map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              )}
+              {role.kind === 'bin' && ds && typeof cols[role.key] === 'string' && cols[role.key] && levelsOf(ds, String(cols[role.key])).length === 2 && (
+                <label className="small an-event">{t('analysis.event', { col: cols[role.key] })}
+                  <select className="t" value={events[role.key] ?? ''} onChange={e => setEvents(ev => ({ ...ev, [role.key]: e.target.value }))}>
+                    {levelsOf(ds, String(cols[role.key])).map(l => <option key={l} value={l}>{l}</option>)}
+                  </select>
                 </label>
               )}
-            </p>
+            </div>
+          ))}
+          {ds && problem && problem.key !== 'choose' && <Note kind="warn">{t(`analysis.problem.${problem.key}`, problem.params)}</Note>}
+
+          <h3 style={{ marginTop: 20 }}>{t('analysis.step4')}</h3>
+          {methodKey !== 'describe' && (
+            <div className="seg" role="group" style={{ marginBottom: 10 }}>
+              {(['Python', 'R'] as CodeLang[]).map(l => <button key={l} aria-pressed={runLang === l} onClick={() => setRunLang(l)}>{l}</button>)}
+            </div>
           )}
-          <button className="btn primary" style={{ width: '100%', marginTop: 16 }} disabled={!ds} onClick={run}>{t('analysis.run')} →</button>
+          <button className="btn primary" style={{ width: '100%' }} disabled={!ds || !!problem || !!busy} onClick={run}>
+            {busy ? t('analysis.running') : methodKey === 'describe' ? `${t('analysis.run')} →` : t('analysis.runEngine', { lang: runLang })}
+          </button>
+          {busy === 'loading' && <Note>{t(runLang === 'R' ? 'step6.loadingR' : 'step6.loadingPython')}</Note>}
         </div>
 
         <div className="panel analysis-out">
@@ -150,16 +224,39 @@ export function AnalysisScreen() {
             ))}
           </div>
           <div style={{ marginTop: 16 }}>
-            {!result && <div className="empty-state">{t('analysis.empty')}</div>}
-            {result && tab === 'results' && <SummaryView s={result.summary} column={result.column} />}
-            {result && code && tab !== 'results' && (
+            {!result && <div className="empty-state">{t('analysis.outputEmpty')}</div>}
+            {result && shown && tab === 'results' && (
               <>
-                <pre className="out" style={{ marginTop: 0 }}>{tab === 'python' ? code.python : code.r}</pre>
+                <p className="eyebrow">{t(`analysis.m.${result.method}.name`)}</p>
+                {result.summary && <SummaryView s={result.summary.s} column={result.summary.column} />}
+                {result.error && <Note kind="bad">{result.error}</Note>}
+                {result.output !== undefined && result.output !== '' && <pre className="out" style={{ marginTop: 0 }}>{result.output}</pre>}
+                {!result.summary && <p className="small"><b>{t('analysis.read')}:</b> {t(`analysis.m.${result.method}.read`)}</p>}
+              </>
+            )}
+            {result && tab !== 'results' && (
+              <>
+                <pre className="out" style={{ marginTop: 0 }}>{tab === 'python' ? result.code.python : result.code.r}</pre>
                 <p className="small muted">{t('analysis.codeHint')}</p>
               </>
             )}
           </div>
         </div>
+      </div>
+
+      <div className="panel an-tutor">
+        <h3 style={{ marginTop: 0 }}>{t('analysis.tutorTitle')}</h3>
+        <p className="small muted">{t('analysis.tutorLead')}</p>
+        {status?.enabled ? (
+          <div className="tutor-page-chat">
+            <TutorChat caseId={null} step={null} messages={chat} onChange={setChat} initialLeft={status.left}
+              quick={t('analysis.tutorQuick', { returnObjects: true }) as string[]}
+              context={t('analysis.tutorContext', { method: t(`analysis.m.${methodKey}.name`), vars: usedVars })}
+              onSent={() => research.trackSection('tutor_open')} />
+          </div>
+        ) : (
+          <a className="btn primary" href={TUTOR_URL} target="_blank" rel="noopener" onClick={() => research.trackSection('tutor_open')}>{t('tutor.open')}</a>
+        )}
       </div>
 
       <div className="flow-strip">
