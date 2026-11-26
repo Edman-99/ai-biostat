@@ -442,8 +442,8 @@ def tutor_chat(body: TutorIn, user=Depends(current)):
         con.execute("INSERT INTO tutor_messages(code, case_id, step, role, content, ts) VALUES(?,?,?,?,?,?)",
                     (user["code"], body.case_id, body.step, "user", question, time.time()))
     lang_name = {"kk": "қазақ", "ru": "русский", "en": "English"}.get(body.lang, body.lang)
-    # на шаге 6 контекст длиннее: шаблон кода, столбцы и ответы пропусков (студентам-медикам помогаем с кодом)
-    context = (body.context or "раздел «AI-репетитор», вне кейса")[:3000] + f". Язык интерфейса студента: {lang_name}."
+    # контекст кейса: ситуация, столбцы, код с ответами пропусков, эталонный результат (domain/tutor/CaseContext.ts)
+    context = (body.context or "раздел «AI-репетитор», вне кейса")[:6000] + f". Язык интерфейса студента: {lang_name}."
     try:
         r = tutor.ask([{"role": m.role, "content": m.content[:tutor.MAX_CHARS]} for m in msgs], context)
     except Exception as e:                     # сеть / лимиты API — студенту понятное сообщение, подробности в журнал

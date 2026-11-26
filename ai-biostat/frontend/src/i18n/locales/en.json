@@ -699,7 +699,9 @@
    "When should I use the χ² test and when Fisher's exact test?",
    "How do the median and mean differ, and when should I report each?",
    "How do I phrase a conclusion without causal claims?"
-  ]
+  ],
+  "caseQ": "Which case is the question about?",
+  "caseNone": "— general question, no case —"
  },
  "analysis": {
   "eyebrow": "Data analysis tools",

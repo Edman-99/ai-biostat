@@ -259,7 +259,7 @@ export function AnalysisScreen() {
           <div className="tutor-page-chat">
             <TutorChat caseId={null} step={null} messages={chat} onChange={setChat} initialLeft={status.left}
               quick={t('analysis.tutorQuick', { returnObjects: true }) as string[]}
-              context={t('analysis.tutorContext', { method: t(`analysis.m.${methodKey}.name`), vars: usedVars })}
+              context={`${t('analysis.tutorContext', { method: t(`analysis.m.${methodKey}.name`), vars: usedVars })} ${ds ? `Данные студента уже загружены в браузер (файл ${ds.name}, ${ds.rows.length} строк). Столбцы: ${ds.columns.join(', ')}. Файл присылать не нужно — объясняй по названиям столбцов. Код R/Python для выбранного метода сайт генерирует сам (вкладки R и Python).` : 'Данные ещё не выбраны.'}`}
               onSent={() => research.trackSection('tutor_open')} />
           </div>
         ) : (

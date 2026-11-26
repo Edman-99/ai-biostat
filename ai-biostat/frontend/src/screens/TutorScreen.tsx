@@ -7,13 +7,27 @@ import { PageHead } from '@/ui/AppShell'
 import { Note } from '@/ui/common'
 import { TutorChat, useTutorStatus } from '@/ui/TutorChat'
 import { LearnerShell } from './LearnerShell'
+import { useLang } from '@/core/i18n'
+import { pick } from '@/core/localized'
+import { caseTutorContext } from '@/domain/tutor/CaseContext'
+import { useCaseLabel } from './useCaseLabel'
+import { useCaseResults } from './useCaseResults'
 
 /** Раздел «AI-репетитор»: встроенный чат (Claude Haiku через наш сервер); без него — ссылка на авторский GPT. */
 export function TutorScreen() {
   const { t } = useTranslation()
-  const { research } = useServices()
+  const { research, cases } = useServices()
+  const lang = useLang()
+  const { label } = useCaseLabel()
   const status = useTutorStatus()
   const [chat, setChat] = useState<ChatMessage[]>([])
+  // о каком кейсе вопрос: репетитор получает всё о кейсе (данные, код, результат) и не просит «загрузить файл»
+  const myCases = useCaseResults().filter(r => r.status !== 'empty' && !r.locked)
+  const [caseId, setCaseId] = useState('')
+  const def = caseId ? cases.get(caseId, lang) : undefined
+  const context = def
+    ? caseTutorContext(def, { caseLabel: label(def.id), codeLang: (myCases.find(r => r.entry.id === caseId)?.progress?.lang) ?? 'R' })
+    : t('tutorPage.title')
   const examples = t('tutorPage.examples', { returnObjects: true }) as string[]
   const gpt = (
     <a className={status?.enabled ? 'small' : 'btn primary big'} href={TUTOR_URL} target="_blank" rel="noopener"
@@ -40,7 +54,13 @@ export function TutorScreen() {
         </div>
         {status?.enabled ? (
           <div className="panel tutor-page-chat">
-            <TutorChat caseId={null} step={null} context={t('tutorPage.title')} messages={chat} onChange={setChat}
+            <label className="small tutor-case-pick">{t('tutorPage.caseQ')}
+              <select className="t" value={caseId} onChange={e => setCaseId(e.target.value)}>
+                <option value="">{t('tutorPage.caseNone')}</option>
+                {myCases.map(r => <option key={r.entry.id} value={r.entry.id}>{label(r.entry.id)} — {pick(r.entry.title, lang)}</option>)}
+              </select>
+            </label>
+            <TutorChat caseId={caseId || null} step={null} context={context} messages={chat} onChange={setChat}
               quick={examples} initialLeft={status.left} />
           </div>
         ) : (

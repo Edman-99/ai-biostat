@@ -1,5 +1,3 @@
-import type { CaseDefinition } from '@/domain/cases/CaseDefinition'
-import type { CodeLang } from '@/domain/progress/types'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useServices } from '@/app/ServicesContext'
@@ -8,6 +6,7 @@ import { useStepNames } from './steps'
 import { TutorChat, useTutorStatus } from '@/ui/TutorChat'
 import type { ChatMessage } from '@/api/TutorApi'
 import { useCaseLabel } from '../useCaseLabel'
+import { caseTutorContext } from '@/domain/tutor/CaseContext'
 
 // «Биостатистика пәнінен ЖИ-репетиторы» — в пилоте внешний GPT, в системе считаем только переходы.
 export const TUTOR_URL = 'https://chatgpt.com/g/g-6927183a0bb48191a49dda7e8525f334-biostatistika-p-ninen-zhi-repetitory'
@@ -23,20 +22,6 @@ export function CopyQuestion({ q }: { q: string }) {
     setCopied(true)
   }
   return <button className="copyq" onClick={copy}><span>{q}</span><span>{copied ? t('tutor.copied') : t('tutor.copy')}</span></button>
-}
-
-/**
- * Шаг 6: студенты не программисты — репетитору передаём шаблон кода, столбцы данных и правильные ответы пропусков,
- * чтобы он мог прямо помочь с кодом (правило 2а в app/tutor.py). Остальные шаги — только название кейса и шага.
- */
-function codeContext(def: CaseDefinition, lang: CodeLang): string {
-  const cols = def.data.columns.map((c, i) => {
-    const v = def.variables.find(x => x.key === c) ?? (def.variables.length === def.data.columns.length ? def.variables[i] : undefined)
-    return v ? `${c} (${v.label})` : c
-  }).join('; ')
-  const answers = def.code.blankAnswers.map((a, i) => `[${i}] = ${a}`).join(', ')
-  const template = def.code.templates[lang].join('\n')
-  return `. Язык кода: ${lang}. Файл данных: ${def.data.fileName}. Столбцы: ${cols}. Шаблон кода с пропусками [0], [1]:\n${template}\nПравильные ответы для пропусков: ${answers}`
 }
 
 export function TutorPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -63,7 +48,7 @@ export function TutorPanel({ open, onClose }: { open: boolean; onClose: () => vo
       {blocked ? <div className="locked-ai">{blocked}</div> : status?.enabled ? (
         <>
           <TutorChat caseId={def.id} step={progress.step} initialLeft={status.left} quick={quick}
-            context={`${label(def.id)} «${def.title}», ${t('tutor.step', { n: progress.step })} «${stepNames[progress.step - 1]}»${progress.step === 6 ? codeContext(def, progress.lang) : ''}`}
+            context={caseTutorContext(def, { caseLabel: label(def.id), codeLang: progress.lang, step: progress.step, stepName: stepNames[progress.step - 1] })}
             messages={(progress.chat as ChatMessage[]) ?? []} onChange={chat => patch({ chat })}
             onSent={() => patch(c => ({ hints: c.hints + 1 }))} />
           <a className="small" href={TUTOR_URL} target="_blank" rel="noopener" onClick={onOpenTutor} style={{ padding: '0 16px' }}>{t('tutor.chat.gptLink')}</a>
