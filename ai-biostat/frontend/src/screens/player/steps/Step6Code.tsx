@@ -10,11 +10,13 @@ import { StepFooter } from '../StepFooter'
 const otherLang = (l: CodeLang): CodeLang => (l === 'R' ? 'Python' : 'R')
 
 /**
- * Шаблон кода: [0], [1] … превращаются в поля для пропусков. Если ответ — название столбца данных (так во всех кейсах
- * пилота), пропуск — выпадающий список столбцов: студент выбирает переменную, а не угадывает написание.
+ * Шаблон кода: [0], [1] … — ячейки-пропуски. Ячейка, ответ которой — столбец данных (так во всех кейсах пилота),
+ * заполняется кликом: студент выбирает ячейку и нажимает переменную в списке под кодом (VariablePicker).
+ * Пропуск с другим ответом (возможен в кейсах из конструктора) — обычное поле ввода.
  */
-function TemplateEditor({ lines, blanks, readOnly, onChange, columns, answers }: {
-  lines: string[]; blanks: string[]; readOnly: boolean; onChange: (i: number, v: string) => void; columns: string[]; answers: string[]
+function TemplateEditor({ lines, blanks, readOnly, onChange, columns, answers, active, onActivate, order }: {
+  lines: string[]; blanks: string[]; readOnly: boolean; onChange: (i: number, v: string) => void
+  columns: string[]; answers: string[]; active: number; onActivate: (i: number) => void; order: number[]
 }) {
   const { t } = useTranslation()
   return (
@@ -24,14 +26,17 @@ function TemplateEditor({ lines, blanks, readOnly, onChange, columns, answers }:
           {line.split(/\[(\d)\]/).map((part, pi) => {
             if (pi % 2 === 0) return <Fragment key={pi}>{part}</Fragment>
             const i = Number(part)
-            const label = t('step6.blank', { n: i + 1 })
+            const n = order.indexOf(i) + 1   // номер ячейки — как она идёт в коде
+            const label = t('step6.blank', { n })
             if (columns.includes(answers[i])) {
+              const value = blanks[i] ?? ''
               return (
-                <select key={pi} className="blank" aria-label={label} disabled={readOnly} value={blanks[i] ?? ''}
-                  onChange={e => onChange(i, e.target.value)}>
-                  <option value="">{`▾ ${label}`}</option>
-                  {columns.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
+                <span key={pi} className={`slot ${value ? 'filled' : ''} ${active === i && !readOnly ? 'on' : ''}`}>
+                  <button type="button" disabled={readOnly} aria-label={label} aria-pressed={active === i} onClick={() => onActivate(i)}>
+                    {value || `${n}: ${t('step6.pick')}`}
+                  </button>
+                  {value && !readOnly && <button type="button" className="slot-x" aria-label={t('step6.clear')} onClick={() => onChange(i, '')}>✕</button>}
+                </span>
               )
             }
             return <input key={pi} className="blank" aria-label={label} placeholder={label} readOnly={readOnly}
@@ -40,6 +45,27 @@ function TemplateEditor({ lines, blanks, readOnly, onChange, columns, answers }:
           {li < lines.length - 1 && '\n'}
         </Fragment>
       ))}
+    </div>
+  )
+}
+
+/** Переменные-«фишки» под кодом: клик подставляет переменную в выбранный пропуск. */
+function VariablePicker({ columns, labels, activeNo, used, disabled, onPick }: {
+  columns: string[]; labels: Record<string, string>; activeNo: number; used: string[]; disabled: boolean; onPick: (col: string) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <div className="panel var-picker">
+      <p className="small" style={{ margin: '0 0 10px' }}>
+        <b>{t('step6.pickTitle', { n: activeNo })}</b> {t('step6.pickText')}
+      </p>
+      <div className="var-chips">
+        {columns.map(col => (
+          <button key={col} type="button" className={`var-chip ${used.includes(col) ? 'used' : ''}`} disabled={disabled} onClick={() => onPick(col)}>
+            <code>{col}</code>{labels[col] && <span>{labels[col]}</span>}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -62,9 +88,12 @@ function ColumnsHelp({ columns, labels, template, file }: { columns: string[]; l
     <details className="panel code-help" open>
       <summary><b>{t(template ? 'step6.helpTitle' : 'step6.helpTitleFree')}</b></summary>
       <p className="small" style={{ margin: '8px 0' }}>{t(template ? 'step6.helpText' : 'step6.helpTextFree', { file })}</p>
-      <div className="cols-list">
-        {columns.map(c => <div key={c}><code>{c}</code><span className="muted small">{labels[c] ?? ''}</span></div>)}
-      </div>
+      {/* в шаблоне переменные — «фишки» под кодом; список здесь нужен только тем, кто пишет код сам */}
+      {!template && (
+        <div className="cols-list">
+          {columns.map(c => <div key={c}><code>{c}</code><span className="muted small">{labels[c] ?? ''}</span></div>)}
+        </div>
+      )}
     </details>
   )
 }
@@ -81,6 +110,28 @@ export function Step6Code() {
     const v = def.variables.find(x => x.key === col) ?? (def.variables.length === columns.length ? def.variables[i] : undefined)
     return [col, v?.label ?? '']
   }))
+
+  // пропуски, которые заполняются кликом по переменной; active — выбранный пропуск
+  // порядок пропусков — как они идут в коде слева направо (в Python [1] может стоять раньше [0])
+  const order = [...def.code.templates[c.lang].join('\n').matchAll(/\[(\d)\]/g)].map(m => Number(m[1]))
+  const pickable = order.filter(i => columns.includes(def.code.blankAnswers[i]))
+  const firstEmpty = (blanks: string[]) => pickable.find(i => !blanks[i]) ?? pickable[0] ?? 0
+  const [active, setActive] = useState(() => firstEmpty(c.blanks))
+  // сменили R ↔ Python — порядок пропусков другой, начинаем с первого пустого
+  useEffect(() => { setActive(firstEmpty(c.blanks)) }, [c.lang])   // eslint-disable-line react-hooks/exhaustive-deps
+  const setBlank = (i: number, v: string) => {
+    setFailOut('')
+    patch(p => { const b = [...p.blanks]; b[i] = v; return { blanks: b } })
+    if (!v) setActive(i)
+  }
+  const pick = (col: string) => {
+    const next = [...c.blanks]; next[active] = col
+    setBlank(active, col)
+    // дальше — следующий пустой пропуск
+    const pos = pickable.indexOf(active)
+    const after = pickable.slice(pos + 1).find(i => !next[i]) ?? pickable.find(i => !next[i])
+    if (after !== undefined) setActive(after)
+  }
 
   // На телефоне WebR не работает — только Python
   useEffect(() => { if (phone && c.lang === 'R') patch({ lang: 'Python', ran: false }) }, [phone, c.lang, patch])
@@ -129,8 +180,13 @@ export function Step6Code() {
             <textarea aria-label={t('step6.code')} value={c.free} onChange={e => patch({ free: e.target.value })}
               placeholder={c.lang === 'R' ? t('step6.phR') : t('step6.phPython')} />
           </div>
-        : <TemplateEditor lines={def.code.templates[c.lang]} blanks={c.blanks} readOnly={c.shown} columns={columns} answers={def.code.blankAnswers}
-            onChange={(i, v) => { setFailOut(''); patch(p => { const b = [...p.blanks]; b[i] = v; return { blanks: b } }) }} />}
+        : <>
+            <TemplateEditor lines={def.code.templates[c.lang]} blanks={c.blanks} readOnly={c.shown} columns={columns} answers={def.code.blankAnswers} order={order}
+              active={active} onActivate={setActive} onChange={setBlank} />
+            {!c.shown && pickable.length > 0 && (
+              <VariablePicker columns={columns} labels={labels} activeNo={order.indexOf(active) + 1} used={c.blanks} disabled={running >= 0} onPick={pick} />
+            )}
+          </>}
 
       <div className="row" style={{ marginTop: 12 }}>
         <button className="btn" disabled={running >= 0} onClick={run}>▶ {t('step6.run')}</button>

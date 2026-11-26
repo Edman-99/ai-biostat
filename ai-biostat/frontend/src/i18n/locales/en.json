@@ -283,8 +283,12 @@
   "simulatedNote": "R/Python could not be loaded (check your internet) — a pre-computed result is shown. The step is counted.",
   "helpTitle": "What to put in the blanks",
   "helpTitleFree": "Columns in the data file",
-  "helpText": "The code has blanks — drop-down lists “Blank 1”, “Blank 2”. In each, choose a column name from the data table. You identified the variables needed for the analysis in steps 3–5: the outcome and the factor (group). The rest of the code is already written — do not change it. Then press “Run”.",
-  "helpTextFree": "The data file is already connected: {{file}}. Read it by this name and write column names exactly as below."
+  "helpText": "The code has blanks — cells “1: choose”, “2: choose”. Click a cell, then click the right variable in the list below the code — it is inserted automatically. You identified the variables needed in steps 3–5: the outcome and the factor (group). The rest of the code is already written. Then press “Run”.",
+  "helpTextFree": "The data file is already connected: {{file}}. Read it by this name and write column names exactly as below.",
+  "pick": "choose",
+  "clear": "Clear the blank",
+  "pickTitle": "Blank {{n}}:",
+  "pickText": "click a variable to insert it into the code. To replace it, click the cell in the code and choose another one."
  },
  "step7": {
   "title": "Step 7. Interpretation",
