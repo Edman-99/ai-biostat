@@ -31,6 +31,7 @@ export function AllCasesTab() {
                 <article key={e.id} className="case-card">
                   <div className="case-top"><span>{pick(e.methods, lang)}</span><b>{label(e.id, true)}</b></div>
                   <h2>{pick(e.title, lang)}</h2>
+                  {e.draft && <span className="tag" style={{ alignSelf: 'flex-start' }}>{t('builder.status.draft')}</span>}
                   <button className="btn" onClick={() => app.previewCase(e.id)}>{t('teacher.allCases.open')} →</button>
                 </article>
               ))}

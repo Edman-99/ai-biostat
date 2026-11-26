@@ -11,12 +11,14 @@ export interface HttpClient {
   get<T>(url: string): Promise<T>
   post<T>(url: string, body?: unknown): Promise<T>
   put<T>(url: string, body?: unknown): Promise<T>
+  delete<T>(url: string): Promise<T>
 }
 
 export class FetchHttpClient implements HttpClient {
   get<T>(url: string) { return this.request<T>('GET', url) }
   post<T>(url: string, body?: unknown) { return this.request<T>('POST', url, body) }
   put<T>(url: string, body?: unknown) { return this.request<T>('PUT', url, body) }
+  delete<T>(url: string) { return this.request<T>('DELETE', url) }
 
   private async request<T>(method: string, url: string, body?: unknown): Promise<T> {
     const hasBody = body !== undefined

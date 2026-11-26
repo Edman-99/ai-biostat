@@ -3,6 +3,7 @@ import { useAppState, useServices } from '@/app/ServicesContext'
 import { AppShell } from '@/ui/AppShell'
 import { AllCasesTab } from './AllCasesTab'
 import { AnalyticsTab } from './AnalyticsTab'
+import { CaseBuilderTab } from './CaseBuilderTab'
 import { DiagnosticsTab } from './DiagnosticsTab'
 import { EditorTab } from './EditorTab'
 import { ParticipantsTab } from './ParticipantsTab'
@@ -10,10 +11,10 @@ import { ReviewTab } from './ReviewTab'
 import { useOverview } from './useOverview'
 import { SurveyTab } from './SurveyTab'
 
-type Tab = 'review' | 'analytics' | 'groups' | 'cases' | 'editor' | 'diag' | 'survey'
-const TABS: Tab[] = ['review', 'analytics', 'groups', 'cases', 'editor', 'diag', 'survey']
+type Tab = 'review' | 'analytics' | 'groups' | 'cases' | 'builder' | 'editor' | 'diag' | 'survey'
+const TABS: Tab[] = ['review', 'analytics', 'groups', 'cases', 'builder', 'editor', 'diag', 'survey']
 /** «Все кейсы» по папкам ОП — только главному преподавателю (видит все группы) */
-const ADMIN_ONLY: Tab[] = ['cases']
+const ADMIN_ONLY: Tab[] = ['cases', 'builder']
 
 export function TeacherScreen() {
   const { t } = useTranslation()
@@ -44,6 +45,7 @@ export function TeacherScreen() {
       {tab === 'review' && <ReviewTab overview={overview} />}
       {tab === 'analytics' && <AnalyticsTab />}
       {tab === 'cases' && <AllCasesTab />}
+      {tab === 'builder' && <CaseBuilderTab />}
       {tab === 'editor' && <EditorTab />}
       {tab === 'diag' && <DiagnosticsTab />}
       {tab === 'groups' && <ParticipantsTab overview={overview} />}

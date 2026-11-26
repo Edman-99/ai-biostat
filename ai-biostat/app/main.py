@@ -523,6 +523,127 @@ def save_case_texts(case_id: str, lang: str, body: CaseTexts, t=Depends(teacher)
     return {"ok": True}
 
 
+# ---------- конструктор кейсов: новые кейсы главного преподавателя (v0.23.0) ----------
+# Кейс хранится целиком как «описание» (spec, JSON) — фронтенд строит из него кейс (domain/cases/CustomCase.ts).
+# Номера — 101, 102, …, чтобы не пересекаться с кейсами из кода. Студенты и специалисты получают только опубликованные.
+CUSTOM_PROGRAMS = ("med", "stom", "oz", "spec")
+CUSTOM_STATUSES = ("draft", "published")
+MAX_SPEC = 1_500_000
+
+
+def _custom_rows(con, published_only: bool):
+    q = "SELECT id, program, status, spec, author, ts FROM custom_cases"
+    rows = con.execute(q + (" WHERE status='published'" if published_only else "") + " ORDER BY CAST(id AS INTEGER)").fetchall()
+    return [{**_json(r["spec"], {}), "id": r["id"], "program": r["program"], "status": r["status"], "author": r["author"], "ts": r["ts"]}
+            for r in rows]
+
+
+@app.get("/api/cases/custom")
+def custom_cases(user=Depends(current)):
+    with db.connect() as con:
+        return _custom_rows(con, published_only=user["role"] != "teacher")
+
+
+class CustomSpec(BaseModel):
+    spec: dict
+
+
+def _check_spec(spec: dict) -> tuple[str, str, str]:
+    program, status = spec.get("program"), spec.get("status", "draft")
+    if program not in CUSTOM_PROGRAMS or status not in CUSTOM_STATUSES:
+        raise HTTPException(400, "Неверная ОП или статус кейса")
+    text = json.dumps(spec, ensure_ascii=False)
+    if len(text) > MAX_SPEC:
+        raise HTTPException(413, "Кейс слишком большой (уменьшите CSV)")
+    return program, status, text
+
+
+@app.post("/api/teacher/custom-cases")
+def create_custom_case(body: CustomSpec, t=Depends(teacher)):
+    require_admin(t)
+    program, status, text = _check_spec(body.spec)
+    with db.connect() as con:
+        last = con.execute("SELECT MAX(CAST(id AS INTEGER)) AS m FROM custom_cases").fetchone()["m"] or 100
+        cid = str(max(int(last), 100) + 1)
+        con.execute("INSERT INTO custom_cases(id, program, status, spec, author, ts) VALUES(?,?,?,?,?,?)",
+                    (cid, program, status, text, t["code"], time.time()))
+        db.audit(con, t["code"], "custom_case_create", {"case": cid})
+    return {"id": cid}
+
+
+@app.put("/api/teacher/custom-cases/{case_id}")
+def save_custom_case(case_id: str, body: CustomSpec, t=Depends(teacher)):
+    require_admin(t)
+    program, status, text = _check_spec(body.spec)
+    with db.connect() as con:
+        n = con.execute("UPDATE custom_cases SET program=?, status=?, spec=?, author=?, ts=? WHERE id=?",
+                        (program, status, text, t["code"], time.time(), case_id)).rowcount
+        if not n:
+            raise HTTPException(404, "Нет такого кейса")
+        db.audit(con, t["code"], "custom_case_save", {"case": case_id, "status": status})
+    return {"ok": True}
+
+
+@app.delete("/api/teacher/custom-cases/{case_id}")
+def delete_custom_case(case_id: str, t=Depends(teacher)):
+    """Удалить можно только черновик (опубликованный кейс могли начать студенты)."""
+    require_admin(t)
+    with db.connect() as con:
+        row = con.execute("SELECT status FROM custom_cases WHERE id=?", (case_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, "Нет такого кейса")
+        if row["status"] != "draft":
+            raise HTTPException(409, "Опубликованный кейс удалить нельзя — сначала снимите с публикации")
+        con.execute("DELETE FROM custom_cases WHERE id=?", (case_id,))
+        db.audit(con, t["code"], "custom_case_delete", {"case": case_id})
+    return {"ok": True}
+
+
+class TranslateIn(BaseModel):
+    source: str
+    target: str
+    texts: dict
+
+
+LANG_NAMES = {"ru": "Russian", "kk": "Kazakh (қазақ тілі, Cyrillic Kazakh alphabet with ә ғ қ ң ө ұ ү һ і)", "en": "English"}
+TRANSLATE_PROMPT = """You translate texts of a biostatistics teaching case for a medical university in Kazakhstan.
+Translate every string value of the JSON from {src} to {dst}. Rules:
+- Keep the JSON structure and keys exactly; translate only values. Arrays stay arrays of the same length.
+- Do not translate code, variable/column names, numbers, statistics (χ², p, OR, CI values), or text inside [[...]].
+- Medical and statistical terms: use the standard {dst} term and add the international English term in parentheses
+  the first time, as in: мүмкіндіктер қатынасы (odds ratio).
+- Fields ending with "Keywords" are comma-separated search keywords: translate each keyword into {dst} word stems
+  a student would write (several variants are fine), keep them comma-separated.
+- Academic, neutral style. Every translated value must be written in {dst}; never leave text in {src}.
+- Return ONLY the JSON object, no comments."""
+
+
+@app.post("/api/teacher/custom-cases/translate")
+def translate_case_texts(body: TranslateIn, t=Depends(teacher)):
+    require_admin(t)
+    if body.source not in LANG_NAMES or body.target not in LANG_NAMES or body.source == body.target:
+        raise HTTPException(400, "Неверные языки")
+    if not tutor.enabled():
+        raise HTTPException(503, "ИИ-перевод недоступен: на сервере нет ключа API")
+    src = json.dumps(body.texts, ensure_ascii=False)
+    if len(src) > 60_000:
+        raise HTTPException(413, "Слишком много текста для перевода")
+    resp = tutor.client().messages.create(
+        model=tutor.MODEL, max_tokens=16000, thinking={"type": "disabled"},
+        system=TRANSLATE_PROMPT.format(src=LANG_NAMES[body.source], dst=LANG_NAMES[body.target]),
+        messages=[{"role": "user", "content": f"Translate all values into {LANG_NAMES[body.target]}:\n{src}"}],
+    )
+    out = "".join(b.text for b in resp.content if b.type == "text").strip()
+    out = re.sub(r"^```(?:json)?\s*|\s*```$", "", out)
+    try:
+        data = json.loads(out)
+    except ValueError:
+        raise HTTPException(502, "ИИ вернул не JSON — попробуйте ещё раз")
+    with db.connect() as con:
+        db.audit(con, t["code"], "custom_case_translate", {"to": body.target, "in": resp.usage.input_tokens, "out": resp.usage.output_tokens})
+    return {"texts": data}
+
+
 class CaseReview(BaseModel):
     status: str
     note: str = ""

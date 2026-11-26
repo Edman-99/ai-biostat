@@ -279,3 +279,26 @@ def test_survey_export_columns_in_question_order():
     cols = header[5:]
     assert cols[:3] == ["fa1", "fa2", "fa3"] and cols.index("fa10") == 9 and cols.index("fb1") == 12
     assert cols.index("sus1") < cols.index("sus10") < cols.index("self_ai_before") < cols.index("open_opinion")
+
+
+def test_custom_cases_builder_publish_and_visibility(monkeypatch):
+    make("T-70", "teacher"); make("T-71", "teacher", groups=("G1",)); make("P-70", "student")
+    admin, other, s = client("T-70"), client("T-71"), client("P-70")
+    spec = {"program": "med", "status": "draft", "csv": "id,x\n1,2", "text": {"ru": {"title": "Новый кейс"}}}
+    assert other.post("/api/teacher/custom-cases", json={"spec": spec}).status_code == 403     # не главный
+    assert s.post("/api/teacher/custom-cases", json={"spec": spec}).status_code == 403
+    assert admin.post("/api/teacher/custom-cases", json={"spec": {**spec, "program": "x"}}).status_code == 400
+    cid = admin.post("/api/teacher/custom-cases", json={"spec": spec}).json()["id"]
+    assert int(cid) >= 101
+    assert s.get("/api/cases/custom").json() == []                       # черновик студенту не виден
+    assert [c["id"] for c in other.get("/api/cases/custom").json()] == [cid]   # преподавателю виден
+    assert admin.put(f"/api/teacher/custom-cases/{cid}", json={"spec": {**spec, "status": "published"}}).status_code == 200
+    got = s.get("/api/cases/custom").json()
+    assert got[0]["id"] == cid and got[0]["status"] == "published" and got[0]["text"]["ru"]["title"] == "Новый кейс"
+    assert admin.delete(f"/api/teacher/custom-cases/{cid}").status_code == 409   # опубликованный не удаляется
+    admin.put(f"/api/teacher/custom-cases/{cid}", json={"spec": spec})
+    assert admin.delete(f"/api/teacher/custom-cases/{cid}").status_code == 200
+    assert admin.put(f"/api/teacher/custom-cases/{cid}", json={"spec": spec}).status_code == 404
+    # перевод без ключа API — понятная ошибка
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert admin.post("/api/teacher/custom-cases/translate", json={"source": "ru", "target": "kk", "texts": {"a": "б"}}).status_code == 503

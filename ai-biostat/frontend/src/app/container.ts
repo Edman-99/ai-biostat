@@ -4,6 +4,7 @@ import { ProgressApi } from '@/api/ProgressApi'
 import { ResearchApi } from '@/api/ResearchApi'
 import { DisputesApi } from '@/api/DisputesApi'
 import { TeacherApi } from '@/api/TeacherApi'
+import { CustomCasesApi } from '@/api/CustomCasesApi'
 import { TutorApi } from '@/api/TutorApi'
 import { SurveyApi } from '@/api/SurveyApi'
 import { defaultCaseRegistry, type CaseRegistry } from '@/cases/CaseRegistry'
@@ -40,6 +41,7 @@ export interface Services {
   teacher: TeacherApi
   tutor: TutorApi
   survey: SurveyApi
+  customCases: CustomCasesApi
   cases: CaseRegistry
   scorer: CaseScorer
   grades: GradeScale
@@ -81,6 +83,7 @@ export function createServices(): Services {
     teacher: new TeacherApi(http),
     tutor: new TutorApi(http),
     survey: new SurveyApi(http),
+    customCases: new CustomCasesApi(http),
     debrief: new DebriefBuilder(),
     diagnostic,
     caseEdits,

@@ -13,6 +13,7 @@ import { buildCase41 } from './case41/case41'
 import { buildCase42 } from './case42/case42'
 import { buildCase43 } from './case43/case43'
 import type { Lang } from '@/api/types'
+import { buildCustomCase, textFor, type CustomCaseSpec } from '@/domain/cases/CustomCase'
 
 export type CaseLevel = 'basic' | 'advanced'
 
@@ -31,6 +32,9 @@ export interface CatalogEntry {
   level: CaseLevel
   /** ОП, студентам которой кейс показывается (специалистам — все кейсы) */
   program?: Program
+  /** кейс из конструктора (v0.23.0); draft — ещё не опубликован (видит только преподаватель) */
+  custom?: boolean
+  draft?: boolean
 }
 
 /** Строка каталога из текстов самого кейса (название — из описания кейса, чтобы не дублировать). */
@@ -111,9 +115,9 @@ export const caseNo = (id: string): number => {
  * Стоматология: 41, 42, 43. Специалистам — все кейсы. Студент без ОП (тестовая группа) видит все базовые.
  */
 export const catalogFor = (role: string | undefined, group?: string | null): CatalogEntry[] => {
-  if (role === 'specialist') return PILOT_CATALOG
+  if (role === 'specialist') return PILOT_CATALOG.filter(e => !e.draft)
   const program = programOf(group)
-  const basic = PILOT_CATALOG.filter(e => e.level === 'basic')
+  const basic = PILOT_CATALOG.filter(e => e.level === 'basic' && !e.draft)
   return program ? basic.filter(e => e.program === program) : basic
 }
 
@@ -153,6 +157,28 @@ export class CaseRegistry {
   }
 
   setEdits(edits: AllCaseEdits) { this.edits = edits; this.cache.clear() }
+
+  /**
+   * Кейсы из конструктора: заменяют прежние (после сохранения/публикации). Добавляются в реестр и в конец каталога
+   * своей ОП, поэтому первый кейс ОП (открывающий остальные) остаётся прежним.
+   */
+  setCustom(specs: CustomCaseSpec[]) {
+    const old = PILOT_CATALOG.filter(e => e.custom).map(e => e.id)
+    old.forEach(id => this.sources.delete(id))
+    for (let i = PILOT_CATALOG.length - 1; i >= 0; i--) if (PILOT_CATALOG[i].custom) PILOT_CATALOG.splice(i, 1)
+    specs.filter(s => s.id).forEach(spec => {
+      const id = spec.id!
+      this.sources.set(id, { id, build: lang => buildCustomCase(spec, lang) })
+      const [ru, kk, en] = (['ru', 'kk', 'en'] as const).map(l => textFor(spec, l))
+      PILOT_CATALOG.push({
+        id, custom: true, draft: spec.status !== 'published',
+        level: spec.program === 'spec' ? 'advanced' : 'basic', program: spec.program === 'spec' ? undefined : spec.program,
+        title: { ru: ru.title, kk: kk.title, en: en.title }, shortTitle: { ru: ru.shortTitle || ru.title, kk: kk.shortTitle || kk.title, en: en.shortTitle || en.title },
+        methods: { ru: ru.methods, kk: kk.methods, en: en.methods },
+      })
+    })
+    this.originals.clear(); this.cache.clear()
+  }
   editsFor(id: string, lang: Lang): CaseTextEdits { return { ...(this.edits[id]?.[lang] ?? {}) } }
   has(id: string): boolean { return this.sources.has(id) }
   ids(): string[] { return [...this.sources.keys()] }

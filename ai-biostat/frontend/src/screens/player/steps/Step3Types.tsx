@@ -47,11 +47,12 @@ export function Step3Types() {
       <TypesGuide />
       {isTeacher && <Note kind="ok">{t('step3.keyNote')}</Note>}
       <div className="types">
-        <span className="h">{t('step3.variable')}</span><span className="h">{t('step3.type')}</span><span className="h">{t('step3.outcome')}</span>
+        <span className="h">{t('step3.variable')}</span><span className="h">{t('step3.type')}</span>
         {vars.map(v => (
           <Fragment key={v.key}>
             <span>
               <code>{v.key}</code> <span className="muted small">{v.label}</span>
+              {c.outcome === v.key && <span className="tag outcome-tag">{t('step3.outcomeRadio')}</span>}
               {isTeacher && (
                 <span className="type-key small">
                   ✓ {t('step3.key', { type: [v.expected, ...(v.accepted ?? [])].map(k => t(`step3.types.${k}`)).join(' / ') })}
@@ -65,12 +66,17 @@ export function Step3Types() {
               {TYPES.map(k => <option key={k} value={k}>{t(`step3.types.${k}`)}</option>)}
               {level === 'post' && <option value="other">{t('step3.other')}</option>}
             </select>
-            <label className="row small">
-              <input type="radio" name="out" value={v.key} checked={c.outcome === v.key} disabled={ro}
-                onChange={() => patch({ outcome: v.key })} /> {t('step3.outcomeRadio')}
-            </label>
           </Fragment>
         ))}
+      </div>
+      {/* исход — один отдельный выбор (раньше кружок «исход» стоял в каждой строке и путал) */}
+      <div className="panel outcome-pick">
+        <label htmlFor="outcome"><b>{t('step3.outcomeQ')}</b></label>
+        <p className="small muted" style={{ margin: '4px 0 8px' }}>{t('step3.outcomeQHint')}</p>
+        <select id="outcome" className="t" disabled={ro} value={c.outcome ?? ''} onChange={e => patch({ outcome: e.target.value || null })}>
+          <option value="">{t('step3.choose')}</option>
+          {vars.map(v => <option key={v.key} value={v.key}>{v.key} — {v.label}</option>)}
+        </select>
       </div>
       <p className="small muted" style={{ marginTop: 10 }}>{t('step3.done', { done, total: vars.length })}</p>
       <StepFooter canNext={done === vars.length && !!c.outcome}
