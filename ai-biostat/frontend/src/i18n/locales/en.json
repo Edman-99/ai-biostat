@@ -561,7 +561,13 @@
     "spec": "Additional advanced case; not shown to students"
    },
    "open": "Open",
-   "count": "cases: {{count}}"
+   "count": "cases: {{count}}",
+   "short": {
+    "med": "Medicine",
+    "stom": "Dentistry",
+    "oz": "Public Health",
+    "spec": "additional"
+   }
   }
  },
  "nav": {

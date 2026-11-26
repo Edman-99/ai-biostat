@@ -9,6 +9,7 @@ import { PageHead } from '@/ui/AppShell'
 import { Note } from '@/ui/common'
 import { LearnerShell } from './LearnerShell'
 import { useCaseResults } from './useCaseResults'
+import { useCaseLabel } from './useCaseLabel'
 
 function Metric({ label, value, unit, pct, note }: { label: string; value: string; unit?: string; pct: number | null; note?: string }) {
   return (
@@ -23,6 +24,7 @@ function Metric({ label, value, unit, pct, note }: { label: string; value: strin
 
 export function ProgressScreen() {
   const { t } = useTranslation()
+  const { no } = useCaseLabel()
   const lang = useLang()
   const { app, aiCheck } = useServices()
   const { diag, exit, trainer } = useAppState()
@@ -74,7 +76,7 @@ export function ProgressScreen() {
         {results.map(r => (
           <button key={r.entry.id} className={`case ${r.status === 'empty' ? 'locked' : ''}`} aria-disabled={r.status === 'empty' || undefined}
             onClick={() => r.status !== 'empty' && app.openCase(r.entry.id)}>
-            <span className="n">{r.entry.id}</span>
+            <span className="n">{no(r.entry.id)}</span>
             <span><b>{pick(r.entry.title, lang)}</b><br />
               <span className="small muted">{
                 r.status === 'done' && r.sheet && r.grade ? t('progress.caseDone', { score: r.sheet.total, grade: r.grade.letter })

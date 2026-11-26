@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { catalogFor, defaultCaseRegistry, PILOT_CATALOG, programOf } from '@/cases/CaseRegistry'
+import { caseNo, catalogFor, defaultCaseRegistry, PILOT_CATALOG, programOf } from '@/cases/CaseRegistry'
 import { generateCase01Rows } from '@/cases/case01/case01'
 import { generateCase04Rows } from '@/cases/case04/case04'
 import { generateCase22Rows } from '@/cases/case22/case22'
@@ -130,5 +130,14 @@ describe('кейсы по ОП (решение автора 26.11.2026)', () => 
   })
   it('у каждого кейса каталога есть наполнение в реестре', () => {
     PILOT_CATALOG.forEach(e => expect(registry.has(e.id), e.id).toBe(true))
+  })
+})
+
+describe('номера кейсов для показа: 1, 2, 3… внутри ОП', () => {
+  it('у каждой ОП нумерация с 1, внутренние id не меняются', () => {
+    expect(['11', '12', '13'].map(caseNo)).toEqual([1, 2, 3])
+    expect(['41', '42', '43'].map(caseNo)).toEqual([1, 2, 3])
+    expect(['1', '21', '23', '4'].map(caseNo)).toEqual([1, 2, 3, 4])
+    expect(caseNo('22')).toBe(1)
   })
 })

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppState, useServices } from '@/app/ServicesContext'
 import type { CaseEditRow, CaseEditVersion, Lang, ReviewStatus } from '@/api/types'
 import { CASE_FOLDERS, catalogEntry, folderOf } from '@/cases/CaseRegistry'
+import { useCaseLabel } from '../useCaseLabel'
 import { useLang } from '@/core/i18n'
 import { pick } from '@/core/localized'
 import { editableFields, getText, type CaseTextEdits, type EditSection } from '@/domain/cases/CaseEdits'
@@ -153,6 +154,7 @@ function StatusEditor({ row, isAdmin, onSaved }: { row: CaseEditRow; isAdmin: bo
 
 export function EditorTab() {
   const { t } = useTranslation()
+  const { label } = useCaseLabel()
   const lang = useLang()
   const { teacher } = useServices()
   const scope = useAppState().me?.scope
@@ -169,7 +171,7 @@ export function EditorTab() {
     return (
       <>
         <button className="btn ghost" onClick={() => { setOpen(null); load() }}>← {t('teacher.editor.backToList')}</button>
-        <p className="eyebrow" style={{ marginTop: 10 }}>{t('teacher.editor.caseN', { id: open })}</p>
+        <p className="eyebrow" style={{ marginTop: 10 }}>{label(open)}</p>
         <h1 className="serif">{title(open)}</h1>
         <StatusEditor key={`${row.status}|${row.note}`} row={row} isAdmin={isAdmin} onSaved={load} />
         <CaseTextEditor caseId={open} isAdmin={isAdmin} onSaved={load} />
@@ -199,7 +201,7 @@ export function EditorTab() {
               <thead><tr>{(t('teacher.editor.headers', { returnObjects: true }) as string[]).map(h => <th key={h}>{h}</th>)}<th /></tr></thead>
               <tbody>{list.map(r => (
                 <tr key={r.case_id}>
-                  <td>{t('tutor.case', { id: r.case_id.padStart(2, '0') })}</td><td style={{ whiteSpace: 'normal' }}>{title(r.case_id)}</td>
+                  <td>{label(r.case_id, true)}</td><td style={{ whiteSpace: 'normal' }}>{title(r.case_id)}</td>
                   <td><span className="tag" style={{ color: statusColor(r.status) }}>{t(`teacher.editor.status.${r.status}`)}</span></td>
                   <td>{r.saves ? `${r.saves} · ${when(r.last_ts)}` : '—'}</td>
                   <td><button className="btn small" onClick={() => setOpen(r.case_id)}>{isAdmin ? t('teacher.editor.edit') : t('teacher.editor.view')}</button></td>

@@ -4,12 +4,14 @@ import { CASE_FOLDERS, PILOT_CATALOG } from '@/cases/CaseRegistry'
 import { useLang } from '@/core/i18n'
 import { pick } from '@/core/localized'
 import { PageHead } from '@/ui/AppShell'
+import { useCaseLabel } from '../useCaseLabel'
 
 /** Вкладка главного преподавателя: все кейсы пилота, разложенные по папкам ОП, с предпросмотром. */
 export function AllCasesTab() {
   const { t } = useTranslation()
   const lang = useLang()
   const { app } = useServices()
+  const { label } = useCaseLabel()
 
   return (
     <>
@@ -27,7 +29,7 @@ export function AllCasesTab() {
             <div className="case-grid">
               {items.map(e => (
                 <article key={e.id} className="case-card">
-                  <div className="case-top"><span>{pick(e.methods, lang)}</span><b>{t('tutor.case', { id: e.id.padStart(2, '0') })}</b></div>
+                  <div className="case-top"><span>{pick(e.methods, lang)}</span><b>{label(e.id, true)}</b></div>
                   <h2>{pick(e.title, lang)}</h2>
                   <button className="btn" onClick={() => app.previewCase(e.id)}>{t('teacher.allCases.open')} →</button>
                 </article>

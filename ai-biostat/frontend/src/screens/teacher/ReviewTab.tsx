@@ -4,9 +4,11 @@ import { useServices } from '@/app/ServicesContext'
 import type { Dispute } from '@/api/types'
 import { Note, Who } from '@/ui/common'
 import type { OverviewState } from './useOverview'
+import { useCaseLabel } from '../useCaseLabel'
 
 function DisputeRow({ d, onDone }: { d: Dispute; onDone: () => void }) {
   const { t } = useTranslation()
+  const { ref } = useCaseLabel()
   const { teacher } = useServices()
   const [score, setScore] = useState('')
   const [reason, setReason] = useState('')
@@ -23,7 +25,7 @@ function DisputeRow({ d, onDone }: { d: Dispute; onDone: () => void }) {
   return (
     <div className="qrow" style={{ gridTemplateColumns: '1fr' }}>
       <div>
-        <b><Who p={d} /> · {t('teacher.review.case', { id: d.case_id })} · {d.step}</b> <span className="tag" style={{ color: 'var(--bad)' }}>{t('teacher.review.disputedTag')}</span>
+        <b><Who p={d} /> · {t('teacher.review.case', { id: ref(d.case_id) })} · {d.step}</b> <span className="tag" style={{ color: 'var(--bad)' }}>{t('teacher.review.disputedTag')}</span>
         <div className="small muted">{t('teacher.review.aiScore', { score: d.ai_score ?? '—' })} · «{d.text}»</div>
       </div>
       <div className="row">
@@ -42,6 +44,7 @@ function DisputeRow({ d, onDone }: { d: Dispute; onDone: () => void }) {
 
 export function ReviewTab({ overview }: { overview: OverviewState }) {
   const { t } = useTranslation()
+  const { ref } = useCaseLabel()
   const { teacher } = useServices()
   const { data, error, reload } = overview
   const disputes = data?.disputes ?? []
@@ -64,7 +67,7 @@ export function ReviewTab({ overview }: { overview: OverviewState }) {
       <div className="panel">
         {pending.length ? pending.map(p => (
           <div className="qrow" key={`${p.code}|${p.case_id}`}>
-            <div><b><Who p={p} /> · {t('teacher.review.case', { id: p.case_id })}</b> <span className="tag">{t('teacher.review.prelimTag')}</span>
+            <div><b><Who p={p} /> · {t('teacher.review.case', { id: ref(p.case_id ?? '') })}</b> <span className="tag">{t('teacher.review.prelimTag')}</span>
               <div className="small muted">{t('teacher.review.points', { score: p.score ?? '—' })} · {p.grade ?? ''}</div></div>
             <button className="btn primary" onClick={() => teacher.confirm(p.code, p.case_id!).then(reload)}>{t('teacher.review.confirm')}</button>
           </div>

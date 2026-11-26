@@ -6,6 +6,7 @@ import { fullName } from '@/core/text'
 import type { DebriefItem } from '@/domain/scoring/DebriefBuilder'
 import { useCaseSession } from './CaseSession'
 import { useStepNames } from './steps'
+import { useCaseLabel } from '../useCaseLabel'
 
 /**
  * Отчёт по кейсу для печати / «Сохранить как PDF» (окно печати браузера). На экране скрыт, при печати —
@@ -13,6 +14,7 @@ import { useStepNames } from './steps'
  */
 export function CaseReport() {
   const { t } = useTranslation()
+  const { no } = useCaseLabel()
   const { scorer, grades, debrief } = useServices()
   const { me } = useAppState()
   const { def, progress: c, level } = useCaseSession()
@@ -32,7 +34,7 @@ export function CaseReport() {
         <div><b>AI-Biostat</b> · {t('report.title')}</div>
         <div>{new Date().toLocaleDateString()}</div>
       </header>
-      <h1>{t('home.caseTitle', { id: def.id, title: def.title })}</h1>
+      <h1>{t('home.caseTitle', { id: no(def.id), title: def.title })}</h1>
       <p className="r-meta">
         {t('report.participant')}: <b>{me?.code}</b>{name ? ` (${name})` : ''}
         {me?.group ? ` · ${t('common.group', { group: me.group })}` : ''}

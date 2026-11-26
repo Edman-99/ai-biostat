@@ -97,6 +97,16 @@ export const folderOf = (id: string): CaseFolder | null => {
 }
 
 /**
+ * Номер кейса для показа: 1, 2, 3… внутри своей папки ОП (решение автора 26.11.2026). Внутренние id (1, 4, 11, 41…)
+ * остаются в базе, прогрессе и выгрузках CSV — по ним сохранены ответы, менять их нельзя.
+ */
+export const caseNo = (id: string): number => {
+  const folder = CASE_FOLDERS.find(f => f.key === folderOf(id))
+  const i = folder ? PILOT_CATALOG.filter(folder.match).findIndex(e => e.id === id) : -1
+  return i >= 0 ? i + 1 : Number(id)
+}
+
+/**
  * Решение автора 26.11.2026: каждая ОП получает только свои кейсы — ОЗ и МПД: 1, 4, 21, 23; Медицина: 11, 12, 13;
  * Стоматология: 41, 42, 43. Специалистам — все кейсы. Студент без ОП (тестовая группа) видит все базовые.
  */

@@ -10,9 +10,11 @@ import { useLang } from '@/core/i18n'
 import { pick } from '@/core/localized'
 import { STEP_COMPONENTS, useStepNames } from './steps'
 import { TutorPanel } from './TutorPanel'
+import { useCaseLabel } from '../useCaseLabel'
 
 export function PlayerScreen() {
   const { t } = useTranslation()
+  const { no } = useCaseLabel()
   const lang = useLang()
   const STEP_NAMES = useStepNames()
   const { app, cases, research, saver } = useServices()
@@ -55,7 +57,7 @@ export function PlayerScreen() {
   return (
     <CaseSessionContext.Provider value={session}>
       <TopBar>
-        <button className="btn ghost small" onClick={() => app.navigate(app.getState().me?.role === 'teacher' ? 'teacher' : 'home')}>{t('player.backToHome', { id: def.id, title: shortTitle })}</button>
+        <button className="btn ghost small" onClick={() => app.navigate(app.getState().me?.role === 'teacher' ? 'teacher' : 'home')}>{t('player.backToHome', { id: no(def.id), title: shortTitle })}</button>
         <span className="small muted stepof">{t('player.stepOf', { n: progress.step })} · <span>{t(`player.save.${saveStatus}`)}</span></span>
       </TopBar>
       <div className="player">

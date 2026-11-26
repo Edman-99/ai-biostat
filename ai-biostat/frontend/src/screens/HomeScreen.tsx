@@ -11,6 +11,7 @@ import { LearnerShell } from './LearnerShell'
 import { useCaseResults } from './useCaseResults'
 import { ExitInvite } from './DiagnosticResultScreen'
 import { SurveyInvite } from './SurveyScreen'
+import { useCaseLabel } from './useCaseLabel'
 
 const ROUTE: { key: string; icon: string; to: Screen }[] = [
   { key: 'diag', icon: '⌁', to: 'diagres' },
@@ -21,6 +22,7 @@ const ROUTE: { key: string; icon: string; to: Screen }[] = [
 
 export function HomeScreen() {
   const { t } = useTranslation()
+  const { no } = useCaseLabel()
   const lang = useLang()
   const stepNames = useStepNames()
   const { app, session } = useServices()
@@ -72,7 +74,7 @@ export function HomeScreen() {
         <div className="cont" style={{ marginTop: 14 }}>
           <div>
             <div className="small muted">{t('home.stoppedHere')}</div>
-            <h2 style={{ margin: '4px 0' }}>{t('home.caseTitle', { id: current.entry.id, title: pick(current.entry.title, lang) })}</h2>
+            <h2 style={{ margin: '4px 0' }}>{t('home.caseTitle', { id: no(current.entry.id), title: pick(current.entry.title, lang) })}</h2>
             <div className="small muted">{t('home.stepOf', { n: current.progress.step, name: stepNames[current.progress.step - 1] })}</div>
             <ProgressBar pct={(current.progress.maxStep - 1) / 10 * 100} />
           </div>

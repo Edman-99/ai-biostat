@@ -8,6 +8,7 @@ import { ImportParticipants } from './ImportParticipants'
 import { ResetPasswordButton } from './ResetPasswordButton'
 import { TeacherScopePanel } from './TeacherScopePanel'
 import type { OverviewState } from './useOverview'
+import { useCaseLabel } from '../useCaseLabel'
 
 const EXPORTS: ExportKind[] = ['attempts', 'events', 'diagnostics', 'disputes', 'tutor']
 
@@ -25,13 +26,14 @@ function usePersonLabels() {
 function PeopleTable({ people }: { people: OverviewPerson[] }) {
   const { t } = useTranslation()
   const label = usePersonLabels()
+  const { ref } = useCaseLabel()
   return (
     <div className="tbl"><table>
       <thead><tr>{(t('teacher.people.headers', { returnObjects: true }) as string[]).map(h => <th key={h}>{h}</th>)}</tr></thead>
       <tbody>{people.map(p => (
         <tr key={rowKey(p)}>
           <td><Who p={p} /></td><td>{p.grp || ''}</td><td>{label.role(p)}</td>
-          <td>{p.case_id ?? '—'}</td><td>{p.max_step ?? '—'}</td><td>{scoreText(p)}</td>
+          <td>{p.case_id ? ref(p.case_id) : '—'}</td><td>{p.max_step ?? '—'}</td><td>{scoreText(p)}</td>
           <td>{label.status(p)}</td><td>{p.tutor_opens || 0}</td><td><ResetPasswordButton code={p.code} /></td>
         </tr>
       ))}</tbody>
@@ -43,13 +45,14 @@ function PeopleTable({ people }: { people: OverviewPerson[] }) {
 function PeopleCards({ people }: { people: OverviewPerson[] }) {
   const { t } = useTranslation()
   const label = usePersonLabels()
+  const { ref } = useCaseLabel()
   return (
     <div className="pcards">{people.map(p => (
       <div className="pcard" key={rowKey(p)}>
         <div className="spread"><b><Who p={p} />{p.grp ? <span className="muted"> · {p.grp}</span> : ''}</b><span className="tag">{label.status(p)}</span></div>
         <div className="meta">
           <span>{label.role(p)}</span>
-          {p.case_id && <span>{t('teacher.people.caseStep', { id: p.case_id, n: p.max_step ?? '—' })}</span>}
+          {p.case_id && <span>{t('teacher.people.caseStep', { id: ref(p.case_id), n: p.max_step ?? '—' })}</span>}
           {p.score != null && <span>{t('teacher.people.points', { s: scoreText(p) })}</span>}
           <span>{t('teacher.people.toAi', { n: p.tutor_opens || 0 })}</span>
         </div>
