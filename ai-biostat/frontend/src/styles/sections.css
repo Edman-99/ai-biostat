@@ -72,7 +72,7 @@ h1.serif{font-size:34px; line-height:1.15}
 .case-card.locked{opacity:.6}
 .case-card .btn{margin-top:auto; align-self:flex-start}
 .case-top{display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:var(--accent)}
-.case-top b{font-family:var(--serif); font-size:22px; color:var(--ink-3)}
+.case-top b{font-family:var(--serif); font-size:16px; color:var(--ink-3); white-space:nowrap}
 .case-card.featured .case-top span{background:var(--lime); color:var(--on-lime); padding:2px 9px; border-radius:10px}
 .case-tag{font-size:12px; color:var(--ink-2); margin:0}
 .case-meta{display:flex; gap:14px; font-size:12px; color:var(--ink-3); margin:4px 0 12px}

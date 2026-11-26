@@ -1,17 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { useServices } from '@/app/ServicesContext'
-import { PILOT_CATALOG, type CatalogEntry, type Program } from '@/cases/CaseRegistry'
+import { CASE_FOLDERS, PILOT_CATALOG } from '@/cases/CaseRegistry'
 import { useLang } from '@/core/i18n'
 import { pick } from '@/core/localized'
 import { PageHead } from '@/ui/AppShell'
-
-/** Папки вкладки: три ОП и дополнительные кейсы специалистов. */
-const FOLDERS: { key: Program | 'spec'; match: (e: CatalogEntry) => boolean }[] = [
-  { key: 'med', match: e => e.program === 'med' },
-  { key: 'stom', match: e => e.program === 'stom' },
-  { key: 'oz', match: e => e.program === 'oz' },
-  { key: 'spec', match: e => e.level === 'advanced' },
-]
 
 /** Вкладка главного преподавателя: все кейсы пилота, разложенные по папкам ОП, с предпросмотром. */
 export function AllCasesTab() {
@@ -22,7 +14,7 @@ export function AllCasesTab() {
   return (
     <>
       <PageHead eyebrow={t('teacher.tabs.cases')} title={t('teacher.allCases.title')} lead={t('teacher.allCases.lead')} />
-      {FOLDERS.map(f => {
+      {CASE_FOLDERS.map(f => {
         const items = PILOT_CATALOG.filter(f.match)
         return (
           <details key={f.key} className="panel case-folder" open>
@@ -35,7 +27,7 @@ export function AllCasesTab() {
             <div className="case-grid">
               {items.map(e => (
                 <article key={e.id} className="case-card">
-                  <div className="case-top"><span>{pick(e.methods, lang)}</span><b>{e.id.padStart(2, '0')}</b></div>
+                  <div className="case-top"><span>{pick(e.methods, lang)}</span><b>{t('tutor.case', { id: e.id.padStart(2, '0') })}</b></div>
                   <h2>{pick(e.title, lang)}</h2>
                   <button className="btn" onClick={() => app.previewCase(e.id)}>{t('teacher.allCases.open')} →</button>
                 </article>

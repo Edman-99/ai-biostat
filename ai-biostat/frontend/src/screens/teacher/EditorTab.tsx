@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppState, useServices } from '@/app/ServicesContext'
 import type { CaseEditRow, CaseEditVersion, Lang, ReviewStatus } from '@/api/types'
-import { catalogEntry } from '@/cases/CaseRegistry'
+import { CASE_FOLDERS, catalogEntry, folderOf } from '@/cases/CaseRegistry'
 import { useLang } from '@/core/i18n'
 import { pick } from '@/core/localized'
 import { editableFields, getText, type CaseTextEdits, type EditSection } from '@/domain/cases/CaseEdits'
@@ -185,19 +185,30 @@ export function EditorTab() {
       </div>
       <p className="muted">{t('teacher.editor.intro')}</p>
       {error && <Note kind="bad">{error}</Note>}
-      {!rows ? <p className="muted">{t('common.loading')}</p> : (
-        <div className="tbl"><table>
-          <thead><tr>{(t('teacher.editor.headers', { returnObjects: true }) as string[]).map(h => <th key={h}>{h}</th>)}<th /></tr></thead>
-          <tbody>{rows.map(r => (
-            <tr key={r.case_id}>
-              <td>{r.case_id}</td><td style={{ whiteSpace: 'normal' }}>{title(r.case_id)}</td>
-              <td><span className="tag" style={{ color: statusColor(r.status) }}>{t(`teacher.editor.status.${r.status}`)}</span></td>
-              <td>{r.saves ? `${r.saves} · ${when(r.last_ts)}` : '—'}</td>
-              <td><button className="btn small" onClick={() => setOpen(r.case_id)}>{isAdmin ? t('teacher.editor.edit') : t('teacher.editor.view')}</button></td>
-            </tr>
-          ))}</tbody>
-        </table></div>
-      )}
+      {!rows ? <p className="muted">{t('common.loading')}</p> : CASE_FOLDERS.map(f => {
+        const list = rows.filter(r => folderOf(r.case_id) === f.key)
+        if (!list.length) return null
+        return (
+          <details key={f.key} className="panel case-folder" open>
+            <summary>
+              <span className="folder-icon" aria-hidden>📁</span>
+              <b>{t(`teacher.allCases.folder.${f.key}`)}</b>
+              <span className="muted small">{t('teacher.allCases.count', { count: list.length })}</span>
+            </summary>
+            <div className="tbl" style={{ marginTop: 12 }}><table>
+              <thead><tr>{(t('teacher.editor.headers', { returnObjects: true }) as string[]).map(h => <th key={h}>{h}</th>)}<th /></tr></thead>
+              <tbody>{list.map(r => (
+                <tr key={r.case_id}>
+                  <td>{t('tutor.case', { id: r.case_id.padStart(2, '0') })}</td><td style={{ whiteSpace: 'normal' }}>{title(r.case_id)}</td>
+                  <td><span className="tag" style={{ color: statusColor(r.status) }}>{t(`teacher.editor.status.${r.status}`)}</span></td>
+                  <td>{r.saves ? `${r.saves} · ${when(r.last_ts)}` : '—'}</td>
+                  <td><button className="btn small" onClick={() => setOpen(r.case_id)}>{isAdmin ? t('teacher.editor.edit') : t('teacher.editor.view')}</button></td>
+                </tr>
+              ))}</tbody>
+            </table></div>
+          </details>
+        )
+      })}
       <p className="small muted" style={{ marginTop: 10 }}>{t('teacher.editor.footer')}</p>
     </>
   )

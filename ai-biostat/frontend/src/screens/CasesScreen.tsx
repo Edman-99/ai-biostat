@@ -21,7 +21,7 @@ function CaseCard({ r, featured }: { r: CaseResult; featured: boolean }) {
 
   return (
     <article className={`case-card ${featured ? 'featured' : ''} ${open ? '' : 'locked'}`}>
-      <div className="case-top"><span>{status}</span><b>{r.entry.id.padStart(2, '0')}</b></div>
+      <div className="case-top"><span>{status}</span><b>{t('tutor.case', { id: r.entry.id.padStart(2, '0') })}</b></div>
       <p className="case-tag">{pick(r.entry.methods, lang)} · {t(`home.level.${r.entry.level}`)}</p>
       <h2>{pick(r.entry.title, lang)}</h2>
       {r.status === 'progress' && r.progress && <ProgressBar pct={(r.progress.maxStep - 1) / 10 * 100} style={{ margin: '4px 0 10px' }} />}

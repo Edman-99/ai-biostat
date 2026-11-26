@@ -83,6 +83,19 @@ export const PILOT_CATALOG: CatalogEntry[] = [
 
 export const catalogEntry = (id: string) => PILOT_CATALOG.find(e => e.id === id)
 
+/** Папки для преподавателя («Все кейсы», «Редактор кейсов»): три ОП и дополнительные кейсы специалистов. */
+export type CaseFolder = Program | 'spec'
+export const CASE_FOLDERS: { key: CaseFolder; match: (e: CatalogEntry) => boolean }[] = [
+  { key: 'med', match: e => e.program === 'med' },
+  { key: 'stom', match: e => e.program === 'stom' },
+  { key: 'oz', match: e => e.program === 'oz' },
+  { key: 'spec', match: e => e.level === 'advanced' },
+]
+export const folderOf = (id: string): CaseFolder | null => {
+  const e = catalogEntry(id)
+  return e ? CASE_FOLDERS.find(f => f.match(e))?.key ?? null : null
+}
+
 /**
  * Решение автора 26.11.2026: каждая ОП получает только свои кейсы — ОЗ и МПД: 1, 4, 21, 23; Медицина: 11, 12, 13;
  * Стоматология: 41, 42, 43. Специалистам — все кейсы. Студент без ОП (тестовая группа) видит все базовые.
