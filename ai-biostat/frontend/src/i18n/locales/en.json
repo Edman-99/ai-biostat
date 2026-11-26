@@ -280,7 +280,11 @@
   "loadingR": "Loading R into your browser. The first time takes 1–2 minutes (a computer and internet are needed), after that a few seconds.",
   "wrongAnalysis": "The code ran, but it does not analyse what the case question needs: check which variables and which method you use.",
   "timeout": "The code ran too long and was stopped. Check for an infinite loop and run it again.",
-  "simulatedNote": "R/Python could not be loaded (check your internet) — a pre-computed result is shown. The step is counted."
+  "simulatedNote": "R/Python could not be loaded (check your internet) — a pre-computed result is shown. The step is counted.",
+  "helpTitle": "What to put in the blanks",
+  "helpTitleFree": "Columns in the data file",
+  "helpText": "The code has blanks — drop-down lists “Blank 1”, “Blank 2”. In each, choose a column name from the data table. You identified the variables needed for the analysis in steps 3–5: the outcome and the factor (group). The rest of the code is already written — do not change it. Then press “Run”.",
+  "helpTextFree": "The data file is already connected: {{file}}. Read it by this name and write column names exactly as below."
  },
  "step7": {
   "title": "Step 7. Interpretation",
