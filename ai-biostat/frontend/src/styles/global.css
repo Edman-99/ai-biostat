@@ -279,3 +279,6 @@ code,.code{font-family:var(--mono); font-size:13.5px}
   th,td{padding:8px 10px}
 }
 @media (prefers-reduced-motion: reduce){ .tutor{transition:none} }
+/* ссылки-кнопки (выгрузка CSV и т. п.) — цвет как у кнопок, без синего цвета ссылки */
+a.btn{color:var(--ink); text-decoration:none; display:inline-flex; align-items:center; justify-content:center}
+a.btn.primary{color:var(--on-accent, #fff)}

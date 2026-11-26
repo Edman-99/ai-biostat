@@ -14,6 +14,7 @@ import { AnalysisScreen } from '@/screens/AnalysisScreen'
 import { AiCheckScreen } from '@/screens/AiCheckScreen'
 import { ProgressScreen } from '@/screens/ProgressScreen'
 import { SurveyScreen } from '@/screens/SurveyScreen'
+import { ScreenGuard } from '@/ui/ScreenGuard'
 
 const SCREENS: Record<Screen, ComponentType> = {
   login: LoginScreen,
@@ -33,7 +34,8 @@ const SCREENS: Record<Screen, ComponentType> = {
 }
 
 export function App() {
-  const { screen } = useAppState()
+  const { screen, me } = useAppState()
   const View = SCREENS[screen]
-  return <View />
+  // защита от скриншотов — только у студентов (решение автора 26.11.2026)
+  return <>{me?.role === 'student' && screen !== 'login' && <ScreenGuard code={me.code} />}<View /></>
 }

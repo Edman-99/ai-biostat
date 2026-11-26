@@ -250,3 +250,25 @@ h1.serif{font-size:34px; line-height:1.15}
   .r-foot{margin-top:16px; font-size:10px}
   @page{margin:14mm}
 }
+
+/* «Все кейсы» главного преподавателя — папки ОП */
+.case-folder{margin-bottom:16px}
+.case-folder > summary{display:flex; align-items:center; gap:10px; cursor:pointer; font-size:17px; list-style:none}
+.case-folder > summary::-webkit-details-marker{display:none}
+.case-folder > summary::after{content:'▾'; margin-left:auto; color:var(--ink-3); transition:transform .15s}
+.case-folder:not([open]) > summary::after{transform:rotate(-90deg)}
+.case-folder .folder-icon{font-size:20px}
+
+/* Защита от снимков экрана у студентов (ui/ScreenGuard.tsx) */
+html.screen-guard body{-webkit-user-select:none; user-select:none}
+html.screen-guard input, html.screen-guard textarea{-webkit-user-select:text; user-select:text}
+.guard-watermark{position:fixed; inset:0; pointer-events:none; z-index:9990; opacity:.16; background-repeat:repeat}
+.guard-shield{position:fixed; inset:0; z-index:9999; background:#000; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; gap:6px; font-size:18px}
+.guard-shield .small{color:#bbb; font-size:14px}
+@media print{
+  html.screen-guard:not(.printing-report) body{display:none !important}
+  html.screen-guard .guard-watermark, html.screen-guard .guard-shield{display:none !important}
+}
+
+/* версия под логотипом бокового меню (видна и в мобильном меню ☰) */
+.side-ver{font-style:normal; font-size:11px; font-weight:500; color:var(--side-ink-2); border:1px solid currentColor; border-radius:6px; padding:0 6px; margin-left:6px; vertical-align:2px; font-variant-numeric:tabular-nums}

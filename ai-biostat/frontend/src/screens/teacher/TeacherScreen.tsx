@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useAppState, useServices } from '@/app/ServicesContext'
 import { AppShell } from '@/ui/AppShell'
+import { AllCasesTab } from './AllCasesTab'
 import { AnalyticsTab } from './AnalyticsTab'
 import { DiagnosticsTab } from './DiagnosticsTab'
 import { EditorTab } from './EditorTab'
@@ -9,13 +10,18 @@ import { ReviewTab } from './ReviewTab'
 import { useOverview } from './useOverview'
 import { SurveyTab } from './SurveyTab'
 
-type Tab = 'review' | 'analytics' | 'groups' | 'editor' | 'diag' | 'survey'
-const TABS: Tab[] = ['review', 'analytics', 'groups', 'editor', 'diag', 'survey']
+type Tab = 'review' | 'analytics' | 'groups' | 'cases' | 'editor' | 'diag' | 'survey'
+const TABS: Tab[] = ['review', 'analytics', 'groups', 'cases', 'editor', 'diag', 'survey']
+/** «Все кейсы» по папкам ОП — только главному преподавателю (видит все группы) */
+const ADMIN_ONLY: Tab[] = ['cases']
 
 export function TeacherScreen() {
   const { t } = useTranslation()
   const { app, session } = useServices()
-  const tab = (useAppState().teacherTab || 'review') as Tab
+  const { teacherTab, me } = useAppState()
+  const isAdmin = me?.scope === null || me?.scope === undefined
+  const tabs = TABS.filter(k => isAdmin || !ADMIN_ONLY.includes(k))
+  const tab = (tabs.includes(teacherTab as Tab) ? teacherTab : 'review') as Tab
   const overview = useOverview()
   const openDisputes = overview.data?.disputes.length ?? 0
 
@@ -26,7 +32,7 @@ export function TeacherScreen() {
 
   return (
     <AppShell
-      items={TABS.map(k => ({
+      items={tabs.map(k => ({
         key: k,
         label: t(`teacher.tabs.${k}`),
         badge: k === 'review' && openDisputes > 0 ? <span className="side-badge">{openDisputes}</span> : undefined,
@@ -37,6 +43,7 @@ export function TeacherScreen() {
     >
       {tab === 'review' && <ReviewTab overview={overview} />}
       {tab === 'analytics' && <AnalyticsTab />}
+      {tab === 'cases' && <AllCasesTab />}
       {tab === 'editor' && <EditorTab />}
       {tab === 'diag' && <DiagnosticsTab />}
       {tab === 'groups' && <ParticipantsTab overview={overview} />}

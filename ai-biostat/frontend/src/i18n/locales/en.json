@@ -329,7 +329,8 @@
    "diag": "Assessment",
    "groups": "Participants & export",
    "analytics": "Analytics",
-   "survey": "Survey"
+   "survey": "Survey",
+   "cases": "All cases"
   },
   "review": {
    "intro": "Disputed scores first. A dispute does not block the student; they will see the decision and its justification.",
@@ -543,6 +544,24 @@
    "myAgain": "Change answers",
    "back": "Back",
    "note": "SUS of 68 or more means above-average usability, 80 or more is good. The export has answers by column and the SUS score for each participant."
+  },
+  "allCases": {
+   "title": "All pilot cases by programme",
+   "lead": "Cases are sorted into folders by educational programme. A student sees only their programme’s folder; specialists see all cases. “Open” previews all steps; nothing is saved.",
+   "folder": {
+    "med": "Programme: Medicine",
+    "stom": "Programme: Dentistry",
+    "oz": "Programme: Public Health and Preventive Medicine",
+    "spec": "Specialists only"
+   },
+   "who": {
+    "med": "Groups ОП Медицина-1…4 · teacher T-0002",
+    "stom": "Groups ОП Стоматология-1…4 · teacher T-0003",
+    "oz": "Groups ОП ОЗ и МПД-1…4 · teacher T-0004",
+    "spec": "Additional advanced case; not shown to students"
+   },
+   "open": "Open",
+   "count": "cases: {{count}}"
   }
  },
  "nav": {
@@ -813,5 +832,10 @@
   "methodNotOk": "wrong method chosen",
   "reference": "Reference conclusion",
   "footer": "The AI score is preliminary until the teacher’s decision. The training data are simulated and contain no real patient information."
+ },
+ "guard": {
+  "title": "Screenshots and screen recording are not allowed",
+  "back": "The screen is hidden while the site window is inactive. Click in the window to continue.",
+  "clipboard": "AI-Biostat: screenshots are not allowed"
  }
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { APP_VERSION, BUILD_TIME } from '@/core/version'
 import { TopBar } from './TopBar'
 
 export interface NavItem {
@@ -40,7 +41,7 @@ export function AppShell({ items, current, onSelect, topExtra, children }: {
       <aside className="side" aria-label={t('nav.label')}>
         <div className="side-brand">
           <span className="side-mark" aria-hidden="true">A<span>i</span></span>
-          <span><b>AI-Biostat</b><small>{t('nav.tagline')}</small></span>
+          <span><b>AI-Biostat <em className="side-ver" title={t('common.build', { time: BUILD_TIME })}>v{APP_VERSION}</em></b><small>{t('nav.tagline')}</small></span>
         </div>
         <nav>
           {items.map((it, i) => (
