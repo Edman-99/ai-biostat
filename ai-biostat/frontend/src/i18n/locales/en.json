@@ -770,7 +770,8 @@
    "compare": "Comparing a quantitative variable",
    "categorical": "Categorical data",
    "association": "Association and regression",
-   "epi": "Epidemiological measures"
+   "epi": "Epidemiological measures",
+   "plots": "Charts"
   },
   "problem": {
    "choose": "Choose all variables for the method.",
@@ -956,6 +957,66 @@
      "test": "Test result (2 values)",
      "ref": "Reference diagnosis (2 values)"
     }
+   },
+   "histogram": {
+    "name": "Histogram",
+    "when": "See the shape of a quantitative variable’s distribution.",
+    "read": "Symmetry, skewness, outliers.",
+    "roles": {
+     "y": "Quantitative variable"
+    }
+   },
+   "boxplot": {
+    "name": "Box plot by group",
+    "when": "Compare the distribution of a quantitative variable across groups.",
+    "read": "Medians, quartiles and outliers in each group.",
+    "roles": {
+     "y": "Quantitative variable",
+     "g": "Group"
+    }
+   },
+   "barchart": {
+    "name": "Bar chart of frequencies",
+    "when": "Show how many observations are in each category.",
+    "read": "The most frequent categories and recording errors.",
+    "roles": {
+     "y": "Categorical variable"
+    }
+   },
+   "scatter": {
+    "name": "Scatter plot",
+    "when": "See the association of two quantitative variables.",
+    "read": "Direction, form of the association and outliers.",
+    "roles": {
+     "x": "Variable on the X axis",
+     "y": "Variable on the Y axis"
+    }
+   },
+   "qqplot": {
+    "name": "Q–Q plot (normality)",
+    "when": "Visually check normality before a t-test/ANOVA.",
+    "read": "Dots along the line — the distribution is close to normal.",
+    "roles": {
+     "y": "Quantitative variable"
+    }
+   }
+  },
+  "drawChart": "Draw the chart",
+  "chart": {
+   "histogram": "Histogram · {{col}}",
+   "bar": "Frequencies · {{col}}",
+   "box": "Box plot · {{col}} by {{group}}",
+   "scatter": "Scatter plot · {{x}} and {{y}}",
+   "qq": "Q–Q plot · {{col}}",
+   "count": "Number of observations",
+   "median": "median",
+   "theoretical": "Theoretical quantiles of the normal distribution",
+   "hint": {
+    "histogram": "Shape of the distribution: is it symmetric, is there a long tail or outliers. Hover over a bar to see the interval and n.",
+    "bar": "How many observations are in each category. Check that no category is written in different ways.",
+    "box": "The line in the box is the median, box edges are Q1 and Q3, whiskers reach 1.5 IQR, dots are outliers. Hover over a box to see the numbers.",
+    "scatter": "Each dot is an observation; the red line is the linear regression. Look for the direction of the association and outliers.",
+    "qq": "If the distribution is normal, the dots lie along the line. Bending at the ends means skewness or heavy tails."
    }
   }
  },

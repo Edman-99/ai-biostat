@@ -333,3 +333,22 @@ html.screen-guard input, html.screen-guard textarea{-webkit-user-select:text; us
 .an-event{display:flex; flex-direction:column; gap:4px; color:var(--ink-2); margin-top:4px}
 .an-tutor{margin-top:18px}
 .an-tutor .tutor-page-chat{height:460px}
+
+/* графики модуля анализа (ui/Charts.tsx): только переменные темы — светлая и тёмная */
+.chart-fig{margin:0 0 14px}
+.chart-fig figcaption{margin-bottom:6px}
+.chart{width:100%; height:auto; display:block; font-family:var(--font); font-size:12px}
+.chart text{fill:var(--ink-2)}
+.chart .ch-label{fill:var(--ink-3); font-size:12px}
+.chart .ch-grid{stroke:var(--line); stroke-width:1}
+.chart .ch-base{stroke:var(--ink-3); stroke-width:1}
+.chart .ch-mark{fill:var(--accent); opacity:.85}
+.chart .ch-mark:hover{opacity:1}
+.chart .ch-boxfill{fill:var(--accent-soft); stroke:var(--accent); stroke-width:2; opacity:1}
+.chart .ch-box:hover .ch-boxfill{fill:var(--accent-line)}
+.chart .ch-median{stroke:var(--accent); stroke-width:3}
+.chart .ch-whisker{stroke:var(--ink-3); stroke-width:1.5}
+.chart .ch-outlier{fill:var(--surface); stroke:var(--ink-2); stroke-width:1.5}
+.chart .ch-dot{fill:var(--accent); fill-opacity:.55; stroke:var(--surface); stroke-width:1}
+.chart .ch-dot:hover{fill-opacity:1}
+.chart .ch-line{stroke:var(--bad); stroke-width:2}

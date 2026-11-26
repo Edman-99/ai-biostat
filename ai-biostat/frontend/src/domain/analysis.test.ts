@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseCsv, toCsv } from './analysis/Dataset'
+import { chartFor, histogram, normQuantile } from './analysis/ChartData'
 import { checkChoice, defaultEvent, levelsOf, METHODS, numericChecker, storedNumberChecker, type Vars } from './analysis/Methods'
 
 /** Небольшой набор со всеми типами столбцов (кириллица в названиях — как бывает у студентов). */
@@ -16,6 +17,7 @@ const isStoredNumber = storedNumberChecker(ds)
 
 const CHOICE: Record<string, Vars['cols']> = {
   describe: { y: 'age' }, normality: { y: 'age' },
+  histogram: { y: 'age' }, boxplot: { y: 'age', g: 'region' }, barchart: { y: 'region' }, scatter: { x: 'age', y: 'sbp_before' }, qqplot: { y: 'age' },
   ttest: { y: 'age', g: 'группа' }, paired: { a: 'sbp_before', b: 'sbp_after' }, mannwhitney: { y: 'age', g: 'группа' },
   wilcoxon: { a: 'sbp_before', b: 'sbp_after' }, anova: { y: 'age', g: 'region' }, kruskal: { y: 'age', g: 'region' },
   chisq: { a: 'курит', b: 'region' }, fisher: { a: 'курит', b: 'болезнь' }, mcnemar: { a: 'test', b: 'болезнь' },
@@ -62,6 +64,28 @@ describe('модуль анализа: статистические методы
 })
 
 /** AIB_ANALYSIS=<папка> npx vitest run analysis — код всех методов и data.csv для проверки настоящим Python/R. */
+describe('графики модуля анализа', () => {
+  it('гистограмма: все наблюдения попали в интервалы, интервалы идут подряд', () => {
+    const bins = histogram([1, 2, 2, 3, 3, 3, 4, 10])
+    expect(bins.reduce((s, b) => s + b.n, 0)).toBe(8)
+    bins.slice(1).forEach((b, i) => expect(b.from).toBeCloseTo(bins[i].to))
+  })
+  it('квантиль нормального распределения', () => {
+    expect(normQuantile(0.5)).toBeCloseTo(0, 6)
+    expect(normQuantile(0.975)).toBeCloseTo(1.959964, 4)
+    expect(normQuantile(0.01)).toBeCloseTo(-2.326348, 4)
+  })
+  it('для методов — свой график', () => {
+    expect(chartFor('ttest', ds, { y: 'age', g: 'группа' }, isNum)?.kind).toBe('box')
+    expect(chartFor('pearson', ds, { x: 'age', y: 'sbp_before' }, isNum)?.kind).toBe('scatter')
+    expect(chartFor('describe', ds, { y: 'region' }, isNum)?.kind).toBe('bar')
+    expect(chartFor('qqplot', ds, { y: 'age' }, isNum)?.kind).toBe('qq')
+    expect(chartFor('chisq', ds, { a: 'курит', b: 'region' }, isNum)).toBeNull()
+    const box = chartFor('boxplot', ds, { y: 'age', g: 'region' }, isNum)
+    expect(box?.kind === 'box' && box.boxes.map(b => b.group)).toEqual(['A', 'B', 'C'])
+  })
+})
+
 describe.runIf(!!process.env.AIB_ANALYSIS)('выгрузка кода методов', () => {
   it('пишет файлы', () => {
     const dir = process.env.AIB_ANALYSIS!

@@ -1,0 +1,170 @@
+import { useId } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { BoxStats, ChartSpec, Point } from '@/domain/analysis/ChartData'
+
+/**
+ * Графики модуля «Анализ R / Python» — SVG, цвета только из CSS-переменных (светлая и тёмная тема).
+ * Один ряд данных — одна гамма (акцент), без легенды; подписи осей и значения — текстовыми цветами.
+ * Наведение: подсказка (<title>) на каждом столбике/точке/ящике.
+ */
+const W = 640, H = 300, M = { l: 56, r: 16, t: 16, b: 44 }
+const fmt = (x: number) => (Number.isFinite(x) ? (Math.abs(x) >= 1000 || Number.isInteger(x) ? String(Math.round(x * 100) / 100) : x.toFixed(2)).replace('.', ',') : '—')
+
+/** «Красивые» деления оси. */
+function ticks(min: number, max: number, count = 5): number[] {
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return []
+  if (min === max) return [min]
+  const raw = (max - min) / count, pow = 10 ** Math.floor(Math.log10(raw))
+  const step = [1, 2, 2.5, 5, 10].map(m => m * pow).find(s => s >= raw) ?? raw
+  const out: number[] = []
+  for (let v = Math.ceil(min / step) * step; v <= max + step * 1e-9; v += step) out.push(Math.round(v / step) * step)
+  return out
+}
+
+function scale(d0: number, d1: number, r0: number, r1: number) {
+  const k = d1 === d0 ? 0 : (r1 - r0) / (d1 - d0)
+  return (v: number) => r0 + (v - d0) * k
+}
+
+/** Ось Y с сеткой и ось X с делениями. */
+function Axes({ y, yTicks, x, xTicks, xLabel, yLabel }: {
+  y: (v: number) => number; yTicks: number[]; x?: (v: number) => number; xTicks?: number[]; xLabel: string; yLabel: string
+}) {
+  return (
+    <g className="ch-axes">
+      {yTicks.map(v => (
+        <g key={`y${v}`}>
+          <line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} className="ch-grid" />
+          <text x={M.l - 8} y={y(v)} dy="0.32em" textAnchor="end">{fmt(v)}</text>
+        </g>
+      ))}
+      {x && xTicks?.map(v => <text key={`x${v}`} x={x(v)} y={H - M.b + 18} textAnchor="middle">{fmt(v)}</text>)}
+      <line x1={M.l} x2={W - M.r} y1={H - M.b} y2={H - M.b} className="ch-base" />
+      <text className="ch-label" x={(M.l + W - M.r) / 2} y={H - 6} textAnchor="middle">{xLabel}</text>
+      <text className="ch-label" transform={`translate(14 ${(M.t + H - M.b) / 2}) rotate(-90)`} textAnchor="middle">{yLabel}</text>
+    </g>
+  )
+}
+
+/** Столбик с закруглённым верхом, основание — на оси. */
+const barPath = (x: number, y: number, w: number, h: number, r = 4) => {
+  const rr = Math.min(r, w / 2, h)
+  return `M${x},${y + h}V${y + rr}Q${x},${y} ${x + rr},${y}H${x + w - rr}Q${x + w},${y} ${x + w},${y + rr}V${y + h}Z`
+}
+
+function Histogram({ spec }: { spec: Extract<ChartSpec, { kind: 'histogram' }> }) {
+  const { t } = useTranslation()
+  const bins = spec.bins
+  if (!bins.length) return null
+  const maxN = Math.max(...bins.map(b => b.n))
+  const x = scale(bins[0].from, bins[bins.length - 1].to, M.l, W - M.r)
+  const y = scale(0, maxN, H - M.b, M.t)
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label={t('analysis.chart.histogram', { col: spec.column })}>
+      <Axes y={y} yTicks={ticks(0, maxN)} x={x} xTicks={ticks(bins[0].from, bins[bins.length - 1].to, 6)} xLabel={spec.column} yLabel={t('analysis.chart.count')} />
+      {bins.map(b => {
+        const x0 = x(b.from) + 1, w = Math.max(1, x(b.to) - x(b.from) - 2), top = y(b.n)
+        return b.n > 0 && (
+          <path key={b.from} className="ch-mark" d={barPath(x0, top, w, H - M.b - top)}>
+            <title>{`${fmt(b.from)} – ${fmt(b.to)}: n = ${b.n}`}</title>
+          </path>
+        )
+      })}
+    </svg>
+  )
+}
+
+function Bars({ spec }: { spec: Extract<ChartSpec, { kind: 'bar' }> }) {
+  const { t } = useTranslation()
+  const rowH = 30, h = spec.bars.length * rowH + 16, labelW = 150, maxN = Math.max(1, ...spec.bars.map(b => b.n))
+  const x = scale(0, maxN, labelW, W - 90)
+  return (
+    <svg viewBox={`0 0 ${W} ${h}`} className="chart" role="img" aria-label={t('analysis.chart.bar', { col: spec.column })}>
+      {spec.bars.map((b, i) => {
+        const y0 = 8 + i * rowH, w = Math.max(2, x(b.n) - labelW)
+        return (
+          <g key={b.label}>
+            <text x={labelW - 8} y={y0 + rowH / 2 - 2} dy="0.32em" textAnchor="end">{b.label.length > 20 ? `${b.label.slice(0, 19)}…` : b.label}</text>
+            <path className="ch-mark" d={`M${labelW},${y0 + 3}H${labelW + w - 4}Q${labelW + w},${y0 + 3} ${labelW + w},${y0 + 7}V${y0 + rowH - 11}Q${labelW + w},${y0 + rowH - 7} ${labelW + w - 4},${y0 + rowH - 7}H${labelW}Z`}>
+              <title>{`${b.label}: n = ${b.n} (${fmt(b.pct)}%)`}</title>
+            </path>
+            <text x={labelW + w + 6} y={y0 + rowH / 2 - 2} dy="0.32em">{`${b.n} · ${fmt(b.pct)}%`}</text>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+function Boxes({ spec }: { spec: Extract<ChartSpec, { kind: 'box' }> }) {
+  const { t } = useTranslation()
+  const all = spec.boxes.flatMap(b => [b.lo, b.hi, ...b.outliers])
+  if (!all.length) return null
+  const lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.05 || 1
+  const y = scale(lo - pad, hi + pad, H - M.b, M.t)
+  const band = (W - M.l - M.r) / spec.boxes.length, bw = Math.min(60, band * 0.5)
+  const tip = (b: BoxStats) => `${b.group}: n = ${b.n}\n${t('analysis.chart.median')} ${fmt(b.median)}; Q1–Q3 ${fmt(b.q1)}–${fmt(b.q3)}\nmin ${fmt(b.min)}, max ${fmt(b.max)}`
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label={t('analysis.chart.box', { col: spec.column, group: spec.group })}>
+      <Axes y={y} yTicks={ticks(lo - pad, hi + pad)} xLabel={spec.group} yLabel={spec.column} />
+      {spec.boxes.map((b, i) => {
+        const cx = M.l + band * (i + 0.5)
+        return (
+          <g key={b.group} className="ch-box">
+            <title>{tip(b)}</title>
+            <line x1={cx} x2={cx} y1={y(b.hi)} y2={y(b.q3)} className="ch-whisker" />
+            <line x1={cx} x2={cx} y1={y(b.q1)} y2={y(b.lo)} className="ch-whisker" />
+            <line x1={cx - bw / 4} x2={cx + bw / 4} y1={y(b.hi)} y2={y(b.hi)} className="ch-whisker" />
+            <line x1={cx - bw / 4} x2={cx + bw / 4} y1={y(b.lo)} y2={y(b.lo)} className="ch-whisker" />
+            <rect x={cx - bw / 2} y={y(b.q3)} width={bw} height={Math.max(1, y(b.q1) - y(b.q3))} rx={4} className="ch-mark ch-boxfill" />
+            <line x1={cx - bw / 2} x2={cx + bw / 2} y1={y(b.median)} y2={y(b.median)} className="ch-median" />
+            {b.outliers.slice(0, 60).map((o, k) => <circle key={k} cx={cx} cy={y(o)} r={3.5} className="ch-outlier"><title>{fmt(o)}</title></circle>)}
+            <text x={cx} y={H - M.b + 18} textAnchor="middle">{b.group.length > 14 ? `${b.group.slice(0, 13)}…` : b.group}</text>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+function Points({ points, line, xLabel, yLabel, aria }: { points: Point[]; line: { a: number; b: number } | null; xLabel: string; yLabel: string; aria: string }) {
+  const clip = useId().replace(/:/g, '')   // линия регрессии / Q–Q не выходит за область графика
+  if (!points.length) return null
+  const xs = points.map(p => p.x), ys = points.map(p => p.y)
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys)
+  const px = (x1 - x0) * 0.04 || 1, py = (y1 - y0) * 0.06 || 1
+  const x = scale(x0 - px, x1 + px, M.l, W - M.r), y = scale(y0 - py, y1 + py, H - M.b, M.t)
+  const shown = points.length > 2000 ? points.filter((_, i) => i % Math.ceil(points.length / 2000) === 0) : points
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label={aria}>
+      <Axes y={y} yTicks={ticks(y0 - py, y1 + py)} x={x} xTicks={ticks(x0 - px, x1 + px, 6)} xLabel={xLabel} yLabel={yLabel} />
+      <clipPath id={clip}><rect x={M.l} y={M.t} width={W - M.l - M.r} height={H - M.t - M.b} /></clipPath>
+      {line && <line className="ch-line" clipPath={`url(#${clip})`} x1={x(x0 - px)} x2={x(x1 + px)} y1={y(line.a + line.b * (x0 - px))} y2={y(line.a + line.b * (x1 + px))} />}
+      {shown.map((p, i) => <circle key={i} cx={x(p.x)} cy={y(p.y)} r={4} className="ch-dot"><title>{`${fmt(p.x)}; ${fmt(p.y)}`}</title></circle>)}
+    </svg>
+  )
+}
+
+export function Chart({ spec }: { spec: ChartSpec }) {
+  const { t } = useTranslation()
+  const caption = (() => {
+    switch (spec.kind) {
+      case 'histogram': return t('analysis.chart.histogram', { col: spec.column })
+      case 'bar': return t('analysis.chart.bar', { col: spec.column })
+      case 'box': return t('analysis.chart.box', { col: spec.column, group: spec.group })
+      case 'scatter': return `${t('analysis.chart.scatter', { x: spec.x, y: spec.y })}${Number.isFinite(spec.r) ? ` · r = ${fmt(spec.r)}` : ''}`
+      case 'qq': return t('analysis.chart.qq', { col: spec.column })
+    }
+  })()
+  return (
+    <figure className="chart-fig">
+      <figcaption className="small"><b>{caption}</b></figcaption>
+      {spec.kind === 'histogram' && <Histogram spec={spec} />}
+      {spec.kind === 'bar' && <Bars spec={spec} />}
+      {spec.kind === 'box' && <Boxes spec={spec} />}
+      {spec.kind === 'scatter' && <Points points={spec.points} line={spec.line} xLabel={spec.x} yLabel={spec.y} aria={caption} />}
+      {spec.kind === 'qq' && <Points points={spec.points} line={spec.line} xLabel={t('analysis.chart.theoretical')} yLabel={spec.column} aria={caption} />}
+      <p className="small muted" style={{ margin: '4px 0 0' }}>{t(`analysis.chart.hint.${spec.kind}`)}</p>
+    </figure>
+  )
+}

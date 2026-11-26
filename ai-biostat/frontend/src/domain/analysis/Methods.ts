@@ -6,7 +6,7 @@ import { isNumericColumn, toNumber } from './Descriptives'
  * R и Python. Считает настоящий R/Python в браузере (те же движки, что в шаге 6), поэтому результат совпадает с RStudio/Jupyter.
  * Файл данных в движке называется data.csv; имена столбцов берутся как есть (кириллица, пробелы — через d[["…"]] / d["…"]).
  */
-export type MethodGroup = 'describe' | 'compare' | 'categorical' | 'association' | 'epi'
+export type MethodGroup = 'describe' | 'plots' | 'compare' | 'categorical' | 'association' | 'epi'
 /** num — количественная; cat — категориальная (любое число уровней); bin — ровно 2 значения (выбирается «событие»); any — любая */
 export type RoleKind = 'num' | 'cat' | 'bin' | 'any'
 
@@ -29,6 +29,8 @@ export interface MethodDef {
   group: MethodGroup
   roles: Role[]
   build: (v: Vars) => CodePair
+  /** только график: рисует браузер, R/Python не запускаются (код — для копирования) */
+  chartOnly?: boolean
 }
 
 const s = (x: string) => JSON.stringify(x)                       // строка для R и Python
@@ -71,6 +73,49 @@ export const METHODS: MethodDef[] = [
     build: v => {
       const y = one(v, 'y')
       return code([`print(shapiro.test(${rc(y)}))`], [`print(stats.shapiro(${pc(y)}.dropna()))`])
+    },
+  },
+  // ---------- графики (v0.25.0): рисует браузер, код — для R/Python ----------
+  {
+    key: 'histogram', group: 'plots', chartOnly: true, roles: [{ key: 'y', kind: 'num' }],
+    build: v => {
+      const y = one(v, 'y')
+      return code([`hist(${rc(y)}, main = ${s(y)}, xlab = ${s(y)}, col = "lightblue")`],
+        ['import matplotlib.pyplot as plt', `plt.hist(${pc(y)}.dropna(), bins="sturges", edgecolor="white")`, `plt.xlabel(${s(y)}); plt.ylabel("n")`, 'plt.show()'])
+    },
+  },
+  {
+    key: 'boxplot', group: 'plots', chartOnly: true, roles: [{ key: 'y', kind: 'num' }, { key: 'g', kind: 'cat' }],
+    build: v => {
+      const y = one(v, 'y'), g = one(v, 'g')
+      return code([`boxplot(${bt(y)} ~ ${bt(g)}, data = d, xlab = ${s(g)}, ylab = ${s(y)})`],
+        ['import matplotlib.pyplot as plt', `d.boxplot(column=${s(y)}, by=${s(g)})`, 'plt.show()'])
+    },
+  },
+  {
+    key: 'barchart', group: 'plots', chartOnly: true, roles: [{ key: 'y', kind: 'cat' }],
+    build: v => {
+      const y = one(v, 'y')
+      return code([`barplot(sort(table(${rc(y)}), decreasing = TRUE), main = ${s(y)})`],
+        ['import matplotlib.pyplot as plt', `${pc(y)}.value_counts().plot(kind="bar")`, 'plt.show()'])
+    },
+  },
+  {
+    key: 'scatter', group: 'plots', chartOnly: true, roles: [{ key: 'x', kind: 'num' }, { key: 'y', kind: 'num' }],
+    build: v => {
+      const x = one(v, 'x'), y = one(v, 'y')
+      return code([`plot(${rc(x)}, ${rc(y)}, xlab = ${s(x)}, ylab = ${s(y)})`, `abline(lm(${bt(y)} ~ ${bt(x)}, data = d), col = "red")`],
+        ['import matplotlib.pyplot as plt', 'import numpy as np', pyDrop([x, y]), `plt.scatter(d2[${s(x)}], d2[${s(y)}])`,
+          `b, a = np.polyfit(d2[${s(x)}], d2[${s(y)}], 1)`, `xs = np.linspace(d2[${s(x)}].min(), d2[${s(x)}].max(), 50)`, 'plt.plot(xs, a + b * xs, color="red")',
+          `plt.xlabel(${s(x)}); plt.ylabel(${s(y)})`, 'plt.show()'])
+    },
+  },
+  {
+    key: 'qqplot', group: 'plots', chartOnly: true, roles: [{ key: 'y', kind: 'num' }],
+    build: v => {
+      const y = one(v, 'y')
+      return code([`qqnorm(${rc(y)}, main = ${s(y)})`, `qqline(${rc(y)}, col = "red")`],
+        ['import matplotlib.pyplot as plt', `stats.probplot(${pc(y)}.dropna(), dist="norm", plot=plt)`, 'plt.show()'])
     },
   },
   // ---------- сравнение количественного признака ----------
@@ -346,7 +391,7 @@ export const METHODS: MethodDef[] = [
   },
 ]
 
-export const METHOD_GROUPS: MethodGroup[] = ['describe', 'compare', 'categorical', 'association', 'epi']
+export const METHOD_GROUPS: MethodGroup[] = ['describe', 'plots', 'compare', 'categorical', 'association', 'epi']
 export const methodByKey = (key: string) => METHODS.find(m => m.key === key)
 
 /** Значения столбца (без пустых), по алфавиту/числу. */

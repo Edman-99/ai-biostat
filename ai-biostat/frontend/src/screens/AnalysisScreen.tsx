@@ -11,10 +11,12 @@ import {
   checkChoice, defaultEvent, levelsOf, METHOD_GROUPS, methodByKey, METHODS, numericChecker, storedNumberChecker,
   type CodePair, type Vars,
 } from '@/domain/analysis/Methods'
+import { chartFor, type ChartSpec } from '@/domain/analysis/ChartData'
 import { RUN_TIMEOUT_MS, shortError } from '@/domain/code/BrowserCodeRunner'
 import type { CodeLang } from '@/domain/progress/types'
 import { TUTOR_URL } from '@/screens/player/TutorPanel'
 import { PageHead } from '@/ui/AppShell'
+import { Chart } from '@/ui/Charts'
 import { Note } from '@/ui/common'
 import { TutorChat, useTutorStatus } from '@/ui/TutorChat'
 import { LearnerShell } from './LearnerShell'
@@ -88,7 +90,7 @@ export function AnalysisScreen() {
   const [events, setEvents] = useState<Record<string, string>>({})
   const [runLang, setRunLang] = useState<CodeLang>('Python')
   const [busy, setBusy] = useState<'' | 'loading' | 'running'>('')
-  const [result, setResult] = useState<{ method: string; summary?: { column: string; s: Summary }; output?: string; error?: string; code: CodePair } | null>(null)
+  const [result, setResult] = useState<{ method: string; summary?: { column: string; s: Summary }; chart?: ChartSpec | null; output?: string; error?: string; code: CodePair } | null>(null)
   const [tab, setTab] = useState<Tab>('results')
   const [chat, setChat] = useState<ChatMessage[]>([])
 
@@ -123,21 +125,25 @@ export function AnalysisScreen() {
     const code = method.build(vars)
     setTab('results')
     research.trackSection('analysis_run', { method: methodKey, lang: runLang, learning: ds.name === 'case21_hiv_employment.csv' })
+    // график строит браузер сразу; R/Python считают остальное
+    const chart = chartFor(methodKey, ds, cols, isNum)
     if (methodKey === 'describe') {
       const column = String(cols.y)
-      setResult({ method: methodKey, summary: { column, s: describe(ds, column, !isNum(column)) }, code })
+      setResult({ method: methodKey, summary: { column, s: describe(ds, column, !isNum(column)) }, chart, code })
       return
     }
+    if (method.chartOnly) { setResult({ method: methodKey, chart, code }); return }
+    setResult({ method: methodKey, chart, code })
     const engine = engines[runLang]
     try {
       if (!engine.loaded) { setBusy('loading'); await engine.load() }
-    } catch { setBusy(''); setResult({ method: methodKey, error: t('analysis.engineFail'), code }); return }
+    } catch { setBusy(''); setResult({ method: methodKey, chart, error: t('analysis.engineFail'), code }); return }
     setBusy('running')
     const res = await engine.run(runLang === 'R' ? code.r : code.python, [{ name: 'data.csv', content: toCsv(ds.columns, ds.rows) }], RUN_TIMEOUT_MS)
     setBusy('')
     setResult(res.ok
-      ? { method: methodKey, output: res.output.trimEnd(), code }
-      : { method: methodKey, output: res.output, error: t('analysis.runError', { err: shortError(res.error ?? (res.timeout ? 'timeout' : '')) }), code })
+      ? { method: methodKey, chart, output: res.output.trimEnd(), code }
+      : { method: methodKey, chart, output: res.output, error: t('analysis.runError', { err: shortError(res.error ?? (res.timeout ? 'timeout' : '')) }), code })
   }
 
   const usedVars = method.roles.map(r => `${label(r.key)}: ${([] as string[]).concat(cols[r.key] ?? []).join(', ') || '—'}`).join('; ')
@@ -206,13 +212,13 @@ export function AnalysisScreen() {
           {ds && problem && problem.key !== 'choose' && <Note kind="warn">{t(`analysis.problem.${problem.key}`, problem.params)}</Note>}
 
           <h3 style={{ marginTop: 20 }}>{t('analysis.step4')}</h3>
-          {methodKey !== 'describe' && (
+          {methodKey !== 'describe' && !method.chartOnly && (
             <div className="seg" role="group" style={{ marginBottom: 10 }}>
               {(['Python', 'R'] as CodeLang[]).map(l => <button key={l} aria-pressed={runLang === l} onClick={() => setRunLang(l)}>{l}</button>)}
             </div>
           )}
           <button className="btn primary" style={{ width: '100%' }} disabled={!ds || !!problem || !!busy} onClick={run}>
-            {busy ? t('analysis.running') : methodKey === 'describe' ? `${t('analysis.run')} →` : t('analysis.runEngine', { lang: runLang })}
+            {busy ? t('analysis.running') : method.chartOnly ? `${t('analysis.drawChart')} →` : methodKey === 'describe' ? `${t('analysis.run')} →` : t('analysis.runEngine', { lang: runLang })}
           </button>
           {busy === 'loading' && <Note>{t(runLang === 'R' ? 'step6.loadingR' : 'step6.loadingPython')}</Note>}
         </div>
@@ -229,9 +235,11 @@ export function AnalysisScreen() {
               <>
                 <p className="eyebrow">{t(`analysis.m.${result.method}.name`)}</p>
                 {result.summary && <SummaryView s={result.summary.s} column={result.summary.column} />}
+                {result.chart && <Chart spec={result.chart} />}
                 {result.error && <Note kind="bad">{result.error}</Note>}
                 {result.output !== undefined && result.output !== '' && <pre className="out" style={{ marginTop: 0 }}>{result.output}</pre>}
                 {!result.summary && <p className="small"><b>{t('analysis.read')}:</b> {t(`analysis.m.${result.method}.read`)}</p>}
+                {busy === 'running' && <p className="small muted">{t('analysis.running')}</p>}
               </>
             )}
             {result && tab !== 'results' && (
