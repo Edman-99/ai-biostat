@@ -5,7 +5,7 @@ import { CaseScorer } from './scoring/CaseScorer'
 import { newCaseProgress } from './progress/types'
 
 describe('редактор кейсов: правки текстов', () => {
-  it.each(['1', '4', '21', '22', '23'])('кейс %s: все поля существуют и уникальны, ✓ и ⚠ отмечены', id => {
+  it.each(['1', '4', '11', '12', '13', '21', '22', '23', '41', '42', '43'])('кейс %s: все поля существуют и уникальны, ✓ и ⚠ отмечены', id => {
     const def = defaultCaseRegistry().original(id, 'kk')!
     const fields = editableFields(def)
     expect(new Set(fields.map(f => f.path)).size).toBe(fields.length)

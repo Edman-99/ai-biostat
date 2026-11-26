@@ -9,7 +9,7 @@ import { SimulatedCodeRunner } from './code/SimulatedCodeRunner'
 import type { RunRequest } from './code/CodeRunner'
 
 const registry = defaultCaseRegistry()
-const IDS = ['1', '4', '21', '22', '23']
+const IDS = ['1', '4', '11', '12', '13', '21', '22', '23', '41', '42', '43']
 
 class FakeEngine implements CodeEngine {
   loaded = false

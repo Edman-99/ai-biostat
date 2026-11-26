@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defaultCaseRegistry } from '@/cases/CaseRegistry'
+import { catalogFor, defaultCaseRegistry, PILOT_CATALOG, programOf } from '@/cases/CaseRegistry'
 import { generateCase01Rows } from '@/cases/case01/case01'
 import { generateCase04Rows } from '@/cases/case04/case04'
 import { generateCase22Rows } from '@/cases/case22/case22'
@@ -11,11 +11,11 @@ import { SimulatedCodeRunner } from './code/SimulatedCodeRunner'
 
 const registry = defaultCaseRegistry()
 const LANGS = ['ru', 'kk', 'en'] as const
-const IDS = ['1', '4', '21', '22', '23']
+const IDS = ['1', '4', '11', '12', '13', '21', '22', '23', '41', '42', '43']
 const scorer = new CaseScorer()
 
 describe('все кейсы пилота', () => {
-  it('наполнены все 5 кейсов каталога', () => {
+  it('наполнены все кейсы каталога', () => {
     expect(registry.ids().sort()).toEqual([...IDS].sort())
   })
 
@@ -112,5 +112,23 @@ describe('ловушка ИИ не засчитывается за пустое 
   it.each(IDS)('кейс %s', id => {
     const re = toRegExp(registry.get(id, 'ru')!.aiTrap.explanation)
     lazy.forEach(t => expect(re.test(t), t).toBe(false))
+  })
+})
+
+describe('кейсы по ОП (решение автора 26.11.2026)', () => {
+  const ids = (role: string, group: string | null) => catalogFor(role, group).map(e => e.id).sort()
+  it('каждая ОП видит только свои 3–4 кейса, специалист — все, тестовая группа — все базовые', () => {
+    expect(programOf('ОП Медицина-3')).toBe('med')
+    expect(programOf('ОП Стоматология-1')).toBe('stom')
+    expect(programOf('ОП ОЗ и МПД-4')).toBe('oz')
+    expect(programOf('ТЕСТ')).toBeNull()
+    expect(ids('student', 'ОП ОЗ и МПД-1')).toEqual(['1', '21', '23', '4'])
+    expect(ids('student', 'ОП Медицина-2')).toEqual(['11', '12', '13'])
+    expect(ids('student', 'ОП Стоматология-4')).toEqual(['41', '42', '43'])
+    expect(ids('specialist', 'ТЕСТ')).toEqual([...PILOT_CATALOG.map(e => e.id)].sort())
+    expect(ids('student', 'ТЕСТ').length).toBe(10)
+  })
+  it('у каждого кейса каталога есть наполнение в реестре', () => {
+    PILOT_CATALOG.forEach(e => expect(registry.has(e.id), e.id).toBe(true))
   })
 })

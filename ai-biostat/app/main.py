@@ -458,7 +458,7 @@ def tutor_chat(body: TutorIn, user=Depends(current)):
 
 
 # ---------- редактор кейсов: правки текстов поверх кейсов из кода ----------
-CASE_IDS = {"1", "4", "21", "22", "23"}
+CASE_IDS = {"1", "4", "11", "12", "13", "21", "22", "23", "41", "42", "43"}
 REVIEW_STATUSES = ("draft", "biostat", "eduExpert", "published")
 EDIT_KEY = re.compile(r"^[a-z][A-Za-z]*(\.[A-Za-z0-9]+){0,3}$")   # путь поля, напр. method.options.2
 

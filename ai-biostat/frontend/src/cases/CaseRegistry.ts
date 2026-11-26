@@ -3,12 +3,24 @@ import { applyEdits, type AllCaseEdits, type CaseTextEdits } from '@/domain/case
 import type { Localized } from '@/core/localized'
 import { buildCase01 } from './case01/case01'
 import { buildCase04 } from './case04/case04'
+import { buildCase11 } from './case11/case11'
+import { buildCase12 } from './case12/case12'
+import { buildCase13 } from './case13/case13'
 import { buildCase21 } from './case21/case21'
 import { buildCase22 } from './case22/case22'
 import { buildCase23 } from './case23/case23'
+import { buildCase41 } from './case41/case41'
+import { buildCase42 } from './case42/case42'
+import { buildCase43 } from './case43/case43'
 import type { Lang } from '@/api/types'
 
 export type CaseLevel = 'basic' | 'advanced'
+
+/** Образовательная программа (ОП) студента — по названию группы «ОП Медицина-1», «ОП Стоматология-2», «ОП ОЗ и МПД-3». */
+export type Program = 'med' | 'stom' | 'oz'
+const PROGRAM_PREFIX: [string, Program][] = [['ОП Медицина', 'med'], ['ОП Стоматология', 'stom'], ['ОП ОЗ и МПД', 'oz']]
+export const programOf = (group: string | null | undefined): Program | null =>
+  PROGRAM_PREFIX.find(([p]) => (group ?? '').startsWith(p))?.[1] ?? null
 
 /** Строка каталога пилота: показывается на главной, даже если кейс ещё не наполнен. Казахский — черновик. */
 export interface CatalogEntry {
@@ -17,33 +29,50 @@ export interface CatalogEntry {
   shortTitle: Localized
   methods: Localized
   level: CaseLevel
+  /** ОП, студентам которой кейс показывается (специалистам — все кейсы) */
+  program?: Program
+}
+
+/** Строка каталога из текстов самого кейса (название — из описания кейса, чтобы не дублировать). */
+const entry = (id: string, build: (l: Lang) => CaseDefinition, program: Program, methods: Localized): CatalogEntry => {
+  const [ru, kk, en] = (['ru', 'kk', 'en'] as const).map(build)
+  return { id, level: 'basic', program, methods,
+    title: { ru: ru.title, kk: kk.title, en: en.title }, shortTitle: { ru: ru.shortTitle, kk: kk.shortTitle, en: en.shortTitle } }
 }
 
 export const PILOT_CATALOG: CatalogEntry[] = [
   {
-    id: '1', level: 'basic',
+    id: '1', level: 'basic', program: 'oz',
     title: { ru: 'Вспышка кори на учебной территории: оценка 7-1-7', kk: 'Оқу аумағындағы қызылша өршуі: 7-1-7 бағалауы', en: 'Measles outbreak in a training territory: 7-1-7 assessment' },
     shortTitle: { ru: 'Вспышка кори', kk: 'Қызылша өршуі', en: 'Measles outbreak' },
     methods: { ru: 'Доли, 95% ДИ, Мак-Немар', kk: 'Үлестер, 95% СА, Мак-Немар', en: 'Proportions, 95% CI, McNemar' },
   },
   {
-    id: '21', level: 'basic',
+    id: '21', level: 'basic', program: 'oz',
     title: { ru: 'ВИЧ-инфекция и занятость: подавление вирусной нагрузки', kk: 'АИТВ-инфекциясы және жұмыспен қамту: вирустық жүктеменің басылуы', en: 'HIV infection and employment: viral load suppression' },
     shortTitle: { ru: 'ВИЧ-инфекция и занятость', kk: 'АИТВ-инфекциясы және жұмыспен қамту', en: 'HIV and employment' },
     methods: { ru: 'χ²-критерий', kk: 'χ²-критерий', en: 'χ² test' },
   },
   {
-    id: '23', level: 'basic',
+    id: '23', level: 'basic', program: 'oz',
     title: { ru: 'Пропуск приёма АРТ и вирусная супрессия', kk: 'АРТ қабылдауды өткізіп алу және вирустық супрессия', en: 'Missed ART doses and viral suppression' },
     shortTitle: { ru: 'Пропуск приёма АРТ', kk: 'АРТ қабылдауды өткізіп алу', en: 'Missed ART doses' },
     methods: { ru: 'Сравнение двух долей', kk: 'Екі үлесті салыстыру', en: 'Comparing two proportions' },
   },
   {
-    id: '4', level: 'basic',
+    id: '4', level: 'basic', program: 'oz',
     title: { ru: 'Неонатальный сепсис: случай-контроль', kk: 'Неонаталдық сепсис: жағдай-бақылау', en: 'Neonatal sepsis: case-control' },
     shortTitle: { ru: 'Неонатальный сепсис', kk: 'Неонаталдық сепсис', en: 'Neonatal sepsis' },
     methods: { ru: 'χ², отношение шансов', kk: 'χ², мүмкіндіктер қатынасы', en: 'χ², odds ratio' },
   },
+  // ОП Медицина (вымышленные кейсы Claude, 26.11.2026 — нужна экспертиза)
+  entry('11', buildCase11, 'med', { ru: 't-критерий, разность средних', kk: 't-критерий, орташалар айырмасы', en: 't-test, difference in means' }),
+  entry('12', buildCase12, 'med', { ru: 'Корреляция, линейная регрессия', kk: 'Корреляция, сызықтық регрессия', en: 'Correlation, linear regression' }),
+  entry('13', buildCase13, 'med', { ru: 'Чувствительность, специфичность', kk: 'Сезімталдық, ерекшелік', en: 'Sensitivity, specificity' }),
+  // ОП Стоматология
+  entry('41', buildCase41, 'stom', { ru: 'Критерий Манна–Уитни', kk: 'Манн–Уитни критерийі', en: 'Mann–Whitney test' }),
+  entry('42', buildCase42, 'stom', { ru: 'Парный t-критерий', kk: 'Жұптық t-критерий', en: 'Paired t-test' }),
+  entry('43', buildCase43, 'stom', { ru: 'χ², отношение шансов', kk: 'χ², мүмкіндіктер қатынасы', en: 'χ², odds ratio' }),
   {
     id: '22', level: 'advanced',
     title: { ru: 'Стадия ВИЧ-инфекции и вирусная супрессия', kk: 'АИТВ-инфекциясының сатысы және вирустық супрессия', en: 'HIV stage and viral suppression' },
@@ -54,9 +83,16 @@ export const PILOT_CATALOG: CatalogEntry[] = [
 
 export const catalogEntry = (id: string) => PILOT_CATALOG.find(e => e.id === id)
 
-/** Решение методиста: студентам — 4 базовых кейса (1, 4, 21, 23), специалистам — все 5. */
-export const catalogFor = (role: string | undefined): CatalogEntry[] =>
-  role === 'specialist' ? PILOT_CATALOG : PILOT_CATALOG.filter(e => e.level === 'basic')
+/**
+ * Решение автора 26.11.2026: каждая ОП получает только свои кейсы — ОЗ и МПД: 1, 4, 21, 23; Медицина: 11, 12, 13;
+ * Стоматология: 41, 42, 43. Специалистам — все кейсы. Студент без ОП (тестовая группа) видит все базовые.
+ */
+export const catalogFor = (role: string | undefined, group?: string | null): CatalogEntry[] => {
+  if (role === 'specialist') return PILOT_CATALOG
+  const program = programOf(group)
+  const basic = PILOT_CATALOG.filter(e => e.level === 'basic')
+  return program ? basic.filter(e => e.program === program) : basic
+}
 
 /** Кейс на нужном языке. Баллы от языка не зависят (шаблоны проверки общие), поэтому для подсчёта годится любой. */
 export interface CaseSource {
@@ -105,4 +141,10 @@ export const defaultCaseRegistry = () => new CaseRegistry([
   { id: '21', build: buildCase21 },
   { id: '22', build: buildCase22 },
   { id: '23', build: buildCase23 },
+  { id: '11', build: buildCase11 },
+  { id: '12', build: buildCase12 },
+  { id: '13', build: buildCase13 },
+  { id: '41', build: buildCase41 },
+  { id: '42', build: buildCase42 },
+  { id: '43', build: buildCase43 },
 ])
