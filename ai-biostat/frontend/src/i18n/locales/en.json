@@ -627,7 +627,8 @@
   "analysis": "R / Python analysis",
   "aicheck": "AI check",
   "progress": "My progress",
-  "course": "Biostatistics · pilot module"
+  "course": "Biostatistics · pilot module",
+  "survey": "Survey"
  },
  "overview": {
   "eyebrow": "Original digital learning product",
@@ -1143,7 +1144,8 @@
   "yes": "Yes",
   "no": "No",
   "min": "minimum",
-  "max": "maximum"
+  "max": "maximum",
+  "openBadge": "survey is open"
  },
  "report": {
   "title": "Case report",

@@ -4,14 +4,18 @@ import { LEARNER_SECTIONS, type Screen } from '@/app/AppStore'
 import { useAppState, useServices } from '@/app/ServicesContext'
 import { AppShell } from '@/ui/AppShell'
 
-/** Разделы студента и специалиста: Обзор, Диагностика, Кейсы, Репетитор, Анализ, Проверка ИИ, Прогресс. */
+/** Разделы студента и специалиста: Обзор, Диагностика, Кейсы, Репетитор, Анализ, Проверка ИИ, Прогресс, Опросник. */
 export function LearnerShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const { app, session } = useServices()
-  const { screen } = useAppState()
+  const { screen, me } = useAppState()
   return (
     <AppShell
-      items={LEARNER_SECTIONS.map(s => ({ key: s, label: t(`nav.${s}`) }))}
+      // «Опросник» — в меню всегда (решение автора 27.11.2026); метка, когда преподаватель открыл его группе
+      items={LEARNER_SECTIONS.map(s => ({
+        key: s, label: t(`nav.${s}`),
+        badge: s === 'survey' && me?.survey_open ? <span className="side-badge" aria-label={t('survey.openBadge')}>●</span> : undefined,
+      }))}
       current={screen}
       onSelect={key => app.navigate(key as Screen)}
       topExtra={<button className="btn ghost small" onClick={() => session.logout()}>{t('common.logout')}</button>}

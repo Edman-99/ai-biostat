@@ -9,7 +9,7 @@ export type Screen = 'login' | 'diag' | 'diagres' | 'home' | 'player' | 'teacher
 export type DiagKind = 'entry' | 'exit'
 
 /** Разделы бокового меню студента и специалиста (по порядку). */
-export const LEARNER_SECTIONS: Screen[] = ['home', 'diagres', 'cases', 'tutor', 'analysis', 'aicheck', 'progress']
+export const LEARNER_SECTIONS: Screen[] = ['home', 'diagres', 'cases', 'tutor', 'analysis', 'aicheck', 'progress', 'survey']
 
 export interface DiagState {
   idx: number
