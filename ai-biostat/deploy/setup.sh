@@ -47,11 +47,17 @@ echo "==> 4/6 Адрес сайта и HTTPS"
 TOKEN=$(curl -s -m 3 -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 60" || true)
 IP=$(curl -s -m 3 -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/public-ipv4 || true)
 [[ "$IP" =~ ^[0-9.]+$ ]] || IP=$(curl -s -m 5 https://checkip.amazonaws.com | tr -d '[:space:]')
-DOMAIN="${AIB_DOMAIN:-${IP//./-}.sslip.io}"
+# Основной адрес — ai-biostat.kz (куплен 29.11.2026, DNS у hoster.kz: A @ и www → 32.237.28.6).
+# Старый адрес *.sslip.io тоже работает, чтобы не сломались уже выданные ссылки.
+DOMAIN="${AIB_DOMAIN:-ai-biostat.kz}"
+OLD_DOMAIN="${IP//./-}.sslip.io"
 cat > /etc/caddy/Caddyfile <<CADDY
-$DOMAIN {
+$DOMAIN, $OLD_DOMAIN {
     encode gzip
     reverse_proxy 127.0.0.1:8000
+}
+www.$DOMAIN {
+    redir https://$DOMAIN{uri} permanent
 }
 CADDY
 systemctl enable caddy >/dev/null; systemctl restart caddy
