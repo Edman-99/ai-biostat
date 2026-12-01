@@ -14,7 +14,7 @@ import {
 import { chartFor, type ChartSpec } from '@/domain/analysis/ChartData'
 import { RUN_TIMEOUT_MS, shortError } from '@/domain/code/BrowserCodeRunner'
 import type { CodeLang } from '@/domain/progress/types'
-import { TUTOR_URL } from '@/screens/player/TutorPanel'
+import { CopyContext, TUTOR_URL } from '@/screens/player/TutorPanel'
 import { PageHead } from '@/ui/AppShell'
 import { Chart } from '@/ui/Charts'
 import { Note } from '@/ui/common'
@@ -263,7 +263,13 @@ export function AnalysisScreen() {
               onSent={() => research.trackSection('tutor_open')} />
           </div>
         ) : (
-          <a className="btn primary" href={TUTOR_URL} target="_blank" rel="noopener" onClick={() => research.trackSection('tutor_open')}>{t('tutor.open')}</a>
+          <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+            <CopyContext label={t('analysis.copyContext')} text={`${t('analysis.tutorContext', { method: t(`analysis.m.${methodKey}.name`), vars: usedVars })} ${ds ? `Файл ${ds.name}, ${ds.rows.length} строк. Столбцы: ${ds.columns.join(', ')}.` : ''}${result ? `
+
+Результат:
+${result.output ?? ''}` : ''}`} />
+            <a className="btn primary" href={TUTOR_URL} target="_blank" rel="noopener" onClick={() => research.trackSection('tutor_open')}>{t('tutor.open')}</a>
+          </div>
         )}
       </div>
 

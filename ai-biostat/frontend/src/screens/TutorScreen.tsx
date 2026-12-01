@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useServices } from '@/app/ServicesContext'
 import type { ChatMessage } from '@/api/TutorApi'
-import { CopyQuestion, TUTOR_URL } from '@/screens/player/TutorPanel'
+import { CopyContext, CopyQuestion, TUTOR_URL } from '@/screens/player/TutorPanel'
 import { PageHead } from '@/ui/AppShell'
 import { Note } from '@/ui/common'
 import { TutorChat, useTutorStatus } from '@/ui/TutorChat'
@@ -65,6 +65,13 @@ export function TutorScreen() {
           </div>
         ) : (
           <div className="panel">
+            <label className="small tutor-case-pick" style={{ padding: 0, marginBottom: 10 }}>{t('tutorPage.caseQ')}
+              <select className="t" value={caseId} onChange={e => setCaseId(e.target.value)}>
+                <option value="">{t('tutorPage.caseNone')}</option>
+                {myCases.map(r => <option key={r.entry.id} value={r.entry.id}>{label(r.entry.id)} — {pick(r.entry.title, lang)}</option>)}
+              </select>
+            </label>
+            {def && <div style={{ marginBottom: 16 }}><CopyContext text={context} /></div>}
             <h3>{t('tutorPage.examplesTitle')}</h3>
             <p className="small muted">{t('tutorPage.examplesLead')}</p>
             <div style={{ display: 'grid', gap: 8 }}>

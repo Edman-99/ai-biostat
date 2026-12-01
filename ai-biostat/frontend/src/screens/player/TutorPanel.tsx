@@ -24,6 +24,26 @@ export function CopyQuestion({ q }: { q: string }) {
   return <button className="copyq" onClick={copy}><span>{q}</span><span>{copied ? t('tutor.copied') : t('tutor.copy')}</span></button>
 }
 
+/** Копирование в буфер: Clipboard API, а если браузер не разрешил — запасной способ через скрытое поле. */
+async function copyText(text: string): Promise<void> {
+  try { await navigator.clipboard.writeText(text); return } catch { /* нет разрешения — запасной способ */ }
+  const ta = document.createElement('textarea')
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'
+  document.body.appendChild(ta); ta.select()
+  try { document.execCommand('copy') } finally { ta.remove() }
+}
+
+/** Скопировать описание кейса для авторского GPT: студент вставляет его первым сообщением — GPT знает данные и код. */
+export function CopyContext({ text, label }: { text: string; label?: string }) {
+  const { t } = useTranslation()
+  const [copied, setCopied] = useState(false)
+  const copy = () => {
+    void copyText(`${t('tutor.copyCaseLead')}\n\n${text}`)
+    setCopied(true); setTimeout(() => setCopied(false), 2500)
+  }
+  return <button className="btn copy-case" onClick={copy}>{copied ? `✓ ${t('tutor.copiedCase')}` : (label ?? t('tutor.copyCase'))}</button>
+}
+
 export function TutorPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const { label } = useCaseLabel()
@@ -56,6 +76,7 @@ export function TutorPanel({ open, onClose }: { open: boolean; onClose: () => vo
       ) : (
         <div className="ext">
           <p className="small" style={{ margin: 0 }}>{t('tutor.intro')}</p>
+          <CopyContext text={caseTutorContext(def, { caseLabel: label(def.id), codeLang: progress.lang, step: progress.step, stepName: stepNames[progress.step - 1] })} />
           <a className="btn primary" href={TUTOR_URL} target="_blank" rel="noopener" onClick={onOpenTutor}
             style={{ textAlign: 'center', textDecoration: 'none' }}>{t('tutor.open')}</a>
           <ol><li>{t('tutor.how1')}</li><li>{t('tutor.how2')}</li><li>{t('tutor.how3')}</li></ol>

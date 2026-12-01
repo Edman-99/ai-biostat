@@ -7,10 +7,17 @@ import { ApiError } from '@/core/http/HttpClient'
 import { RichText } from './common'
 
 /** Статус встроенного репетитора (включён ли, сколько сообщений осталось). null — ещё не знаем. */
+/**
+ * Встроенный чат выключен (решение автора 01.12.2026): на авторский GPT «Биостатистика пәнінен ЖИ-репетиторы» получен
+ * акт внедрения — в пилоте репетитор только он (ссылка + «Скопировать описание кейса»). Вернуть чат — true.
+ */
+export const EMBEDDED_TUTOR = false
+
 export function useTutorStatus(): TutorStatus | null {
   const { tutor } = useServices()
-  const [status, setStatus] = useState<TutorStatus | null>(null)
+  const [status, setStatus] = useState<TutorStatus | null>(EMBEDDED_TUTOR ? null : { enabled: false, left: 0, limit: 0 })
   useEffect(() => {
+    if (!EMBEDDED_TUTOR) return
     let alive = true
     tutor.status().then(s => { if (alive) setStatus(s) }).catch(() => { if (alive) setStatus({ enabled: false, left: 0, limit: 0 }) })
     return () => { alive = false }

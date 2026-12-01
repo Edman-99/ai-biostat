@@ -145,10 +145,10 @@
   "blocked4": "Answer on your own first — the tutor is not used at the “Question” step.",
   "blocked7": "You write the conclusion yourself. The tutor is not used at this step.",
   "blocked8": "Here you are checking an AI, so the tutor is not available.",
-  "intro": "In the pilot the tutor opens in a separate tab. Your answers and scores are saved only here, in AI-Biostat.",
-  "open": "Open AI tutor ↗",
-  "how1": "Copy a question below or ask your own",
-  "how2": "Get advice",
+  "intro": "The tutor is the author’s GPT “Biostatistika pәninen ZhI-repetitory”. It opens in a separate ChatGPT tab; your answers and scores are saved here, in AI-Biostat.",
+  "open": "Open the author’s GPT tutor ↗",
+  "how1": "Press “Copy the case description” and paste it into the GPT as your first message — then it knows the case data and code",
+  "how2": "Ask your own question or copy one below",
   "how3": "Come back to this tab — your step is saved",
   "askHere": "What you can ask at this step",
   "defaultQ": "How should I approach this step?",
@@ -166,7 +166,10 @@
    "error": "The tutor is temporarily unavailable. Please try again in a minute.",
    "gptLink": "Open the author’s GPT in a separate tab ↗",
    "privacy": "Do not send patients’ personal data to the tutor. Check its answers — AI can make mistakes."
-  }
+  },
+  "copyCase": "📋 Copy the case description for the GPT",
+  "copiedCase": "Copied — paste it into the GPT (Ctrl+V)",
+  "copyCaseLead": "I am working on a learning case in AI-Biostat. Below is the case description (data, columns, code). Use it when answering my questions; I cannot upload the file."
  },
  "step1": {
   "title": "Step 1. Professional situation",
@@ -1022,7 +1025,8 @@
     "scatter": "Each dot is an observation; the red line is the linear regression. Look for the direction of the association and outliers.",
     "qq": "If the distribution is normal, the dots lie along the line. Bending at the ends means skewness or heavy tails."
    }
-  }
+  },
+  "copyContext": "📋 Copy the analysis description for the GPT"
  },
  "aicheck": {
   "eyebrow": "Critical appraisal of AI",

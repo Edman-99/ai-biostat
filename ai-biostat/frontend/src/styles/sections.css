@@ -353,3 +353,6 @@ html.screen-guard input, html.screen-guard textarea{-webkit-user-select:text; us
 .chart .ch-dot:hover{fill-opacity:1}
 .chart .ch-line{stroke:var(--bad); stroke-width:2}
 .tutor-case-pick{display:flex; flex-direction:column; gap:4px; padding:12px 16px 0; color:var(--ink-2)}
+
+/* кнопка «Скопировать описание кейса для GPT» */
+.copy-case{width:100%; justify-content:center}
