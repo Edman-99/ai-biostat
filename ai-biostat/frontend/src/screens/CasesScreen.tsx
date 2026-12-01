@@ -1,12 +1,14 @@
 import { useTranslation } from 'react-i18next'
-import { useServices } from '@/app/ServicesContext'
+import { useAppState, useServices } from '@/app/ServicesContext'
 import { useLang } from '@/core/i18n'
 import { pick } from '@/core/localized'
 import { PageHead } from '@/ui/AppShell'
-import { ProgressBar } from '@/ui/common'
+import { Note, ProgressBar } from '@/ui/common'
 import { LearnerShell } from './LearnerShell'
 import { useCaseLabel } from './useCaseLabel'
 import { useCaseResults, type CaseResult } from './useCaseResults'
+import { programOf } from '@/cases/CaseRegistry'
+import { isTestGroup } from '@/domain/progress/CaseChoice'
 
 function CaseCard({ r, featured }: { r: CaseResult; featured: boolean }) {
   const { t } = useTranslation()
@@ -35,19 +37,23 @@ function CaseCard({ r, featured }: { r: CaseResult; featured: boolean }) {
         ? <button className={`btn ${featured ? 'primary' : ''}`} onClick={() => app.openCase(r.entry.id)}>
             {r.status === 'new' ? t('home.startCase') : r.status === 'done' ? t('casesPage.review') : t('common.cont')} →
           </button>
-        : <span className="small muted">{r.locked ? `🔒 ${t('casesPage.lockedFirst')}` : t('home.notFilled')}</span>}
+        : <span className="small muted">{r.locked ? `🔒 ${t('casesPage.lockedChosen', { case: label(r.chosenId ?? '') })}` : t('home.notFilled')}</span>}
     </article>
   )
 }
 
 export function CasesScreen() {
   const { t } = useTranslation()
+  const { me } = useAppState()
   const results = useCaseResults()
   const featured = (results.find(r => r.status === 'progress') ?? results.find(r => r.status === 'new'))?.entry.id
 
   return (
     <LearnerShell>
       <PageHead eyebrow={t('casesPage.eyebrow')} title={t('casesPage.title')} lead={t('casesPage.lead')} />
+      {/* студент выбирает один кейс: подсказка, пока выбор не сделан */}
+      {me?.role === 'student' && programOf(me.group) && !isTestGroup(me.group) && !results.some(r => r.chosenId) && results.length > 1 &&
+        <Note>{t('casesPage.chooseOne')}</Note>}
       <div className="case-grid">
         {results.map(r => <CaseCard key={r.entry.id} r={r} featured={r.entry.id === featured} />)}
       </div>

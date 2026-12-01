@@ -15,6 +15,7 @@ import { AiCheckScreen } from '@/screens/AiCheckScreen'
 import { ProgressScreen } from '@/screens/ProgressScreen'
 import { SurveyScreen } from '@/screens/SurveyScreen'
 import { ScreenGuard } from '@/ui/ScreenGuard'
+import { isTestGroup } from '@/domain/progress/CaseChoice'
 
 const SCREENS: Record<Screen, ComponentType> = {
   login: LoginScreen,
@@ -38,6 +39,6 @@ export function App() {
   const View = SCREENS[screen]
   // защита от скриншотов — только у студентов (решение автора 26.11.2026); тестовые группы «…ТЕСТ» без защиты —
   // админ снимает скриншоты для практического руководства (решение автора 01.12.2026)
-  const testGroup = /ТЕСТ$/.test(me?.group ?? '')
+  const testGroup = isTestGroup(me?.group)
   return <>{me?.role === 'student' && !testGroup && screen !== 'login' && <ScreenGuard code={me.code} />}<View /></>
 }

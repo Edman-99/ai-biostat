@@ -24,7 +24,7 @@ function Metric({ label, value, unit, pct, note }: { label: string; value: strin
 
 export function ProgressScreen() {
   const { t } = useTranslation()
-  const { no } = useCaseLabel()
+  const { no, label } = useCaseLabel()
   const lang = useLang()
   const { app, aiCheck } = useServices()
   const { diag, exit, trainer } = useAppState()
@@ -79,7 +79,7 @@ export function ProgressScreen() {
             <span className="n">{no(r.entry.id)}</span>
             <span><b>{pick(r.entry.title, lang)}</b><br />
               <span className="small muted">{
-                r.locked ? `🔒 ${t('casesPage.lockedFirst')}`
+                r.locked ? `🔒 ${t('casesPage.lockedChosen', { case: label(r.chosenId ?? '') })}`
                 : r.status === 'done' && r.sheet && r.grade ? t('progress.caseDone', { score: r.sheet.total, grade: r.grade.letter })
                   : r.status === 'progress' ? t('casesPage.status.progress', { n: r.progress?.step ?? 1 })
                     : r.status === 'new' ? t('casesPage.status.new') : t('home.notFilled')}</span></span>

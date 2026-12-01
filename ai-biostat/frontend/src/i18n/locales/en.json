@@ -681,7 +681,8 @@
    "progress": "Step {{n}} of 10",
    "done": "Completed"
   },
-  "lockedFirst": "Opens after you complete Case 1"
+  "lockedChosen": "You chose {{case}} — one case of your choice is completed",
+  "chooseOne": "Choose one of the cases offered. Once you start one, the others will close."
  },
  "tutorPage": {
   "eyebrow": "Socratic dialogue",
