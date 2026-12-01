@@ -6,7 +6,7 @@ import { useLang } from '@/core/i18n'
 import { pick } from '@/core/localized'
 import { BLOCK_KEY, DEFAULT_PCT } from '@/domain/diagnostic/Diagnostic'
 import { useStepNames } from '@/screens/player/steps'
-import { Note, ProgressBar } from '@/ui/common'
+import { ProgressBar } from '@/ui/common'
 import { LearnerShell } from './LearnerShell'
 import { useCaseResults } from './useCaseResults'
 import { ExitInvite } from './DiagnosticResultScreen'
@@ -63,12 +63,8 @@ export function HomeScreen() {
       <ExitInvite />
       <SurveyInvite />
       <div style={{ marginTop: 26 }}>
-        <h2>{me?.first_name ? t('home.helloName', { name: me.first_name }) : t('home.hello')}</h2>
+        <h2>{t('home.hello')}</h2>
         <p className="muted">{me?.code} · {roleWord}{me?.group ? ` · ${t('common.group', { group: me.group })}` : ''}</p>
-        {me && !me.first_name && (
-          <Note>{t('home.fillProfile')}{' '}
-            <button className="btn ghost" onClick={() => app.openProfile()}>{t('home.openProfile')}</button></Note>
-        )}
       </div>
 
       {current?.progress && current.status === 'progress' && (

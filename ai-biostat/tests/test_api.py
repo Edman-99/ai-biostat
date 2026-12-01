@@ -56,15 +56,15 @@ def test_export_has_codes_only():
     r = t.get("/api/teacher/export/attempts.csv")
     assert r.status_code == 200 and "code;case_id" in r.text
 
-def test_profile_names_visible_to_teacher_not_in_export():
+def test_no_names_in_system():
+    """Имён в системе нет (решение автора 01.12.2026): профиль с ФИО убран, сервер имена не принимает и не отдаёт."""
     make("P-9", "student"); make("T-9", "teacher")
     s, t = client("P-9"), client("T-9")
-    r = s.put("/api/profile", json={"first_name": "Айгерим", "last_name": "Тестова"})
-    assert r.status_code == 200 and r.json()["last_name"] == "Тестова"
-    assert s.get("/api/me").json()["first_name"] == "Айгерим"
+    assert s.put("/api/profile", json={"first_name": "Айгерим", "last_name": "Тестова"}).status_code in (404, 405)
+    me = s.get("/api/me").json()
+    assert "first_name" not in me and "last_name" not in me
     row = [p for p in t.get("/api/teacher/overview").json()["people"] if p["code"] == "P-9"][0]
-    assert row["last_name"] == "Тестова"
-    assert "Тестова" not in t.get("/api/teacher/export/attempts.csv").text
+    assert "last_name" not in row
 
 def test_teacher_imports_participants_and_resets_password():
     make("T-5", "teacher"); make("P-5", "student")
@@ -114,9 +114,7 @@ def test_teacher_analytics_codes_only_and_trainer():
           "cases": {"21": {"step": 10, "maxStep": 10, "score": 70, "flags": [4]}}}
     assert s.put("/api/state", json={"state": st}).status_code == 200
     assert s.post("/api/diagnostic", json={"variant": "A", "answers": [1], "pct": {"Биостатистика": 72}}).status_code == 200
-    s.put("/api/profile", json={"first_name": "Айгерим", "last_name": "Тестова"})
     a = t.get("/api/teacher/analytics").json()
-    assert "Тестова" not in str(a)
     me = [p for p in a["people"] if p["code"] == "P-20"][0]
     assert me["last_active"] and me["grp"] == "G1"
     att = [x for x in a["attempts"] if x["code"] == "P-20"][0]

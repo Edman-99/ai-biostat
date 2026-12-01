@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppState, useServices } from '@/app/ServicesContext'
 import { useStore } from '@/core/store/useStore'
-import { fullName } from '@/core/text'
 import { APP_VERSION, BUILD_TIME } from '@/core/version'
 import type { Lang } from '@/api/types'
 
@@ -25,7 +24,7 @@ export function TopBar({ children, onMenu, menuOpen }: { children?: ReactNode; o
       <div className="ctx">{children}</div>
       <div className="grow" />
       {me && screen !== 'login' && (
-        <button className="btn ghost small" title={t('common.profile')} onClick={() => app.openProfile()}>👤 <span className="pname">{fullName(me) || me.code}</span></button>
+        <button className="btn ghost small" title={t('common.profile')} onClick={() => app.openProfile()}>👤 <span className="pname">{me.code}</span></button>
       )}
       <span className="ver">{t('common.pilot')}</span>
       <button className="theme-btn" onClick={() => theme.toggle()}

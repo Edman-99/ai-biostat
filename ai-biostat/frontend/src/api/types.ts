@@ -10,8 +10,6 @@ export interface User {
   role: ServerRole
   group: string | null
   lang: Lang | null
-  first_name: string
-  last_name: string
   /** только у преподавателя: закреплённые группы; null — главный, видит все */
   scope?: string[] | null
   /** только у студента/специалиста: итоговая диагностика открыта для его группы */
@@ -60,8 +58,6 @@ export type AttemptStatus = 'in_progress' | 'completed' | 'disputed' | 'confirme
 
 export interface OverviewPerson {
   code: string
-  first_name: string | null
-  last_name: string | null
   role: ServerRole
   grp: string | null
   case_id: string | null
@@ -82,8 +78,6 @@ export interface Dispute {
   text: string
   ai_score: number | null
   status: 'open' | 'resolved'
-  first_name: string | null
-  last_name: string | null
 }
 
 export interface Overview {

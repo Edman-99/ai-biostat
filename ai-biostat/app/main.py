@@ -85,8 +85,8 @@ def logout(request: Request, response: Response):
 
 
 def _me(u):
-    out = {"code": u["code"], "role": u["role"], "group": u["grp"], "lang": u["lang"],
-           "first_name": u.get("first_name") or "", "last_name": u.get("last_name") or ""}
+    # имён в системе нет — только коды (решение автора 01.12.2026: личные данные; сервер вне РК)
+    out = {"code": u["code"], "role": u["role"], "group": u["grp"], "lang": u["lang"]}
     if u["role"] == "teacher":                 # какие группы видит преподаватель (null — все)
         with db.connect() as con:
             scope = access.groups_of(con, u["code"])
@@ -111,19 +111,6 @@ def me(user=Depends(current)):
     return _me(user)
 
 
-class Profile(BaseModel):
-    first_name: str
-    last_name: str
-
-
-@app.put("/api/profile")
-def profile(body: Profile, user=Depends(current)):
-    fn, ln = body.first_name.strip()[:60], body.last_name.strip()[:60]
-    with db.connect() as con:
-        con.execute("UPDATE participants SET first_name=?, last_name=? WHERE code=?", (fn, ln, user["code"]))
-        db.audit(con, user["code"], "profile")
-    user.update(first_name=fn, last_name=ln)
-    return _me(user)
 
 
 class PasswordChange(BaseModel):
@@ -250,13 +237,13 @@ def my_disputes(user=Depends(current)):
 def overview(t=Depends(teacher)):
     cond, args = access.group_filter(t["scope"], "p.grp")
     with db.connect() as con:
-        people = con.execute("""SELECT p.code, p.first_name, p.last_name, p.role, p.grp, a.case_id, a.step, a.max_step, a.score, a.grade,
+        people = con.execute("""SELECT p.code, p.role, p.grp, a.case_id, a.step, a.max_step, a.score, a.grade,
             a.status, a.updated_at,
             (SELECT COUNT(*) FROM events e WHERE e.code=p.code AND e.type='tutor_open')
               + (SELECT COUNT(*) FROM tutor_messages tm WHERE tm.code=p.code AND tm.role='user') AS tutor_opens
             FROM participants p LEFT JOIN attempts a ON a.code=p.code
             WHERE p.role!='teacher' AND """ + cond + """ ORDER BY p.grp, p.code""", args).fetchall()
-        disputes = con.execute("SELECT d.*, p.first_name, p.last_name FROM disputes d LEFT JOIN participants p "
+        disputes = con.execute("SELECT d.* FROM disputes d LEFT JOIN participants p "
                                "ON p.code=d.code WHERE d.status='open' AND " + cond + " ORDER BY d.created_at", args).fetchall()
     return {"people": [dict(r) for r in people], "disputes": [dict(r) for r in disputes]}
 

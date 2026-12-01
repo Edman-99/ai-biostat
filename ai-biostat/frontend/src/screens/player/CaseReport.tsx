@@ -2,7 +2,6 @@ import { useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useAppState, useServices } from '@/app/ServicesContext'
-import { fullName } from '@/core/text'
 import type { DebriefItem } from '@/domain/scoring/DebriefBuilder'
 import { useCaseSession } from './CaseSession'
 import { useStepNames } from './steps'
@@ -23,7 +22,6 @@ export function CaseReport() {
   const fb = useMemo(() => debrief.build(def, c, sheet), [debrief, def, c, sheet])
   const g = grades.gradeOf(sheet.total)
   const label = (i: DebriefItem) => ('key' in i ? t(`debrief.${i.key}`) : i.text)
-  const name = fullName(me)
   const list = (items: DebriefItem[]) => (items.length ? <ul>{items.map(i => <li key={label(i)}>{label(i)}</li>)}</ul> : <p>—</p>)
   const answer = (text: string) => <p className="r-answer">{text.trim() || '—'}</p>
 
@@ -36,7 +34,7 @@ export function CaseReport() {
       </header>
       <h1>{t('home.caseTitle', { id: no(def.id), title: def.title })}</h1>
       <p className="r-meta">
-        {t('report.participant')}: <b>{me?.code}</b>{name ? ` (${name})` : ''}
+        {t('report.participant')}: <b>{me?.code}</b>
         {me?.group ? ` · ${t('common.group', { group: me.group })}` : ''}
         {` · ${t(level === 'post' ? 'common.specialist' : 'common.student')}`}
       </p>

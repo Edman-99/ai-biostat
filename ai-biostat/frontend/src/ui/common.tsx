@@ -1,7 +1,6 @@
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { OverviewPerson, Dispute } from '@/api/types'
-import { fullName } from '@/core/text'
 import type { Grade } from '@/domain/grading/GradeScale'
 
 export function ProgressBar({ pct, style }: { pct: number; style?: React.CSSProperties }) {
@@ -42,8 +41,7 @@ export function GradeBadge({ grade }: { grade: Grade }) {
   return <div className="grade"><span className="lt">{grade.letter}</span><span className="muted">{t(`grade.${grade.labelKey}`)}</span></div>
 }
 
-/** Участник для преподавателя: «Фамилия Имя КОД» или просто код. */
-export function Who({ p }: { p: Pick<OverviewPerson | Dispute, 'code' | 'first_name' | 'last_name'> }) {
-  const name = fullName(p)
-  return name ? <>{name} <span className="muted small">{p.code}</span></> : <>{p.code}</>
+/** Участник для преподавателя — только код (имён в системе нет). */
+export function Who({ p }: { p: Pick<OverviewPerson | Dispute, 'code'> }) {
+  return <>{p.code}</>
 }
