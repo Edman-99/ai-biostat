@@ -30,10 +30,10 @@ export function TutorScreen() {
     : t('tutorPage.title')
   const examples = t('tutorPage.examples', { returnObjects: true }) as string[]
   const gpt = (
-    <a className={status?.enabled ? 'small' : 'btn primary big'} href={TUTOR_URL} target="_blank" rel="noopener"
+    <a className="btn primary big" href={TUTOR_URL} target="_blank" rel="noopener"
       onClick={() => research.trackSection('tutor_open')}
-      style={status?.enabled ? undefined : { textDecoration: 'none', display: 'inline-flex', marginTop: 18 }}>
-      {status?.enabled ? t('tutor.chat.gptLink') : t('tutor.open')}
+      style={{ textDecoration: 'none', display: 'inline-flex', marginTop: 18 }}>
+      {t('tutor.open')}
     </a>
   )
 
@@ -46,14 +46,16 @@ export function TutorScreen() {
             <span aria-hidden="true">✦</span>
             <p><b>{t('tutorPage.principleTitle')}</b>{t('tutorPage.principle')}</p>
           </div>
-          {!status?.enabled && gpt}
-          {!status?.enabled && <ol className="how"><li>{t('tutor.how1')}</li><li>{t('tutor.how2')}</li><li>{t('tutorPage.how3')}</li></ol>}
+          {/* главный — авторский GPT; встроенный чат (если включён) — справа, вторым */}
+          {gpt}
+          {status?.enabled && def && <div style={{ marginTop: 10 }}><CopyContext text={context} /></div>}
+          <ol className="how"><li>{t('tutor.how1')}</li><li>{t('tutor.how2')}</li><li>{t('tutorPage.how3')}</li></ol>
           <Note kind="warn">{t('tutorPage.blocked')}</Note>
           <p className="small muted">{status?.enabled ? t('tutor.chat.privacy') : t('tutorPage.privacy')}</p>
-          {status?.enabled && <p>{gpt}</p>}
         </div>
         {status?.enabled ? (
           <div className="panel tutor-page-chat">
+            <b className="small tutor-second">{t('tutor.secondTitle')}</b>
             <label className="small tutor-case-pick">{t('tutorPage.caseQ')}
               <select className="t" value={caseId} onChange={e => setCaseId(e.target.value)}>
                 <option value="">{t('tutorPage.caseNone')}</option>

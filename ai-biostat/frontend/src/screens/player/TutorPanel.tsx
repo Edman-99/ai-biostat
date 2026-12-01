@@ -67,11 +67,19 @@ export function TutorPanel({ open, onClose }: { open: boolean; onClose: () => vo
       </header>
       {blocked ? <div className="locked-ai">{blocked}</div> : status?.enabled ? (
         <>
+          {/* 1) главный — авторский GPT (акт внедрения) */}
+          <div className="ext gpt-main">
+            <b className="small">{t('tutor.firstTitle')}</b>
+            <CopyContext text={caseTutorContext(def, { caseLabel: label(def.id), codeLang: progress.lang, step: progress.step, stepName: stepNames[progress.step - 1] })} />
+            <a className="btn primary" href={TUTOR_URL} target="_blank" rel="noopener" onClick={onOpenTutor}
+              style={{ textAlign: 'center', textDecoration: 'none' }}>{t('tutor.open')}</a>
+          </div>
+          {/* 2) второй — встроенный чат */}
+          <b className="small tutor-second">{t('tutor.secondTitle')}</b>
           <TutorChat caseId={def.id} step={progress.step} initialLeft={status.left} quick={quick}
             context={caseTutorContext(def, { caseLabel: label(def.id), codeLang: progress.lang, step: progress.step, stepName: stepNames[progress.step - 1] })}
             messages={(progress.chat as ChatMessage[]) ?? []} onChange={chat => patch({ chat })}
             onSent={() => patch(c => ({ hints: c.hints + 1 }))} />
-          <a className="small" href={TUTOR_URL} target="_blank" rel="noopener" onClick={onOpenTutor} style={{ padding: '0 16px' }}>{t('tutor.chat.gptLink')}</a>
         </>
       ) : (
         <div className="ext">

@@ -255,22 +255,19 @@ export function AnalysisScreen() {
       <div className="panel an-tutor">
         <h3 style={{ marginTop: 0 }}>{t('analysis.tutorTitle')}</h3>
         <p className="small muted">{t('analysis.tutorLead')}</p>
+        <div className="row" style={{ flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+          <CopyContext label={t('analysis.copyContext')} text={`${t('analysis.tutorContext', { method: t(`analysis.m.${methodKey}.name`), vars: usedVars })} ${ds ? `Файл ${ds.name}, ${ds.rows.length} строк. Столбцы: ${ds.columns.join(', ')}.` : ''}${result ? ` Результат: ${result.output ?? ''}` : ''}`} />
+          <a className="btn primary" href={TUTOR_URL} target="_blank" rel="noopener" onClick={() => research.trackSection('tutor_open')}>{t('tutor.open')}</a>
+        </div>
         {status?.enabled ? (
           <div className="tutor-page-chat">
+            <b className="small tutor-second">{t('tutor.secondTitle')}</b>
             <TutorChat caseId={null} step={null} messages={chat} onChange={setChat} initialLeft={status.left}
               quick={t('analysis.tutorQuick', { returnObjects: true }) as string[]}
               context={`${t('analysis.tutorContext', { method: t(`analysis.m.${methodKey}.name`), vars: usedVars })} ${ds ? `Данные студента уже загружены в браузер (файл ${ds.name}, ${ds.rows.length} строк). Столбцы: ${ds.columns.join(', ')}. Файл присылать не нужно — объясняй по названиям столбцов. Код R/Python для выбранного метода сайт генерирует сам (вкладки R и Python).` : 'Данные ещё не выбраны.'}`}
               onSent={() => research.trackSection('tutor_open')} />
           </div>
-        ) : (
-          <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
-            <CopyContext label={t('analysis.copyContext')} text={`${t('analysis.tutorContext', { method: t(`analysis.m.${methodKey}.name`), vars: usedVars })} ${ds ? `Файл ${ds.name}, ${ds.rows.length} строк. Столбцы: ${ds.columns.join(', ')}.` : ''}${result ? `
-
-Результат:
-${result.output ?? ''}` : ''}`} />
-            <a className="btn primary" href={TUTOR_URL} target="_blank" rel="noopener" onClick={() => research.trackSection('tutor_open')}>{t('tutor.open')}</a>
-          </div>
-        )}
+        ) : null}
       </div>
 
       <div className="flow-strip">

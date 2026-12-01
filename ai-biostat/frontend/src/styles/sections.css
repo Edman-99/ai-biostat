@@ -356,3 +356,7 @@ html.screen-guard input, html.screen-guard textarea{-webkit-user-select:text; us
 
 /* кнопка «Скопировать описание кейса для GPT» */
 .copy-case{width:100%; justify-content:center}
+
+/* два репетитора: авторский GPT сверху, встроенный чат вторым */
+.gpt-main{flex:none; border-bottom:1px solid var(--line); padding-bottom:12px}
+.tutor-second{display:block; padding:10px 16px 0; color:var(--ink-2)}
