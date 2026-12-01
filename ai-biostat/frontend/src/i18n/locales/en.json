@@ -47,7 +47,7 @@
   "privacy": "Your name is visible only to you and the teacher. Research exports use the code only.",
   "lastName": "Last name",
   "firstName": "First name",
-  "required": "To start working, enter your last name and first name.",
+  "required": "To start working, enter your last name and first name. Only you and your teacher see them; they are not included in research exports.",
   "requiredMsg": "Enter both your last name and first name.",
   "saveContinue": "Save and continue"
  },
