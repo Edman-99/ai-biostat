@@ -36,6 +36,8 @@ const SCREENS: Record<Screen, ComponentType> = {
 export function App() {
   const { screen, me } = useAppState()
   const View = SCREENS[screen]
-  // защита от скриншотов — только у студентов (решение автора 26.11.2026)
-  return <>{me?.role === 'student' && screen !== 'login' && <ScreenGuard code={me.code} />}<View /></>
+  // защита от скриншотов — только у студентов (решение автора 26.11.2026); тестовые группы «…ТЕСТ» без защиты —
+  // админ снимает скриншоты для практического руководства (решение автора 01.12.2026)
+  const testGroup = /ТЕСТ$/.test(me?.group ?? '')
+  return <>{me?.role === 'student' && !testGroup && screen !== 'login' && <ScreenGuard code={me.code} />}<View /></>
 }
