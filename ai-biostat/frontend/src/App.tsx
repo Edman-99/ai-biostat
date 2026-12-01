@@ -40,9 +40,5 @@ export function App() {
   // защита от скриншотов — только у студентов (решение автора 26.11.2026); тестовые группы «…ТЕСТ» без защиты —
   // админ снимает скриншоты для практического руководства (решение автора 01.12.2026)
   const testGroup = isTestGroup(me?.group)
-  // студент/специалист без фамилии и имени — сначала профиль (решение автора 01.12.2026)
-  const needName = !!me && (me.role === 'student' || me.role === 'specialist') && screen !== 'login'
-    && (!me.last_name?.trim() || !me.first_name?.trim())
-  return <>{me?.role === 'student' && !testGroup && screen !== 'login' && <ScreenGuard code={me.code} />}
-    {needName ? <ProfileScreen required /> : <View />}</>
+  return <>{me?.role === 'student' && !testGroup && screen !== 'login' && <ScreenGuard code={me.code} />}<View /></>
 }
