@@ -18,7 +18,7 @@ import { CopyContext, TUTOR_URL } from '@/screens/player/TutorPanel'
 import { PageHead } from '@/ui/AppShell'
 import { Chart } from '@/ui/Charts'
 import { Note } from '@/ui/common'
-import { TutorChat, useTutorStatus } from '@/ui/TutorChat'
+import { AUTHOR_GPT, TutorChat, useTutorStatus } from '@/ui/TutorChat'
 import { LearnerShell } from './LearnerShell'
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -255,19 +255,20 @@ export function AnalysisScreen() {
       <div className="panel an-tutor">
         <h3 style={{ marginTop: 0 }}>{t('analysis.tutorTitle')}</h3>
         <p className="small muted">{t('analysis.tutorLead')}</p>
-        <div className="row" style={{ flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-          <CopyContext label={t('analysis.copyContext')} text={`${t('analysis.tutorContext', { method: t(`analysis.m.${methodKey}.name`), vars: usedVars })} ${ds ? `Файл ${ds.name}, ${ds.rows.length} строк. Столбцы: ${ds.columns.join(', ')}.` : ''}${result ? ` Результат: ${result.output ?? ''}` : ''}`} />
-          <a className="btn primary" href={TUTOR_URL} target="_blank" rel="noopener" onClick={() => research.trackSection('tutor_open')}>{t('tutor.open')}</a>
-        </div>
         {status?.enabled ? (
           <div className="tutor-page-chat">
-            <b className="small tutor-second">{t('tutor.secondTitle')}</b>
             <TutorChat caseId={null} step={null} messages={chat} onChange={setChat} initialLeft={status.left}
               quick={t('analysis.tutorQuick', { returnObjects: true }) as string[]}
               context={`${t('analysis.tutorContext', { method: t(`analysis.m.${methodKey}.name`), vars: usedVars })} ${ds ? `Данные студента уже загружены в браузер (файл ${ds.name}, ${ds.rows.length} строк). Столбцы: ${ds.columns.join(', ')}. Файл присылать не нужно — объясняй по названиям столбцов. Код R/Python для выбранного метода сайт генерирует сам (вкладки R и Python).` : 'Данные ещё не выбраны.'}`}
               onSent={() => research.trackSection('tutor_open')} />
           </div>
         ) : null}
+        {/* ссылка на авторский GPT — под чатом (дополнительно); без чата — главная */}
+        {(AUTHOR_GPT || (status !== null && !status.enabled)) && <div className="row" style={{ flexWrap: 'wrap', gap: 8, marginTop: 12, alignItems: 'center' }}>
+          {status?.enabled && <b className="small">{t('tutor.firstTitle')}</b>}
+          <CopyContext label={t('analysis.copyContext')} text={`${t('analysis.tutorContext', { method: t(`analysis.m.${methodKey}.name`), vars: usedVars })} ${ds ? `Файл ${ds.name}, ${ds.rows.length} строк. Столбцы: ${ds.columns.join(', ')}.` : ''}${result ? ` Результат: ${result.output ?? ''}` : ''}`} />
+          <a className={status?.enabled ? 'btn' : 'btn primary'} href={TUTOR_URL} target="_blank" rel="noopener" onClick={() => research.trackSection('tutor_open')}>{t('tutor.open')}</a>
+        </div>}
       </div>
 
       <div className="flow-strip">

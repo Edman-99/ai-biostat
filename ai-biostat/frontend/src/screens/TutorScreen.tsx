@@ -5,7 +5,7 @@ import type { ChatMessage } from '@/api/TutorApi'
 import { CopyContext, CopyQuestion, TUTOR_URL } from '@/screens/player/TutorPanel'
 import { PageHead } from '@/ui/AppShell'
 import { Note } from '@/ui/common'
-import { TutorChat, useTutorStatus } from '@/ui/TutorChat'
+import { AUTHOR_GPT, TutorChat, useTutorStatus } from '@/ui/TutorChat'
 import { LearnerShell } from './LearnerShell'
 import { useLang } from '@/core/i18n'
 import { pick } from '@/core/localized'
@@ -29,12 +29,17 @@ export function TutorScreen() {
     ? caseTutorContext(def, { caseLabel: label(def.id), codeLang: (myCases.find(r => r.entry.id === caseId)?.progress?.lang) ?? 'R' })
     : t('tutorPage.title')
   const examples = t('tutorPage.examples', { returnObjects: true }) as string[]
+  const showGpt = AUTHOR_GPT || (status !== null && !status.enabled)
+  // при работающем чате ссылка на авторский GPT — дополнительная (обычная кнопка), иначе — главная
   const gpt = (
-    <a className="btn primary big" href={TUTOR_URL} target="_blank" rel="noopener"
-      onClick={() => research.trackSection('tutor_open')}
-      style={{ textDecoration: 'none', display: 'inline-flex', marginTop: 18 }}>
-      {t('tutor.open')}
-    </a>
+    <>
+      {status?.enabled && <b className="small" style={{ display: 'block', marginTop: 18 }}>{t('tutor.firstTitle')}</b>}
+      <a className={status?.enabled ? 'btn' : 'btn primary big'} href={TUTOR_URL} target="_blank" rel="noopener"
+        onClick={() => research.trackSection('tutor_open')}
+        style={{ textDecoration: 'none', display: 'inline-flex', marginTop: status?.enabled ? 8 : 18 }}>
+        {t('tutor.open')}
+      </a>
+    </>
   )
 
   return (
@@ -46,16 +51,15 @@ export function TutorScreen() {
             <span aria-hidden="true">✦</span>
             <p><b>{t('tutorPage.principleTitle')}</b>{t('tutorPage.principle')}</p>
           </div>
-          {/* главный — авторский GPT; встроенный чат (если включён) — справа, вторым */}
-          {gpt}
-          {status?.enabled && def && <div style={{ marginTop: 10 }}><CopyContext text={context} /></div>}
-          <ol className="how"><li>{t('tutor.how1')}</li><li>{t('tutor.how2')}</li><li>{t('tutorPage.how3')}</li></ol>
+          {/* основной — встроенный чат справа; авторский GPT — только при AUTHOR_GPT или если чат не работает */}
+          {showGpt && gpt}
+          {showGpt && status?.enabled && def && <div style={{ marginTop: 10 }}><CopyContext text={context} /></div>}
+          {showGpt && <ol className="how"><li>{t('tutor.how1')}</li><li>{t('tutor.how2')}</li><li>{t('tutorPage.how3')}</li></ol>}
           <Note kind="warn">{t('tutorPage.blocked')}</Note>
           <p className="small muted">{status?.enabled ? t('tutor.chat.privacy') : t('tutorPage.privacy')}</p>
         </div>
         {status?.enabled ? (
           <div className="panel tutor-page-chat">
-            <b className="small tutor-second">{t('tutor.secondTitle')}</b>
             <label className="small tutor-case-pick">{t('tutorPage.caseQ')}
               <select className="t" value={caseId} onChange={e => setCaseId(e.target.value)}>
                 <option value="">{t('tutorPage.caseNone')}</option>

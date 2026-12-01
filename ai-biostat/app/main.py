@@ -441,7 +441,10 @@ def tutor_chat(body: TutorIn, user=Depends(current)):
     # контекст кейса: ситуация, столбцы, код с ответами пропусков, эталонный результат (domain/tutor/CaseContext.ts)
     context = (body.context or "раздел «AI-репетитор», вне кейса")[:6000] + f". Язык интерфейса студента: {lang_name}."
     try:
-        r = tutor.ask([{"role": m.role, "content": m.content[:tutor.MAX_CHARS]} for m in msgs], context)
+        # язык ответа = язык вопроса студента; если по тексту не понять — язык интерфейса
+        ui_lang = body.lang if body.lang in tutor.LANG_RULES else "ru"
+        r = tutor.ask([{"role": m.role, "content": m.content[:tutor.MAX_CHARS]} for m in msgs], context,
+                      tutor.detect_lang(question, ui_lang))
     except Exception as e:                     # сеть / лимиты API — студенту понятное сообщение, подробности в журнал
         print("tutor error:", type(e).__name__, str(e)[:300], flush=True)
         raise HTTPException(502, "Репетитор временно недоступен, попробуйте через минуту")

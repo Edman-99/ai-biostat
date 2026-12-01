@@ -222,13 +222,24 @@ def test_tutor_chat_saved_blocked_and_limited(monkeypatch):
     assert s.post("/api/tutor", json=body).status_code == 503          # без ключа — выключен
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     seen = {}
-    def fake_ask(messages, context):
-        seen["messages"], seen["context"] = messages, context
+    def fake_ask(messages, context, lang="ru"):
+        seen["messages"], seen["context"], seen["lang"] = messages, context, lang
         return {"text": "χ² — жиіліктерді салыстыру критерийі.", "refused": False, "input_tokens": 100, "output_tokens": 20}
     monkeypatch.setattr(tutor, "ask", fake_ask)
     r = s.post("/api/tutor", json=body)
     assert r.status_code == 200 and r.json()["reply"].startswith("χ²")
     assert "қазақ" in seen["context"] and seen["messages"][-1]["content"] == "χ² деген не?"
+    assert seen["lang"] == "kk"                                          # вопрос без букв языка → язык интерфейса
+    assert "ҚАЗАҚ" in tutor.system_prompt("x", "kk") and "РУССКИЙ" in tutor.system_prompt("x", "ru")
+    # язык ответа = язык вопроса студента
+    d = tutor.detect_lang
+    assert d("Корреляция Пирсона деген не?", "ru") == "kk"
+    assert d("p-мәні нені білдіреді", "ru") == "kk"
+    assert d("Что такое p-значение простыми словами?", "kk") == "ru"
+    assert d("What does the confidence interval mean here?", "kk") == "en"
+    assert d("t.test(y ~ g)", "kk") == "kk" and d("t.test(y ~ g)", "ru") == "ru"
+    r = s.post("/api/tutor", json={**body, "messages": [{"role": "user", "content": "Что такое хи-квадрат?"}]})
+    assert r.status_code == 200 and seen["lang"] == "ru"                 # KZ-интерфейс, вопрос по-русски → ru
     assert s.post("/api/tutor", json={**body, "step": 7}).status_code == 403   # закрытый шаг
     assert s.post("/api/tutor", json={**body, "messages": [{"role": "assistant", "content": "x"}]}).status_code == 400
     csv_text = t.get("/api/teacher/export/tutor.csv").text
