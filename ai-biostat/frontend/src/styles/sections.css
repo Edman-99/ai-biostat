@@ -373,3 +373,5 @@ html.screen-guard input, html.screen-guard textarea{-webkit-user-select:text; us
 .score-grid>div.lost{border-color:var(--bad)}
 .rubric-list{margin:4px 0 0; padding-left:18px}
 .rubric-list li{margin:2px 0}
+/* v0.32.3: авторский GPT — первым блоком в панели кейса */
+.gpt-main{flex:none; border-bottom:1px solid var(--line); padding-bottom:12px}

@@ -67,19 +67,20 @@ export function TutorPanel({ open, onClose }: { open: boolean; onClose: () => vo
       </header>
       {blocked ? <div className="locked-ai">{blocked}</div> : status?.enabled ? (
         <>
-          {/* основной — встроенный чат; ниже — ссылка на авторский GPT (дополнительно) */}
+          {/* v0.32.3 (решение автора 08.12.2026): 1 — авторский GPT (основной, акт внедрения), 2 — встроенный чат */}
+          {AUTHOR_GPT && (
+            <div className="ext gpt-main">
+              <b className="small">{t('tutor.firstTitle')}</b>
+              <CopyContext text={caseTutorContext(def, { caseLabel: label(def.id), codeLang: progress.lang, step: progress.step, stepName: stepNames[progress.step - 1] })} />
+              <a className="btn primary" href={TUTOR_URL} target="_blank" rel="noopener" onClick={onOpenTutor}
+                style={{ textAlign: 'center', textDecoration: 'none' }}>{t('tutor.open')}</a>
+            </div>
+          )}
+          {AUTHOR_GPT && <b className="small tutor-second">{t('tutor.secondTitle')}</b>}
           <TutorChat caseId={def.id} step={progress.step} initialLeft={status.left} quick={quick}
             context={caseTutorContext(def, { caseLabel: label(def.id), codeLang: progress.lang, step: progress.step, stepName: stepNames[progress.step - 1] })}
             messages={(progress.chat as ChatMessage[]) ?? []} onChange={chat => patch({ chat })}
             onSent={() => patch(c => ({ hints: c.hints + 1 }))} />
-          {AUTHOR_GPT && (
-            <div className="ext gpt-extra">
-              <b className="small">{t('tutor.firstTitle')}</b>
-              <CopyContext text={caseTutorContext(def, { caseLabel: label(def.id), codeLang: progress.lang, step: progress.step, stepName: stepNames[progress.step - 1] })} />
-              <a className="btn" href={TUTOR_URL} target="_blank" rel="noopener" onClick={onOpenTutor}
-                style={{ textAlign: 'center', textDecoration: 'none' }}>{t('tutor.open')}</a>
-            </div>
-          )}
         </>
       ) : (
         <div className="ext">
