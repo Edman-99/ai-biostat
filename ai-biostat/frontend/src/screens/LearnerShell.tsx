@@ -8,13 +8,15 @@ import { AppShell } from '@/ui/AppShell'
 export function LearnerShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const { app, session } = useServices()
-  const { screen, me } = useAppState()
+  const { screen, me, exit } = useAppState()
   return (
     <AppShell
       // «Опросник» — в меню всегда (решение автора 27.11.2026); метка, когда преподаватель открыл его группе
       items={LEARNER_SECTIONS.map(s => ({
         key: s, label: t(`nav.${s}`),
-        badge: s === 'survey' && me?.survey_open ? <span className="side-badge" aria-label={t('survey.openBadge')}>●</span> : undefined,
+        // v0.32.1: метка и у «Диагностики», пока итоговая открыта, но не пройдена
+        badge: s === 'survey' && me?.survey_open ? <span className="side-badge" aria-label={t('survey.openBadge')}>●</span>
+          : s === 'diagres' && me?.exit_open && !exit.done ? <span className="side-badge" aria-label={t('diag.exitBadge')}>●</span> : undefined,
       }))}
       current={screen}
       onSelect={key => app.navigate(key as Screen)}

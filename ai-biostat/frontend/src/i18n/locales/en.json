@@ -79,7 +79,7 @@
   "exitNote": "This is the entry diagnostic: it is taken once. The final one (variant B) opens automatically as soon as you finish a case.",
   "exitHeader": "Final diagnostic · {{block}}",
   "exitEyebrow": "Final diagnostic · variant B",
-  "exitOpenTitle": "Your teacher has opened the final diagnostic",
+  "exitOpenTitle": "The final diagnostic is open",
   "exitOpenText": "10 questions like at the start, but different ones. Afterwards you will see how your results have changed.",
   "exitStart": "Take the final diagnostic",
   "compareTitle": "Your results: before and after",
@@ -87,7 +87,8 @@
   "entry": "Entry diagnostic",
   "exit": "Final diagnostic",
   "total": "Correct answers: {{a}} of {{na}} → {{b}} of {{nb}}",
-  "exitDone": "Final diagnostic completed. Thank you for taking part in the pilot!"
+  "exitDone": "Final diagnostic completed. Thank you for taking part in the pilot!",
+  "exitBadge": "final diagnostic is open"
  },
  "home": {
   "hello": "Hello",
