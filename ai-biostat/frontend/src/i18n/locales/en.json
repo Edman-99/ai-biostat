@@ -554,14 +554,17 @@
    "people": "Students",
    "entryDone": "Entry (A)",
    "exitDone": "Final (B)",
-   "status": "Final",
-   "open": "open",
+   "status": "Final available",
+   "open": "open to the whole group",
    "closed": "closed",
    "openBtn": "Open final",
    "closeBtn": "Close",
    "confirmYes": "Yes, open",
    "confirm": "Open the final diagnostic for group {{group}}? It will open for every student in the group, including those who have not finished a case yet.",
-   "note": "Results of both variants are in the Analytics tab and in the “Diagnostic · CSV” export (variant column: A or B)."
+   "note": "Results of both variants are in the Analytics tab and in the “Diagnostic · CSV” export (variant column: A or B).",
+   "openAfterCase": "open to {{n}} of {{total}} (finished a case)",
+   "notYet": "no one has finished a case yet",
+   "openAllBtn": "Open to whole group"
   },
   "group": {
    "title": "Create a group",

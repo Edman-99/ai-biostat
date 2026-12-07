@@ -24,6 +24,8 @@ export interface DiagGroupStatus {
   people: number
   entry_done: number
   exit_done: number
+  /** завершили кейс — итоговая открыта им самим (v0.31.0) */
+  case_done?: number
   exit_open: boolean
 }
 

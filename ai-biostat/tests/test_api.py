@@ -192,6 +192,8 @@ def test_exit_diagnostic_opened_per_group():
     assert s2.put("/api/state", json={"state": {"cases": {"11": {"step": 10, "maxStep": 10, "score": 70}}}}).status_code == 200
     assert s2.get("/api/me").json()["exit_open"] is True
     assert s2.post("/api/diagnostic", json=body).status_code == 200
+    e2 = {r["grp"]: r for r in admin.get("/api/teacher/diagnostics").json()}["E2"]
+    assert e2["case_done"] == 1 and e2["exit_open"] is False
 
 
 def test_case_editor_texts_history_and_permissions():

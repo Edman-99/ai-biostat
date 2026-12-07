@@ -52,7 +52,9 @@ export function DiagnosticsTab() {
               <td className="num">{g.people}</td>
               <td className="num">{g.entry_done} / {g.people}</td>
               <td className="num">{g.exit_done} / {g.people}</td>
-              <td>{g.exit_open ? <span className="tag" style={{ color: 'var(--ok)' }}>{t('teacher.diagTab.open')}</span> : <span className="tag">{t('teacher.diagTab.closed')}</span>}</td>
+              <td>{g.exit_open ? <span className="tag" style={{ color: 'var(--ok)' }}>{t('teacher.diagTab.open')}</span>
+                : g.case_done ? <span className="tag" style={{ color: 'var(--ok)' }}>{t('teacher.diagTab.openAfterCase', { n: g.case_done, total: g.people })}</span>
+                : <span className="tag">{t('teacher.diagTab.notYet')}</span>}</td>
               <td>
                 {confirm === g.grp ? (
                   <span className="row" style={{ gap: 6 }}>
@@ -60,9 +62,9 @@ export function DiagnosticsTab() {
                     <button className="btn ghost small" onClick={() => setConfirm('')}>{t('common.cancel')}</button>
                   </span>
                 ) : (
-                  <button className={`btn small ${g.exit_open ? '' : 'primary'}`} disabled={busy === g.grp}
+                  <button className="btn small" disabled={busy === g.grp}
                     onClick={() => (g.exit_open ? toggle(g) : setConfirm(g.grp))}>
-                    {g.exit_open ? t('teacher.diagTab.closeBtn') : t('teacher.diagTab.openBtn')}
+                    {g.exit_open ? t('teacher.diagTab.closeBtn') : t('teacher.diagTab.openAllBtn')}
                   </button>
                 )}
               </td>

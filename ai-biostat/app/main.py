@@ -678,6 +678,7 @@ def diagnostics_status(t=Depends(teacher)):
               COUNT(*) AS people,
               SUM(EXISTS(SELECT 1 FROM diagnostics d WHERE d.code=p.code AND d.variant='A')) AS entry_done,
               SUM(EXISTS(SELECT 1 FROM diagnostics d WHERE d.code=p.code AND d.variant='B')) AS exit_done,
+              SUM(EXISTS(SELECT 1 FROM attempts a WHERE a.code=p.code AND a.max_step>=10)) AS case_done,
               EXISTS(SELECT 1 FROM exit_open e WHERE e.grp=p.grp) AS exit_open
             FROM participants p
             WHERE p.role!='teacher' AND p.active=1 AND COALESCE(p.grp,'')!='' AND {cond}
