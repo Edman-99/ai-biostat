@@ -186,6 +186,12 @@ def test_exit_diagnostic_opened_per_group():
     assert t.post("/api/teacher/diagnostics/exit", json={"group": "E1", "open": False}).status_code == 200
     assert s1.get("/api/me").json()["exit_open"] is False
     assert admin.get("/api/teacher/export/diagnostics.csv").text.count("P-50") == 2
+    # v0.31.0: завершил кейс (шаг 10) — итоговая открыта ему самому, без кнопки преподавателя
+    assert s2.put("/api/state", json={"state": {"cases": {"11": {"step": 5, "maxStep": 5}}}}).status_code == 200
+    assert s2.get("/api/me").json()["exit_open"] is False
+    assert s2.put("/api/state", json={"state": {"cases": {"11": {"step": 10, "maxStep": 10, "score": 70}}}}).status_code == 200
+    assert s2.get("/api/me").json()["exit_open"] is True
+    assert s2.post("/api/diagnostic", json=body).status_code == 200
 
 
 def test_case_editor_texts_history_and_permissions():

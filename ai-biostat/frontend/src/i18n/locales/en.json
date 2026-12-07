@@ -76,7 +76,7 @@
   "resultTitle": "Your starting level",
   "growth": "Area for growth — “{{weak}}”. The tutor will ask more questions on this topic.",
   "startCase": "Start the first case",
-  "exitNote": "This is the entry diagnostic: it is taken once. The final one (variant B) will be opened by your teacher at the end of the pilot.",
+  "exitNote": "This is the entry diagnostic: it is taken once. The final one (variant B) opens automatically as soon as you finish a case.",
   "exitHeader": "Final diagnostic · {{block}}",
   "exitEyebrow": "Final diagnostic · variant B",
   "exitOpenTitle": "Your teacher has opened the final diagnostic",
@@ -547,7 +547,7 @@
   },
   "diagTab": {
    "eyebrow": "Entry and final",
-   "intro": "Students take variant A (entry) themselves at their first login. You open variant B (final) at the end of the pilot, for each group separately. Students will see an invitation on their home page.",
+   "intro": "Students take variant A (entry) themselves at their first login. Variant B (final) opens for a student automatically once they finish a case (step 10): the invitation appears on the last step of the case and on the home page. Use “Open final” only to open it for the whole group at once without waiting for the case.",
    "empty": "You have no groups with students yet.",
    "group": "Group",
    "people": "Students",
@@ -559,7 +559,7 @@
    "openBtn": "Open final",
    "closeBtn": "Close",
    "confirmYes": "Yes, open",
-   "confirm": "Open the final diagnostic for group {{group}}? Open it at the end of the pilot, once students have done the cases.",
+   "confirm": "Open the final diagnostic for group {{group}}? It will open for every student in the group, including those who have not finished a case yet.",
    "note": "Results of both variants are in the Analytics tab and in the “Diagnostic · CSV” export (variant column: A or B)."
   },
   "group": {

@@ -93,7 +93,7 @@ def _me(u):
         out["scope"] = None if scope is None else sorted(scope)
     else:                                      # итоговая диагностика открыта для группы студента?
         with db.connect() as con:
-            out["exit_open"] = _exit_open(con, u["grp"])
+            out["exit_open"] = _exit_open(con, u["grp"], u["code"])
             out["survey_open"] = _survey_open(con, u["grp"])
     return out
 
@@ -102,8 +102,12 @@ def _survey_open(con, grp) -> bool:
     return bool(grp) and con.execute("SELECT 1 FROM survey_open WHERE grp=?", (grp,)).fetchone() is not None
 
 
-def _exit_open(con, grp) -> bool:
-    return bool(grp) and con.execute("SELECT 1 FROM exit_open WHERE grp=?", (grp,)).fetchone() is not None
+def _exit_open(con, grp, code=None) -> bool:
+    """Итоговая открыта: преподаватель открыл её группе ИЛИ участник уже завершил кейс (v0.31.0, решение автора
+    07.12.2026 — итоговую проходят сразу после кейса, не дожидаясь преподавателя)."""
+    if grp and con.execute("SELECT 1 FROM exit_open WHERE grp=?", (grp,)).fetchone():
+        return True
+    return bool(code) and con.execute("SELECT 1 FROM attempts WHERE code=? AND max_step>=10", (code,)).fetchone() is not None
 
 
 @app.get("/api/me")
@@ -199,7 +203,7 @@ def diagnostic(body: Diag, user=Depends(current)):
     if variant not in ("A", "B"):
         raise HTTPException(400, "Неизвестный вариант диагностики")
     with db.connect() as con:
-        if variant == "B" and not _exit_open(con, user["grp"]):
+        if variant == "B" and not _exit_open(con, user["grp"], user["code"]):
             raise HTTPException(403, "Итоговая диагностика ещё не открыта для вашей группы")
         con.execute("INSERT INTO diagnostics(code,variant,answers,pct,ts) VALUES(?,?,?,?,?)",
                     (user["code"], variant, json.dumps(body.answers),
