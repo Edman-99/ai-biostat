@@ -7,8 +7,74 @@ import type { OverviewState } from './useOverview'
 import { useCaseLabel } from '../useCaseLabel'
 import { useStepNames } from '../player/steps'
 import { useLang } from '@/core/i18n'
+import type { Lang } from '@/api/types'
+import { toRegExp } from '@/domain/cases/CaseDefinition'
+import { newCaseProgress, type CaseProgress, type Level } from '@/domain/progress/types'
+import { minInterpretationWords } from '@/domain/scoring/StepScorers'
+import { wordCount } from '@/core/text'
 
-/** Ответы студента по оспариваемому кейсу: шаги 4–8; оспариваемый шаг выделен (v0.30.3 — раньше ответа не было видно). */
+/**
+ * Язык, на котором студент проходил кейс: тексты кейса (методы, фрагменты ИИ, рубрика, эталон) в разборе показываем
+ * на нём, а не на языке преподавателя — иначе ответ студента по-казахски, а кейс по-русски (v0.30.4).
+ */
+function studentLang(d: Dispute, fallback: Lang): Lang {
+  const text = `${d.step} ${d.answers?.interp ?? ''} ${d.answers?.question ?? ''} ${d.answers?.fix ?? ''}`
+  if (/[әғқңөұүһіӘҒҚҢӨҰҮҺІ]/.test(text)) return 'kk'
+  if (/^\s*Step\b/i.test(d.step)) return 'en'
+  if (/[а-яё]/i.test(text)) return 'ru'
+  return fallback
+}
+
+/**
+ * Разбор оценки ИИ (v0.30.4): баллы по шагам той же логикой, что у студента в дебрифинге, и за что сняты баллы —
+ * пункты рубрики вывода (шаг 7), число слов, проверка ИИ (шаг 8). Преподаватель видит, где «ошибка».
+ */
+function AiScoreBreakdown({ d }: { d: Dispute }) {
+  const { t } = useTranslation()
+  const { cases, scorer } = useServices()
+  const lang = useLang()
+  if (!d.answers) return null
+  let def: ReturnType<typeof cases.get> | undefined
+  try { def = cases.get(d.case_id, studentLang(d, lang)) } catch { def = undefined }
+  if (!def) return null
+  const level: Level = d.code.startsWith('S-') ? 'post' : 'pre'
+  const p: CaseProgress = { ...newCaseProgress(), ...d.answers } as CaseProgress
+  const sheet = scorer.score(def, p, level)
+  const words = wordCount(p.interp), minWords = minInterpretationWords(level)
+  const checklist = def.interpretation.checklist.map(c => ({ label: c.label, ok: toRegExp(c.pattern).test(p.interp) }))
+  const fragOk = p.frag === def.aiTrap.wrongIndex
+  const fixOk = toRegExp(def.aiTrap.explanation).test(p.fix)
+  return (
+    <details className="dispute-answers" open>
+      <summary className="small"><b>{t('teacher.review.breakdown', { total: sheet.total })}</b></summary>
+      <div className="score-grid">
+        {sheet.steps.map(s => (
+          <div key={s.key} className={s.value < s.max ? 'lost' : ''}>
+            <span className="small">{t(`score.${s.key}`)}</span> <b className="small">{s.value} / {s.max}</b>
+          </div>
+        ))}
+      </div>
+      <div className="dispute-answer">
+        <div className="small muted">{t('teacher.review.interpRubric')}</div>
+        <ul className="rubric-list">
+          {checklist.map(c => <li key={c.label}>{c.ok ? '✓' : '✗'} {c.label} <span className="muted small">({c.ok ? '+5' : '0'})</span></li>)}
+          <li>{words >= minWords ? '✓' : '✗'} {t('teacher.review.words', { n: words, min: minWords })} <span className="muted small">({words >= minWords ? '+5' : '0'})</span></li>
+        </ul>
+      </div>
+      <div className="dispute-answer">
+        <div className="small muted">{t('teacher.review.aiRubric')}</div>
+        <ul className="rubric-list">
+          <li>{fragOk ? '✓' : '✗'} {t('teacher.review.fragFound')} <span className="muted small">({fragOk ? '+8' : '0'})</span>
+            {!fragOk && <div className="small muted">{t('teacher.review.rightFrag')}: «{def.aiTrap.fragments[def.aiTrap.wrongIndex]}»</div>}</li>
+          <li>{fixOk ? '✓' : '✗'} {t('teacher.review.fixOk')} <span className="muted small">({fixOk ? '+7' : '0'})</span></li>
+        </ul>
+      </div>
+      <p className="small muted" style={{ margin: '6px 0 0' }}>{t('teacher.review.reference')}: {def.debrief.referenceConclusion}</p>
+    </details>
+  )
+}
+
+/** Ответы студента по оспариваемому кейсу: шаги 2–8; оспариваемый шаг выделен (v0.30.3 — раньше ответа не было видно). */
 function StudentAnswers({ d }: { d: Dispute }) {
   const { t } = useTranslation()
   const { cases } = useServices()
@@ -17,7 +83,7 @@ function StudentAnswers({ d }: { d: Dispute }) {
   const c = d.answers
   if (!c) return <p className="small muted" style={{ margin: '8px 0 0' }}>{t('teacher.review.noAnswers')}</p>
   let def: ReturnType<typeof cases.get> | undefined
-  try { def = cases.get(d.case_id, lang) } catch { def = undefined }
+  try { def = cases.get(d.case_id, studentLang(d, lang)) } catch { def = undefined }
   const disputedStep = Number((d.step.match(/\d+/) ?? [])[0]) || null
   const method = c.m?.choice != null
     ? `${def?.method.options[c.m.choice] ?? `#${c.m.choice + 1}`}${c.m.ok ? '' : ` — ${t('report.methodNotOk')}`}` : ''
@@ -84,6 +150,7 @@ function DisputeRow({ d, onDone }: { d: Dispute; onDone: () => void }) {
       <div>
         <b><Who p={d} /> · {t('teacher.review.case', { id: ref(d.case_id) })} · {d.step}</b> <span className="tag" style={{ color: 'var(--bad)' }}>{t('teacher.review.disputedTag')}</span>
         <div className="small muted">{t('teacher.review.aiScore', { score: d.ai_score ?? '—' })} · {t('teacher.review.studentSays')} «{d.text}»</div>
+        <AiScoreBreakdown d={d} />
         <StudentAnswers d={d} />
       </div>
       <div className="row">

@@ -368,3 +368,8 @@ html.screen-guard input, html.screen-guard textarea{-webkit-user-select:text; us
 .dispute-answer{padding:8px 0; border-top:1px dashed var(--line)}
 .dispute-answer:first-of-type{border-top:0}
 .dispute-answer.hot{border-left:3px solid var(--bad); padding-left:10px}
+.score-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:6px; margin:8px 0}
+.score-grid>div{display:flex; justify-content:space-between; gap:8px; padding:4px 8px; border-radius:6px; border:1px solid var(--line)}
+.score-grid>div.lost{border-color:var(--bad)}
+.rubric-list{margin:4px 0 0; padding-left:18px}
+.rubric-list li{margin:2px 0}
