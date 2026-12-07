@@ -5,6 +5,43 @@ import type { Dispute } from '@/api/types'
 import { Note, Who } from '@/ui/common'
 import type { OverviewState } from './useOverview'
 import { useCaseLabel } from '../useCaseLabel'
+import { useStepNames } from '../player/steps'
+import { useLang } from '@/core/i18n'
+
+/** Ответы студента по оспариваемому кейсу: шаги 4–8; оспариваемый шаг выделен (v0.30.3 — раньше ответа не было видно). */
+function StudentAnswers({ d }: { d: Dispute }) {
+  const { t } = useTranslation()
+  const { cases } = useServices()
+  const lang = useLang()
+  const stepNames = useStepNames()
+  const c = d.answers
+  if (!c) return <p className="small muted" style={{ margin: '8px 0 0' }}>{t('teacher.review.noAnswers')}</p>
+  let def: ReturnType<typeof cases.get> | undefined
+  try { def = cases.get(d.case_id, lang) } catch { def = undefined }
+  const disputedStep = Number((d.step.match(/\d+/) ?? [])[0]) || null
+  const method = c.m?.choice != null
+    ? `${def?.method.options[c.m.choice] ?? `#${c.m.choice + 1}`}${c.m.ok ? '' : ` — ${t('report.methodNotOk')}`}` : ''
+  const trap = c.frag != null ? `«${def?.aiTrap.fragments[c.frag] ?? `#${c.frag + 1}`}» — ${c.fix ?? ''}` : ''
+  const rows: [number, string, boolean][] = [
+    [4, c.question ?? '', false],
+    [5, method, false],
+    [6, c.out ?? '', true],
+    [7, c.interp ?? '', false],
+    [8, trap, false],
+  ]
+  return (
+    <details className="dispute-answers" open>
+      <summary className="small"><b>{t('teacher.review.answers')}</b></summary>
+      {rows.map(([n, text, mono]) => (
+        <div key={n} className={`dispute-answer ${n === disputedStep ? 'hot' : ''}`}>
+          <div className="small muted">{t('report.stepN', { n, name: stepNames[n - 1] })}{n === disputedStep ? ` · ${t('teacher.review.disputedTag')}` : ''}</div>
+          {mono ? <pre className="out" style={{ margin: '4px 0 0', maxHeight: 180 }}>{text.trim() || '—'}</pre>
+            : <p style={{ margin: '4px 0 0', whiteSpace: 'pre-wrap' }}>{text.trim() || '—'}</p>}
+        </div>
+      ))}
+    </details>
+  )
+}
 
 function DisputeRow({ d, onDone }: { d: Dispute; onDone: () => void }) {
   const { t } = useTranslation()
@@ -26,7 +63,8 @@ function DisputeRow({ d, onDone }: { d: Dispute; onDone: () => void }) {
     <div className="qrow" style={{ gridTemplateColumns: '1fr' }}>
       <div>
         <b><Who p={d} /> · {t('teacher.review.case', { id: ref(d.case_id) })} · {d.step}</b> <span className="tag" style={{ color: 'var(--bad)' }}>{t('teacher.review.disputedTag')}</span>
-        <div className="small muted">{t('teacher.review.aiScore', { score: d.ai_score ?? '—' })} · «{d.text}»</div>
+        <div className="small muted">{t('teacher.review.aiScore', { score: d.ai_score ?? '—' })} · {t('teacher.review.studentSays')} «{d.text}»</div>
+        <StudentAnswers d={d} />
       </div>
       <div className="row">
         <input className="t" type="number" min={0} max={100} placeholder={t('teacher.review.newScore')} style={{ width: 140 }} value={score} onChange={e => setScore(e.target.value)} />

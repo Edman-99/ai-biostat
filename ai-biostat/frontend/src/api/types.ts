@@ -78,6 +78,8 @@ export interface Dispute {
   text: string
   ai_score: number | null
   status: 'open' | 'resolved'
+  /** ответы студента по этому кейсу (прогресс), чтобы видеть, что оспаривается */
+  answers?: Partial<CaseProgress> | null
 }
 
 export interface Overview {

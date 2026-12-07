@@ -243,9 +243,12 @@ def overview(t=Depends(teacher)):
               + (SELECT COUNT(*) FROM tutor_messages tm WHERE tm.code=p.code AND tm.role='user') AS tutor_opens
             FROM participants p LEFT JOIN attempts a ON a.code=p.code
             WHERE p.role!='teacher' AND """ + cond + """ ORDER BY p.grp, p.code""", args).fetchall()
-        disputes = con.execute("SELECT d.* FROM disputes d LEFT JOIN participants p "
-                               "ON p.code=d.code WHERE d.status='open' AND " + cond + " ORDER BY d.created_at", args).fetchall()
-    return {"people": [dict(r) for r in people], "disputes": [dict(r) for r in disputes]}
+        # ответы студента по кейсу (attempts.answers) — чтобы преподаватель видел, что именно оспаривается (v0.30.3)
+        disputes = con.execute("SELECT d.*, a.answers AS answers FROM disputes d LEFT JOIN participants p "
+                               "ON p.code=d.code LEFT JOIN attempts a ON a.code=d.code AND a.case_id=d.case_id "
+                               "WHERE d.status='open' AND " + cond + " ORDER BY d.created_at", args).fetchall()
+    return {"people": [dict(r) for r in people],
+            "disputes": [{**dict(r), "answers": _json(r["answers"], None)} for r in disputes]}
 
 
 def _visible(t, column="code") -> tuple[str, list]:

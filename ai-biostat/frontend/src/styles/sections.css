@@ -361,3 +361,10 @@ html.screen-guard input, html.screen-guard textarea{-webkit-user-select:text; us
 .gpt-main{flex:none; border-bottom:1px solid var(--line); padding-bottom:12px}
 .gpt-extra{flex:none; border-top:1px solid var(--line); padding-top:12px}
 .tutor-second{display:block; padding:10px 16px 0; color:var(--ink-2)}
+
+/* преподаватель: ответы студента в карточке оспаривания (v0.30.3) */
+.dispute-answers{margin-top:10px; border:1px solid var(--line); border-radius:10px; padding:8px 12px; background:var(--bg-2, transparent)}
+.dispute-answers summary{cursor:pointer}
+.dispute-answer{padding:8px 0; border-top:1px dashed var(--line)}
+.dispute-answer:first-of-type{border-top:0}
+.dispute-answer.hot{border-left:3px solid var(--bad); padding-left:10px}
