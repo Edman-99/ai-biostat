@@ -17,9 +17,14 @@ export class SessionService {
     private caseEdits: CaseEditsService,
   ) {}
 
-  /** Ответы старого демо (4 вопроса) не подходят к нынешней диагностике — её нужно пройти заново. */
+  /**
+   * Диагностику нужно пройти заново, если ответы старого демо (4 вопроса) не подходят к нынешней или если она
+   * отмечена пройденной, но результата нет (пустые pct — осталось от тестов; окно «Диагностика» было пустым, v0.30.1).
+   */
   private normalize(saved: SavedState | null): SavedState | null {
-    if (!saved || !saved.diagDone || this.diagnostic.matches(saved.diagAns)) return saved
+    if (!saved || !saved.diagDone) return saved
+    const noResult = !saved.pct || Object.keys(saved.pct).length === 0
+    if (this.diagnostic.matches(saved.diagAns) && !noResult) return saved
     return { ...saved, diagAns: [], diagDone: false, pct: null }
   }
 
