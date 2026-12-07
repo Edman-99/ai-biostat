@@ -9,7 +9,7 @@ const LANGS: [Lang, string][] = [['ru', 'RU'], ['kk', 'KZ'], ['en', 'EN']]
 
 /** onMenu — верхняя панель внутри AppShell: кнопка ☰ (телефон), логотип живёт в боковом меню. */
 export function TopBar({ children, onMenu, menuOpen }: { children?: ReactNode; onMenu?: () => void; menuOpen?: boolean }) {
-  const { app, language, theme } = useServices()
+  const { app, language, theme, session } = useServices()
   const currentTheme = useStore(theme)
   const { me, screen } = useAppState()
   const { t, i18n } = useTranslation()
@@ -37,6 +37,10 @@ export function TopBar({ children, onMenu, menuOpen }: { children?: ReactNode; o
           <button key={code} aria-pressed={i18n.language === code} onClick={() => language.choose(code)}>{label}</button>
         ))}
       </div>
+      {/* экраны без бокового меню (диагностика, кейс, профиль): «Выйти» здесь; в меню-оболочке она уже есть (topExtra) */}
+      {me && screen !== 'login' && !onMenu && (
+        <button className="btn ghost small" onClick={() => session.logout()}>{t('common.logout')}</button>
+      )}
     </header>
   )
 }
