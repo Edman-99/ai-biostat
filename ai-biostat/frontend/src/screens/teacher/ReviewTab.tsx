@@ -22,7 +22,27 @@ function StudentAnswers({ d }: { d: Dispute }) {
   const method = c.m?.choice != null
     ? `${def?.method.options[c.m.choice] ?? `#${c.m.choice + 1}`}${c.m.ok ? '' : ` — ${t('report.methodNotOk')}`}` : ''
   const trap = c.frag != null ? `«${def?.aiTrap.fragments[c.frag] ?? `#${c.frag + 1}`}» — ${c.fix ?? ''}` : ''
+  // шаг 2: отмеченные строки (✓ — там ошибка) и ненайденные ошибки; шаг 3: выбранный тип ↔ верный, исход
+  const errs = def?.data.errors ?? {}
+  const flags = c.flags ?? []
+  const missed = Object.keys(errs).map(Number).filter(id => !flags.includes(id))
+  const step2 = flags.length || missed.length ? [
+    ...flags.map(id => errs[id] ? `✓ id ${id} — ${errs[id]}` : `✗ id ${id} — ${t('teacher.review.noError')}`),
+    ...(missed.length ? [`${t('teacher.review.missed')}: ${missed.map(id => `id ${id} (${errs[id]})`).join('; ')}`] : []),
+  ].join('\n') : ''
+  const typeName = (k?: string) => (k ? t(`step3.types.${k}`, { defaultValue: k }) : '—')
+  const outcomes = def ? [def.outcome, ...(def.outcomeAlso ?? [])] : []
+  const step3 = def && (Object.keys(c.types ?? {}).length || c.outcome) ? [
+    ...def.variables.map(v => {
+      const got = c.types?.[v.key]
+      const ok = got === v.expected || (v.accepted ?? []).includes(got as never)
+      return `${ok ? '✓' : '✗'} ${v.label}: ${typeName(got)}${ok ? '' : ` (${t('teacher.review.right')}: ${typeName(v.expected)})`}`
+    }),
+    `${outcomes.includes(c.outcome ?? '') ? '✓' : '✗'} ${t('step3.outcomeRadio')}: ${def.variables.find(v => v.key === c.outcome)?.label ?? '—'}`,
+  ].join('\n') : ''
   const rows: [number, string, boolean][] = [
+    [2, step2, false],
+    [3, step3, false],
     [4, c.question ?? '', false],
     [5, method, false],
     [6, c.out ?? '', true],
