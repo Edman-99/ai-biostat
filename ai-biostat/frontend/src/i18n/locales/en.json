@@ -1125,7 +1125,21 @@
   "compTitle": "Group competencies",
   "compLead": "Average of the entry diagnostic (completed: {{n}}) and of case results.",
   "footer": "Final grading remains with the teacher. Data export for the study is in the «Participants and export» tab.",
-  "compExit": "Took the final one: {{n}} — the bars show “entry → final”."
+  "compExit": "Took the final one: {{n}} — the bars show “entry → final”.",
+  "gain": {
+   "title": "Pre → post gain (normalized)",
+   "lead": "Only students who took both the entry and the final diagnostic. g = (post − pre) / (100 − pre): the share of the possible gain achieved.",
+   "none": "No one has taken the final diagnostic yet.",
+   "block": "Area",
+   "n": "Students",
+   "pre": "Pre",
+   "post": "Post",
+   "gClass": "Class g",
+   "gMean": "Mean student g",
+   "total": "Overall (mean of 4 areas)",
+   "download": "Download pre → post (CSV)",
+   "note": "Reading g: below 0.3 — low gain, 0.3–0.7 — medium, above 0.7 — high (Hake, 1998). Class g uses the group means; mean student g averages each student’s g (students at 100% on entry are excluded). Needed because of the ceiling effect: with a high entry score the post − pre difference is small. The CSV has one row per student (codes only); for statistics use the paired Wilcoxon test on the pre and post columns."
+  }
  },
  "survey": {
   "eyebrow": "Feedback",

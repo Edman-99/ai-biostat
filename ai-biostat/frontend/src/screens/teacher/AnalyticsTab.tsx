@@ -4,6 +4,8 @@ import { useServices } from '@/app/ServicesContext'
 import type { AnalyticsData } from '@/api/types'
 import { BLOCK_KEY } from '@/domain/diagnostic/Diagnostic'
 import { Note } from '@/ui/common'
+import { downloadCsv } from '@/core/download'
+import { gainCsv, gainSummary, pairedRows, TOTAL } from '@/domain/analytics/Gain'
 
 const show = (v: number | null, unit = '%') => (v === null ? '—' : `${v}${unit}`)
 
@@ -27,6 +29,14 @@ export function AnalyticsTab() {
 
   const groups = useMemo(() => (data ? analytics.groups(data) : []), [data, analytics])
   const rep = useMemo(() => (data ? analytics.report(data, group || null) : null), [data, analytics, group])
+  const paired = useMemo(() => (data ? pairedRows(data, group || null) : []), [data, group])
+  const gains = useMemo(() => gainSummary(paired), [paired])
+  const blockName = (k: string) => (k === TOTAL ? t('analytics.gain.total') : t(`blocks.${BLOCK_KEY[k]}`))
+  const fmt = (v: number | null) => (v === null ? '—' : v.toFixed(2).replace('.', ','))
+  const downloadGain = () => {
+    const { header, body } = gainCsv(paired)
+    downloadCsv(`pre_post_gain${group ? '_' + group : ''}.csv`, header, body)
+  }
 
   return (
     <>
@@ -96,6 +106,29 @@ export function AnalyticsTab() {
               ))}
             </div>
             <div className="legend"><span><i className="l-entry" />{t('progress.legendEntry')}</span><span><i className="l-now" />{t(rep.exitDone ? 'progress.legendExit' : 'progress.legendCases')}</span></div>
+          </div>
+          <div className="panel" style={{ marginTop: 18 }}>
+            <div className="spread">
+              <h2 style={{ margin: 0 }}>{t('analytics.gain.title')}</h2>
+              {paired.length > 0 && <button className="btn small" onClick={downloadGain}>⤓ {t('analytics.gain.download')}</button>}
+            </div>
+            <p className="small muted">{t('analytics.gain.lead')}</p>
+            {paired.length === 0 ? <p className="muted">{t('analytics.gain.none')}</p> : (
+              <div className="tbl"><table>
+                <thead><tr>
+                  <th>{t('analytics.gain.block')}</th><th>{t('analytics.gain.n')}</th><th>{t('analytics.gain.pre')}</th>
+                  <th>{t('analytics.gain.post')}</th><th>{t('analytics.gain.gClass')}</th><th>{t('analytics.gain.gMean')}</th>
+                </tr></thead>
+                <tbody>{gains.map(g => (
+                  <tr key={g.key} style={g.key === TOTAL ? { fontWeight: 600 } : undefined}>
+                    <td>{blockName(g.key)}</td><td className="num">{g.n}</td>
+                    <td className="num">{show(g.pre)}</td><td className="num">{show(g.post)}</td>
+                    <td className="num">{fmt(g.gClass)}</td><td className="num">{fmt(g.gMean)}</td>
+                  </tr>
+                ))}</tbody>
+              </table></div>
+            )}
+            <p className="small muted" style={{ marginTop: 10 }}>{t('analytics.gain.note')}</p>
           </div>
           <p className="small muted" style={{ marginTop: 14 }}>{t('analytics.footer')}</p>
         </>
