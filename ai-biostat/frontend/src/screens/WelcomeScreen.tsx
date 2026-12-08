@@ -26,7 +26,6 @@ export function WelcomeScreen({ code, onClose }: { code: string; onClose: () => 
           <p className="eyebrow">{t('welcome.eyebrow')}</p>
           <h1 className="serif">{t('welcome.title')}</h1>
           {(t('welcome.paragraphs', { returnObjects: true }) as string[]).map(p => <p key={p} style={{ lineHeight: 1.6 }}>{p}</p>)}
-          <p><b>{t('welcome.thanks')}</b></p>
           <button className="btn primary" onClick={close}>{t('welcome.start')} →</button>
         </div>
       </main>
