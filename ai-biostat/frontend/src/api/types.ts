@@ -16,8 +16,6 @@ export interface User {
   exit_open?: boolean
   /** только у студента/специалиста: опросник обратной связи открыт для его группы */
   survey_open?: boolean
-  /** только у студента/специалиста: согласие на участие в исследовании; null — ещё не ответил (v0.33.0) */
-  consent?: boolean | null
 }
 
 /** GET /api/teacher/diagnostics — по группам преподавателя */
@@ -26,8 +24,6 @@ export interface DiagGroupStatus {
   people: number
   entry_done: number
   exit_done: number
-  consent_yes?: number
-  consent_no?: number
   /** завершили кейс — итоговая открыта им самим (v0.31.0) */
   case_done?: number
   exit_open: boolean
@@ -93,7 +89,7 @@ export interface Overview {
   disputes: Dispute[]
 }
 
-export type ExportKind = 'attempts' | 'events' | 'diagnostics' | 'disputes' | 'tutor' | 'consents'
+export type ExportKind = 'attempts' | 'events' | 'diagnostics' | 'disputes' | 'tutor'
 
 export interface IssuedPassword {
   code: string
@@ -123,8 +119,6 @@ export interface AnalyticsData {
   diagnostics: Record<string, Record<string, number>>
   /** код → проценты итоговой диагностики (вариант Б) */
   exit?: Record<string, Record<string, number>>
-  /** согласие на участие по всем видимым участникам: agreed 1 — да, 0 — нет, null — ещё не ответил */
-  consent?: { grp: string | null; agreed: number | null }[]
   /** код → ответы тренажёра «Проверка ИИ» */
   trainer: Record<string, Record<string, AiCheckAnswer>>
 }

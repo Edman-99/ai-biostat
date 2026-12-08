@@ -44,7 +44,7 @@ export function DiagnosticsTab() {
           <thead><tr>
             <th>{t('teacher.diagTab.group')}</th><th>{t('teacher.diagTab.people')}</th>
             <th>{t('teacher.diagTab.entryDone')}</th><th>{t('teacher.diagTab.exitDone')}</th>
-            <th>{t('teacher.diagTab.status')}</th><th>{t('teacher.diagTab.consent')}</th><th />
+            <th>{t('teacher.diagTab.status')}</th><th />
           </tr></thead>
           <tbody>{rows.map(g => (
             <tr key={g.grp}>
@@ -55,7 +55,6 @@ export function DiagnosticsTab() {
               <td>{g.exit_open ? <span className="tag" style={{ color: 'var(--ok)' }}>{t('teacher.diagTab.open')}</span>
                 : g.case_done ? <span className="tag" style={{ color: 'var(--ok)' }}>{t('teacher.diagTab.openAfterCase', { n: g.case_done, total: g.people })}</span>
                 : <span className="tag">{t('teacher.diagTab.notYet')}</span>}</td>
-              <td className="small">{t('teacher.diagTab.consentCell', { yes: g.consent_yes ?? 0, no: g.consent_no ?? 0 })}</td>
               <td>
                 {confirm === g.grp ? (
                   <span className="row" style={{ gap: 6 }}>

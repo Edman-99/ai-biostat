@@ -439,8 +439,7 @@
     "events": "Events (AI, code, steps)",
     "diagnostics": "Assessment",
     "disputes": "Disputes",
-    "tutor": "Tutor dialogues",
-    "consents": "Consents"
+    "tutor": "Tutor dialogues"
    },
    "caseStep": "case {{id}} · step {{n}}",
    "points": "points {{s}}",
@@ -565,9 +564,7 @@
    "note": "Results of both variants are in the Analytics tab and in the “Diagnostic · CSV” export (variant column: A or B).",
    "openAfterCase": "open to {{n}} of {{total}} (finished a case)",
    "notYet": "no one has finished a case yet",
-   "openAllBtn": "Open to whole group",
-   "consent": "Consent",
-   "consentCell": "yes {{yes}} · no {{no}}"
+   "openAllBtn": "Open to whole group"
   },
   "group": {
    "title": "Create a group",
@@ -1146,8 +1143,7 @@
    "total": "Overall (mean of 4 areas)",
    "download": "Download pre → post (CSV)",
    "note": "Reading g: below 0.3 — low gain, 0.3–0.7 — medium, above 0.7 — high (Hake, 1998). Class g uses the group means; mean student g averages each student’s g (students at 100% on entry are excluded). Needed because of the ceiling effect: with a high entry score the post − pre difference is small. The CSV has one row per student (codes only); for statistics use the paired Wilcoxon test on the pre and post columns."
-  },
-  "consentNote": "Analytics include only participants who gave consent: {{yes}}. Declined: {{no}}, not answered yet: {{none}}."
+  }
  },
  "survey": {
   "eyebrow": "Feedback",
@@ -1324,58 +1320,5 @@
    "aiMissed": "The AI error explanation has none of the keywords",
    "aiLazy": "The trap keywords are too general: “I agree with the AI…” is accepted"
   }
- },
- "consent": {
-  "eyebrow": "Pilot study",
-  "title": "Informed consent to take part in the study",
-  "lead": "Before you start, please read the information about the study and make your decision.",
-  "sections": [
-   [
-    "Purpose",
-    "The AI-Biostat web application is being piloted as part of the doctoral study “Improving methodological approaches to the use of AI in biostatistics in medical education”. We are studying whether learning with practical cases and an AI tutor helps students master biostatistics."
-   ],
-   [
-    "What you will do",
-    "Take the entry diagnostic (10 questions), complete one practical case, take the final diagnostic (10 questions) and a questionnaire (about 5 minutes). The learning sections are optional."
-   ],
-   [
-    "What data are collected",
-    "Your answers to the diagnostics, the case and the questionnaire; your questions to the AI tutor and its answers; your actions on the site (moving between steps, running code, time)."
-   ],
-   [
-    "Confidentiality",
-    "You work under a participant code only. Names, ID numbers and contacts are not collected. The link between codes and students is kept separately by the teacher and is not passed to the study. Results are published only in aggregate form, without identifying individual participants."
-   ],
-   [
-    "Data storage",
-    "The data (codes only) are stored on a secure cloud server outside the Republic of Kazakhstan (Amazon Web Services, Australia). Questions to the built-in AI tutor are processed by Anthropic (Claude); the author’s GPT tutor runs on the OpenAI (ChatGPT) website. Do not write personal data or information about real patients in the chats. After the pilot the data are exported in de-identified form and the server is deleted."
-   ],
-   [
-    "Voluntary participation",
-    "Participation is voluntary. Declining or withdrawing consent does not affect your grade or how your teacher treats you. Without consent you can still use the site for learning, but your data will not be used in the study. You can change your decision at any time in your profile (the 👤 button at the top)."
-   ],
-   [
-    "Risks and benefits",
-    "The risk is minimal: the time spent on the tasks. Benefits: practice in data analysis, R/Python and critical checking of AI, and feedback on your level."
-   ],
-   [
-    "Data already collected",
-    "If you used the site before this window appeared, your decision also applies to the answers already saved: if you decline, they will not be used in the study."
-   ],
-   [
-    "Questions",
-    "Please contact your teacher."
-   ]
-  ],
-  "confirm": "I have read the information about the study and I am 18 or older",
-  "agree": "I agree to take part",
-  "decline": "I do not agree",
-  "version": "Version {{v}}",
-  "statusYes": "You have agreed to take part in the study.",
-  "statusNo": "You are not taking part in the study: your data are not used. You can still use the site.",
-  "withdraw": "Withdraw consent",
-  "give": "Give consent",
-  "readAgain": "Information about the study",
-  "profileTitle": "Participation in the study"
  }
 }

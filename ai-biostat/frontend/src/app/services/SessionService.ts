@@ -52,13 +52,6 @@ export class SessionService {
     try { this.app.setMe(await this.auth.me()) } catch { /* остаёмся с прежними данными */ }
   }
 
-  /** Согласие на участие в исследовании (или отказ / отзыв); сразу обновляем me — окно согласия закрывается. */
-  async giveConsent(agree: boolean, version: string): Promise<void> {
-    await this.auth.consent(agree, version)
-    const me = this.app.getState().me
-    if (me) this.app.setMe({ ...me, consent: agree })
-  }
-
   async logout(): Promise<void> {
     try { await this.auth.logout() } catch { /* всё равно выходим */ }
     location.reload()
