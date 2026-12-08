@@ -25,7 +25,7 @@ export function DiagnosticScreen({ kind = 'entry' }: { kind?: DiagKind }) {
     const pct = evaluator.percentages(answers)
     research.diagnostic(evaluator.variant, answers, pct)
     app.finishDiag(kind, pct)
-    app.navigate('diagres')
+    app.navigate(kind === 'exit' ? 'exitres' : 'diagres')
   }
 
   return (

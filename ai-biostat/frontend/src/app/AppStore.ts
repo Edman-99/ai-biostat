@@ -3,13 +3,13 @@ import type { User } from '@/api/types'
 import { newCaseProgress, type CaseProgress, type Level, type SavedState } from '@/domain/progress/types'
 import type { AiCheckAnswer } from '@/domain/aicheck/AiCheckTrainer'
 
-export type Screen = 'login' | 'diag' | 'diagres' | 'home' | 'player' | 'teacher' | 'profile'
+export type Screen = 'login' | 'diag' | 'diagres' | 'exitres' | 'home' | 'player' | 'teacher' | 'profile'
   | 'cases' | 'tutor' | 'analysis' | 'aicheck' | 'progress' | 'exitdiag' | 'survey'
 
 export type DiagKind = 'entry' | 'exit'
 
 /** Разделы бокового меню студента и специалиста (по порядку). */
-export const LEARNER_SECTIONS: Screen[] = ['home', 'diagres', 'cases', 'tutor', 'analysis', 'aicheck', 'progress', 'survey']
+export const LEARNER_SECTIONS: Screen[] = ['home', 'diagres', 'exitres', 'cases', 'tutor', 'analysis', 'aicheck', 'progress', 'survey']
 
 export interface DiagState {
   idx: number
@@ -100,7 +100,7 @@ export class AppStore extends Store<AppState> {
   finishDiag(kind: DiagKind, pct: Record<string, number>) { this.patchDiag(kind, () => ({ done: true, pct })) }
 
   startExitDiag() {
-    this.setState(s => ({ ...s, exit: s.exit.done ? s.exit : { ...s.exit, idx: 0 }, screen: s.exit.done ? 'diagres' : 'exitdiag' }))
+    this.setState(s => ({ ...s, exit: s.exit.done ? s.exit : { ...s.exit, idx: 0 }, screen: s.exit.done ? 'exitres' : 'exitdiag' }))
   }
 
   // ---------- кейс ----------

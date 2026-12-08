@@ -37,7 +37,7 @@ export class BrowserHistory {
   private safe(target: Screen): Screen {
     const s = this.app.getState()
     if (target === 'diag' && s.diag.done) return 'diagres'
-    if (target === 'exitdiag' && s.exit.done) return 'diagres'
+    if (target === 'exitdiag' && s.exit.done) return 'exitres'
     if (target === 'player' && !s.activeCaseId) return 'cases'
     if (target === 'teacher' && s.me?.role !== 'teacher') return 'home'
     return target

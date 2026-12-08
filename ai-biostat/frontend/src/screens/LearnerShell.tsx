@@ -16,7 +16,7 @@ export function LearnerShell({ children }: { children: ReactNode }) {
         key: s, label: t(`nav.${s}`),
         // v0.32.1: метка и у «Диагностики», пока итоговая открыта, но не пройдена
         badge: s === 'survey' && me?.survey_open ? <span className="side-badge" aria-label={t('survey.openBadge')}>●</span>
-          : s === 'diagres' && me?.exit_open && !exit.done ? <span className="side-badge" aria-label={t('diag.exitBadge')}>●</span> : undefined,
+          : s === 'exitres' && me?.exit_open && !exit.done ? <span className="side-badge" aria-label={t('diag.exitBadge')}>●</span> : undefined,
       }))}
       current={screen}
       onSelect={key => app.navigate(key as Screen)}

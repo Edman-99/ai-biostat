@@ -24,20 +24,54 @@ export function ExitInvite() {
   )
 }
 
+/** «Входная диагностика» (v0.33.3 — отдельно от итоговой): стартовый уровень по четырём компетенциям. */
 export function DiagnosticResultScreen() {
   const { t } = useTranslation()
-  const { app, session, diagnostic, exitDiagnostic } = useServices()
-  const { diag, exit } = useAppState()
+  const { app, diagnostic } = useServices()
+  const { diag } = useAppState()
+  const blockName = (b: string) => t(`blocks.${BLOCK_KEY[b]}`)
+  const entryPct = diag.pct ?? diagnostic.percentages(diag.answers)
+  return (
+    <LearnerShell>
+      <div style={{ maxWidth: 720 }}>
+        <p className="eyebrow">{t('nav.diagres')}</p>
+        {!diag.done ? (
+          <>
+            <h1 className="serif">{t('diag.entry')}</h1>
+            <Note>{t('diag.entryNotDone')}</Note>
+            <button className="btn primary" onClick={() => app.navigate('diag')}>{t('diag.entryStart')} →</button>
+          </>
+        ) : <>
+        <h1 className="serif">{t('diag.resultTitle')}</h1>
+        <p className="muted">{t('diag.growth', { weak: blockName(diagnostic.weakest(entryPct)) })}</p>
+        <div className="panel" style={{ display: 'grid', gap: 14 }}>
+          {Object.entries(entryPct).map(([k, v]) => (
+            <div key={k}><div className="spread small"><span>{blockName(k)}</span><b>{v}%</b></div><ProgressBar pct={v} /></div>
+          ))}
+        </div>
+        <p className="small muted" style={{ marginTop: 12 }}>{t('diag.exitNote')}</p>
+        <div style={{ marginTop: 16 }}><button className="btn primary" onClick={() => app.navigate('cases')}>{t('diag.startCase')}</button></div>
+        </>}
+      </div>
+    </LearnerShell>
+  )
+}
+
+/** «Итоговая диагностика»: закрыта до завершения кейса → приглашение → после прохождения «до → после». */
+export function ExitResultScreen() {
+  const { t } = useTranslation()
+  const { session, diagnostic, exitDiagnostic } = useServices()
+  const { diag, exit, me } = useAppState()
   const blockName = (b: string) => t(`blocks.${BLOCK_KEY[b]}`)
   const entryPct = diag.pct ?? diagnostic.percentages(diag.answers)
 
-  // преподаватель мог открыть итоговую диагностику, пока студент был на сайте
+  // итоговая могла открыться, пока студент был на сайте (завершил кейс / преподаватель открыл группе)
   useEffect(() => { void session.refreshMe() }, [session])
 
   return (
     <LearnerShell>
       <div style={{ maxWidth: 720 }}>
-        <p className="eyebrow">{t('nav.diagres')}</p>
+        <p className="eyebrow">{t('nav.exitres')}</p>
         {exit.done && exit.pct ? (
           <>
             <h1 className="serif">{t('diag.compareTitle')}</h1>
@@ -60,18 +94,15 @@ export function DiagnosticResultScreen() {
             </div>
             <Note kind="ok">{t('diag.exitDone')}</Note>
           </>
+        ) : me?.exit_open ? (
+          <>
+            <h1 className="serif">{t('diag.exit')}</h1>
+            <ExitInvite />
+          </>
         ) : (
           <>
-            <h1 className="serif">{t('diag.resultTitle')}</h1>
-            <p className="muted">{t('diag.growth', { weak: blockName(diagnostic.weakest(entryPct)) })}</p>
-            <ExitInvite />
-            <div className="panel" style={{ display: 'grid', gap: 14 }}>
-              {Object.entries(entryPct).map(([k, v]) => (
-                <div key={k}><div className="spread small"><span>{blockName(k)}</span><b>{v}%</b></div><ProgressBar pct={v} /></div>
-              ))}
-            </div>
-            <p className="small muted" style={{ marginTop: 12 }}>{t('diag.exitNote')}</p>
-            <div style={{ marginTop: 16 }}><button className="btn primary" onClick={() => app.navigate('cases')}>{t('diag.startCase')}</button></div>
+            <h1 className="serif">{t('diag.exit')}</h1>
+            <Note>{t('diag.exitLocked')}</Note>
           </>
         )}
       </div>

@@ -5,7 +5,7 @@ import type { Screen } from '@/app/AppStore'
 import { LoginScreen } from '@/screens/LoginScreen'
 import { ProfileScreen } from '@/screens/ProfileScreen'
 import { DiagnosticScreen, ExitDiagnosticScreen } from '@/screens/DiagnosticScreen'
-import { DiagnosticResultScreen } from '@/screens/DiagnosticResultScreen'
+import { DiagnosticResultScreen, ExitResultScreen } from '@/screens/DiagnosticResultScreen'
 import { HomeScreen } from '@/screens/HomeScreen'
 import { PlayerScreen } from '@/screens/player/PlayerScreen'
 import { TeacherScreen } from '@/screens/teacher/TeacherScreen'
@@ -25,6 +25,7 @@ const SCREENS: Record<Screen, ComponentType> = {
   diag: DiagnosticScreen,
   exitdiag: ExitDiagnosticScreen,
   diagres: DiagnosticResultScreen,
+  exitres: ExitResultScreen,
   home: HomeScreen,
   cases: CasesScreen,
   tutor: TutorScreen,
