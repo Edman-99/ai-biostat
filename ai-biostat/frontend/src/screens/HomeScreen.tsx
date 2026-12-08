@@ -28,13 +28,12 @@ export function HomeScreen() {
   const { app, session } = useServices()
   // преподаватель мог открыть итоговую диагностику, пока студент был на сайте
   useEffect(() => { void session.refreshMe() }, [session])
-  const { me, diag } = useAppState()
+  const { diag } = useAppState()
   const pct = diag.pct || DEFAULT_PCT
   const results = useCaseResults()
   // продолжить начатый кейс; если таких нет — первый ещё не пройденный наполненный кейс
   const open = results.filter(r => !r.locked)
   const current = open.find(r => r.status === 'progress') ?? open.find(r => r.status === 'new')
-  const roleWord = t(me?.role === 'specialist' ? 'common.specialist' : 'common.student')
 
   return (
     <LearnerShell>
@@ -64,7 +63,6 @@ export function HomeScreen() {
       <SurveyInvite />
       <div style={{ marginTop: 26 }}>
         <h2>{t('home.hello')}</h2>
-        <p className="muted">{me?.code} · {roleWord}{me?.group ? ` · ${t('common.group', { group: me.group })}` : ''}</p>
       </div>
 
       {current?.progress && current.status === 'progress' && (
