@@ -1,3 +1,4 @@
+import { BrowserHistory } from './services/BrowserHistory'
 import { FetchHttpClient } from '@/core/http/HttpClient'
 import { AuthApi } from '@/api/AuthApi'
 import { ProgressApi } from '@/api/ProgressApi'
@@ -37,6 +38,7 @@ export interface Services {
   language: LanguageService
   theme: ThemeService
   saver: AutoSaver
+  browserHistory: BrowserHistory
   research: ResearchTracker
   disputes: DisputesApi
   teacher: TeacherApi
@@ -81,6 +83,7 @@ export function createServices(): Services {
     scorer,
     grades,
     session: new SessionService(app, new AuthApi(http), progressApi, language, diagnostic, caseEdits),
+    browserHistory: new BrowserHistory(app),
     saver: new AutoSaver(app, progressApi, new ProgressSerializer(cases, scorer, grades)),
     research: new ResearchTracker(app, new ResearchApi(http)),
     disputes: new DisputesApi(http),

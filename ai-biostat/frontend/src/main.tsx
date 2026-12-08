@@ -11,8 +11,8 @@ services.saver.start()
 
 const root = createRoot(document.getElementById('app')!)
 // Сначала проверяем сессию — чтобы вошедший пользователь не видел мелькания экрана входа.
-void services.session.restore().then(() => root.render(
+void services.session.restore().then(() => { services.browserHistory.start(); root.render(
   <StrictMode>
     <ServicesProvider services={services}><App /></ServicesProvider>
   </StrictMode>,
-))
+) })
