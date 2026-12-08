@@ -7,14 +7,18 @@ from app.security import hash_password
 from app import main
 importlib.reload(main)
 
-def make(code, role, pwd="123456", grp="G1", groups=("*",)):
-    """Преподаватель по умолчанию — главный (видит все группы); groups=… — закреплённые группы."""
+def make(code, role, pwd="123456", grp="G1", groups=("*",), consent=True):
+    """Преподаватель по умолчанию — главный (видит все группы); groups=… — закреплённые группы.
+    consent — студент/специалист дал согласие на участие (иначе его нет в аналитике и выгрузках)."""
     h, s = hash_password(pwd)
     with db.connect() as con:
         con.execute("INSERT OR REPLACE INTO participants(code,pwd_hash,salt,role,grp,lang) VALUES(?,?,?,?,?,?)", (code, h, s, role, grp, "ru"))
         if role == "teacher":
             con.execute("DELETE FROM teacher_groups WHERE teacher=?", (code,))
             con.executemany("INSERT INTO teacher_groups VALUES(?,?)", [(code, g) for g in groups])
+        con.execute("DELETE FROM consents WHERE code=?", (code,))
+        if role != "teacher" and consent:
+            con.execute("INSERT INTO consents VALUES(?,?,?,?)", (code, 1, "test", 0))
 
 def client(code, pwd="123456"):
     c = TestClient(main.app)
@@ -336,3 +340,29 @@ def test_survey_accepts_umux_scale_to_7():
     r = s.post("/api/survey", json={"answers": {"u1": 5, "umux1": 7, "umux2": 6}})
     assert r.status_code == 200 and r.json()["sus"] == round(0.65 * (11 / 12 * 100) + 22.9, 1)
     assert s.post("/api/survey", json={"answers": {"u1": 7}}).status_code == 400        # обычные шкалы — до 5
+
+
+def test_consent_excludes_from_research_data():
+    make("P-90", "student", grp="C1", consent=False); make("P-91", "student", grp="C1", consent=False)
+    make("T-90", "teacher")
+    a, b, t = client("P-90"), client("P-91"), client("T-90")
+    assert a.get("/api/me").json()["consent"] is None                       # ещё не отвечал → экран согласия
+    assert a.post("/api/consent", json={"agree": True, "version": "1.0"}).status_code == 200
+    assert b.post("/api/consent", json={"agree": False, "version": "1.0"}).status_code == 200
+    assert a.get("/api/me").json()["consent"] is True and b.get("/api/me").json()["consent"] is False
+    assert t.post("/api/consent", json={"agree": True}).status_code == 400  # преподаватель согласие не даёт
+    body = {"variant": "A", "answers": [1], "pct": {"Биостатистика": 50}}
+    assert a.post("/api/diagnostic", json=body).status_code == 200
+    assert b.post("/api/diagnostic", json=body).status_code == 200          # учиться без согласия можно
+    an = t.get("/api/teacher/analytics").json()
+    codes = {p["code"] for p in an["people"]}
+    assert "P-90" in codes and "P-91" not in codes and "P-91" not in an["diagnostics"]
+    assert sorted(c["agreed"] for c in an["consent"] if c["grp"] == "C1") == [0, 1]
+    csv = t.get("/api/teacher/export/diagnostics.csv").text
+    assert "P-90" in csv and "P-91" not in csv
+    cons = t.get("/api/teacher/export/consents.csv").text
+    assert "P-90" in cons and "P-91" in cons
+    st = {r["grp"]: r for r in t.get("/api/teacher/diagnostics").json()}["C1"]
+    assert st["consent_yes"] == 1 and st["consent_no"] == 1
+    assert b.post("/api/consent", json={"agree": True, "version": "1.0"}).status_code == 200   # передумал
+    assert "P-91" in t.get("/api/teacher/export/diagnostics.csv").text

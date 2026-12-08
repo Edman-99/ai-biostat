@@ -116,6 +116,14 @@ Claude Code читает CLAUDE.md автоматически.
 - `tools/participants.py`, `deploy/setup.sh` (идемпотентная установка: apt, Caddy, venv, systemd, cron backup,
   /usr/local/bin/aib-participants), `tests/test_api.py` (11 тестов, `python -m pytest -q`).
 
+## Этика: информированное согласие (v0.33.0, 08.12.2026)
+- Решения ЛЭК и бумажных согласий НЕ было (автор, 08.12.2026). Сделано электронное согласие: таблица consents(code, agreed,
+  version, ts), POST /api/consent, /api/me → consent (null — не отвечал → окно ConsentScreen до всего остального, App.tsx).
+  Отказ — учиться можно, но данные НЕ попадают в /teacher/analytics и выгрузки attempts/events/diagnostics/tutor/survey
+  (CONSENTED в main.py); disputes и consents.csv — все. Отозвать/дать — в профиле. Текст листа — i18n consent.* (RU/KZ/EN,
+  KZ — Claude, нужна вычитка), версия — domain/consent/Consent.ts (поднимать при правке текста). В тестах make() даёт согласие.
+  Электронное согласие НЕ заменяет решение ЛЭК — автору рекомендовано подать в ЛЭК.
+
 ## Ключевые продуктовые решения (от методиста и автора — соблюдать)
 - 10 шагов кейса; баллы 100: данные 10, типы 10, вопрос 5, метод 20 (2 попытки, −5), подготовка данных 5 +
   расчёт 10 (готовый код после 3 неудачных запусков −5), интерпретация 25 (рубрика), ловушка ИИ 15.

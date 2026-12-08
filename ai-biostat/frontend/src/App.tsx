@@ -16,6 +16,7 @@ import { ProgressScreen } from '@/screens/ProgressScreen'
 import { SurveyScreen } from '@/screens/SurveyScreen'
 import { ScreenGuard } from '@/ui/ScreenGuard'
 import { isTestGroup } from '@/domain/progress/CaseChoice'
+import { ConsentScreen } from '@/screens/ConsentScreen'
 
 const SCREENS: Record<Screen, ComponentType> = {
   login: LoginScreen,
@@ -36,7 +37,9 @@ const SCREENS: Record<Screen, ComponentType> = {
 
 export function App() {
   const { screen, me } = useAppState()
-  const View = SCREENS[screen]
+  // v0.33.0: пока студент/специалист не ответил на согласие — только окно согласия (до диагностики)
+  const needConsent = !!me && me.role !== 'teacher' && screen !== 'login' && screen !== 'profile' && me.consent === null
+  const View = needConsent ? ConsentScreen : SCREENS[screen]
   // защита от скриншотов — только у студентов (решение автора 26.11.2026); тестовые группы «…ТЕСТ» без защиты —
   // админ снимает скриншоты для практического руководства (решение автора 01.12.2026)
   const testGroup = isTestGroup(me?.group)

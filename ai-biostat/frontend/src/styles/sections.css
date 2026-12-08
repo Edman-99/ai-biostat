@@ -375,3 +375,6 @@ html.screen-guard input, html.screen-guard textarea{-webkit-user-select:text; us
 .rubric-list li{margin:2px 0}
 /* v0.32.3: авторский GPT — первым блоком в панели кейса */
 .gpt-main{flex:none; border-bottom:1px solid var(--line); padding-bottom:12px}
+/* v0.33.0: информированное согласие */
+.consent-text h3{margin:14px 0 4px; font-size:15px}
+.consent-text p{margin:0 0 6px; line-height:1.5}
