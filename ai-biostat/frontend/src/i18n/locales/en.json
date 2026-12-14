@@ -179,7 +179,7 @@
   "copiedCase": "Copied — paste it into the GPT (Ctrl+V)",
   "copyCaseLead": "I am working on a learning case in AI-Biostat. Below is the case description (data, columns, code). Use it when answering my questions; I cannot upload the file.",
   "firstTitle": "1. The author’s GPT tutor (main)",
-  "secondTitle": "2. Built-in AI tutor — ask right here"
+  "secondTitle": "2. AI tutor in biostatistics — ask right here"
  },
  "step1": {
   "title": "Step 1. Professional situation",
