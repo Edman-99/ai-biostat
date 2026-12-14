@@ -69,8 +69,8 @@ describe('баллы', () => {
     expect(scorer.score(case21, newCaseProgress(), 'post').total).toBe(0)
   })
 
-  it('специалисту нужно 60 слов в выводе', () => {
-    const p = { ...perfect(), interp: 'Доля 94%, χ² = 11,1, p = 0,004, домохозяйки ниже, связь не доказывает причину. ' + 'слово '.repeat(40) }
+  it('специалисту нужно 30 слов в выводе, студенту 20 (v0.38.0)', () => {
+    const p = { ...perfect(), interp: 'Доля 94%, χ² = 11,1, p = 0,004, домохозяйки ниже, связь не доказывает причину. ' + 'слово '.repeat(12) }
     expect(scorer.score(case21, p, 'pre').byKey.interp).toBe(25)
     expect(scorer.score(case21, p, 'post').byKey.interp).toBe(20)
   })

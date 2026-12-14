@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
+import { writesCode } from '@/domain/scoring/StepScorers'
 import { useTranslation } from 'react-i18next'
 import { useServices } from '@/app/ServicesContext'
 import { useIsPhone } from '@/core/useMediaQuery'
@@ -101,7 +102,9 @@ function ColumnsHelp({ columns, labels, template, file }: { columns: string[]; l
 /** Шаг 6: студент заполняет шаблон; специалист (не программист — решение автора 14.12.2026) кода не видит. */
 export function Step6Code() {
   const { level } = useCaseSession()
-  return level === 'post' ? <Step6Ready /> : <Step6Template />
+  // v0.38.0 (решение автора 14.12.2026): студенты тоже не программисты — у всех «Выполнить анализ» и готовый результат.
+  // Шаблон с пропусками (Step6Template) оставлен в коде: вернуть — CODE_IN_CASE = true в StepScorers.
+  return writesCode(level) ? <Step6Template /> : <Step6Ready />
 }
 
 /**

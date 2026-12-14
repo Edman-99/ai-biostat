@@ -15,7 +15,16 @@ export interface StepScorer {
   score(p: CaseProgress, ctx: ScoringContext): number
 }
 
-export const minInterpretationWords = (level: Level) => (level === 'post' ? 60 : 40)
+/**
+ * Пишет ли участник код в кейсе (шаг 6). v0.34.0 — специалисты без кода; v0.38.0 (решение автора 14.12.2026) — студенты
+ * тоже не программисты: у всех одна кнопка «Выполнить анализ» и готовый вывод R. Вернуть шаблон студентам — true.
+ */
+export const CODE_IN_CASE = false
+/** Пишет ли код участник этого уровня (студент — только если CODE_IN_CASE). */
+export const writesCode = (level: Level) => CODE_IN_CASE && level !== 'post'
+
+/** Минимум слов в выводе шага 7. v0.38.0 (решение автора 14.12.2026): специалист 60 → 30, студент 40 → 20. */
+export const minInterpretationWords = (level: Level) => (level === 'post' ? 30 : 20)
 
 export class DataErrorsScorer implements StepScorer {
   readonly key = 'data'; readonly max = 10

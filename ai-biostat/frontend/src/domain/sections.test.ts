@@ -158,7 +158,7 @@ describe('кейс 21 на казахском и английском', () => {
     const d = registry.get('21', lang)!
     const p = { ...newCaseProgress(), interp, frag: 2, fix }
     const s = scorer.score(d, p, 'pre')
-    expect(s.byKey.interp).toBe(20)          // 4 пункта рубрики × 5 (слов меньше 40)
+    expect(s.byKey.interp).toBe(25)          // 4 пункта рубрики × 5 + 5 за объём (студенту от 20 слов, v0.38.0)
     expect(s.byKey.ai).toBe(15)
   })
 })

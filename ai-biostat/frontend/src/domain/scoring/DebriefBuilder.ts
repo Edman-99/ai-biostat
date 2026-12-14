@@ -1,4 +1,5 @@
 import type { CaseDefinition } from '@/domain/cases/CaseDefinition'
+import { writesCode } from './StepScorers'
 import type { CaseProgress, Level } from '@/domain/progress/types'
 import type { ScoreSheet } from './CaseScorer'
 
@@ -28,7 +29,7 @@ export class DebriefBuilder {
     else { bad.push({ key: 'methodFail' }); repeat.push({ text: d.methodFailedRepeat }) }
 
     if (p.shown) bad.push({ key: 'codeShown' })
-    else if (p.ran) good.push({ key: level === 'post' ? 'codeReady' : 'codeSelf' })   // специалист кода не пишет
+    else if (p.ran) good.push({ key: writesCode(level) ? 'codeSelf' : 'codeReady' })   // v0.38.0: кода в кейсе не пишет никто
 
     if (s.interp < 25) { bad.push({ key: 'interpMissing' }); repeat.push({ key: 'interpRepeat' }) }
 

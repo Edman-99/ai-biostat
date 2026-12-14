@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import { writesCode } from '@/domain/scoring/StepScorers'
 import { useTranslation } from 'react-i18next'
 import { useAppState } from '@/app/ServicesContext'
 import { Step1Situation } from './steps/Step1Situation'
@@ -14,9 +15,9 @@ import { Step10Finish } from './steps/Step10Finish'
 
 export function useStepNames(): string[] {
   const { t } = useTranslation()
-  const specialist = useAppState().me?.role === 'specialist'
+  const specialist = !writesCode(useAppState().me?.role === 'specialist' ? 'post' : 'pre')
   const names = [...(t('player.steps', { returnObjects: true }) as string[])]
-  if (specialist) names[5] = t('step6.navPost')   // специалист кода не пишет — шаг 6 «Статистический анализ»
+  if (specialist) names[5] = t('step6.navPost')   // кода не пишет (v0.34.0 специалист, v0.38.0 все) — шаг 6 «Статистический анализ»
   return names
 }
 

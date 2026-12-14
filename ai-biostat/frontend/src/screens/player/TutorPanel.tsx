@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { writesCode } from '@/domain/scoring/StepScorers'
 import { useTranslation } from 'react-i18next'
 import { useAppState, useServices } from '@/app/ServicesContext'
 import { useCaseSession } from './CaseSession'
@@ -53,7 +54,7 @@ export function TutorPanel({ open, onClose }: { open: boolean; onClose: () => vo
   const status = useTutorStatus()
   const stepNames = useStepNames()
   // специалист на шаге 6 кода не видит — вопросы о результате, а не о функциях R/Python (v0.34.0)
-  const specialist6 = useAppState().me?.role === 'specialist' && progress.step === 6
+  const specialist6 = !writesCode(useAppState().me?.role === 'specialist' ? 'post' : 'pre') && progress.step === 6
   const quick = specialist6 ? t('tutor.quickPost6', { returnObjects: true }) as string[] : def.tutor.quick[progress.step] || [t('tutor.defaultQ')]
 
   const onOpenTutor = () => {

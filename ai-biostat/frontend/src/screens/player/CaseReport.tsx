@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { writesCode } from '@/domain/scoring/StepScorers'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useAppState, useServices } from '@/app/ServicesContext'
@@ -60,7 +61,7 @@ export function CaseReport() {
       <h3>{t('report.stepN', { n: 4, name: stepNames[3] })}</h3>{answer(c.question)}
       <h3>{t('report.stepN', { n: 5, name: stepNames[4] })}</h3>
       {answer(c.m.choice != null ? `${def.method.options[c.m.choice]}${c.m.ok ? '' : ` — ${t('report.methodNotOk')}`}` : '')}
-      <h3>{t('report.stepN', { n: 6, name: stepNames[5] })}{level === 'post' ? '' : ` · ${c.lang}`}</h3>
+      <h3>{t('report.stepN', { n: 6, name: stepNames[5] })}{writesCode(level) ? ` · ${c.lang}` : ''}</h3>
       <pre className="r-code">{c.out || (c.ran ? def.code.outputs[c.lang] : '—')}</pre>
       <h3>{t('report.stepN', { n: 7, name: stepNames[6] })}</h3>{answer(c.interp)}
       <h3>{t('report.stepN', { n: 8, name: stepNames[7] })}</h3>
