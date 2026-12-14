@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BoxStats, ChartSpec, Point } from '@/domain/analysis/ChartData'
+import type { BoxStats, ChartSpec, KmCurve, Point } from '@/domain/analysis/ChartData'
 
 /**
  * Графики модуля «Анализ R / Python» — SVG, цвета только из CSS-переменных (светлая и тёмная тема).
@@ -145,6 +145,50 @@ function Points({ points, line, xLabel, yLabel, aria }: { points: Point[]; line:
   )
 }
 
+/** Кривые выживаемости Каплана–Мейера: ступеньки, «+» — цензурирование; группы различаются цветом и штрихом. */
+const KM_SERIES = ['var(--accent)', 'var(--warn)', 'var(--bad)', 'var(--ink-2)', 'var(--ok)', 'var(--chart)']
+const KM_DASH = ['', '7 4', '2 3', '10 3 2 3', '4 2', '1 2']
+function KmChart({ curves, time, aria }: { curves: KmCurve[]; time: string; aria: string }) {
+  const { t } = useTranslation()
+  const tMax = Math.max(1, ...curves.flatMap(c => [...c.steps, ...c.censored].map(p => p.x)))
+  const x = scale(0, tMax, M.l, W - M.r), y = scale(0, 1, H - M.b, M.t)
+  const path = (c: KmCurve) => {
+    let d = `M${x(0)},${y(1)}`
+    c.steps.slice(1).forEach(p => { d += `H${x(p.x)}V${y(p.y)}` })
+    const last = Math.max(c.steps[c.steps.length - 1].x, ...c.censored.map(p => p.x))
+    return d + `H${x(last)}`
+  }
+  return (
+    <>
+      <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label={aria}>
+        <Axes y={y} yTicks={[0, 0.25, 0.5, 0.75, 1]} x={x} xTicks={ticks(0, tMax, 6)} xLabel={time} yLabel={t('analysis.chart.survival')} />
+        {curves.map((c, i) => (
+          <g key={c.label} style={{ color: KM_SERIES[i % KM_SERIES.length] }}>
+            <path d={path(c)} fill="none" stroke="currentColor" strokeWidth={2.5} strokeDasharray={KM_DASH[i % KM_DASH.length]}>
+              <title>{`${c.label || t('analysis.chart.all')}: n = ${c.n}, ${t('analysis.chart.events')} ${c.events}`}</title>
+            </path>
+            {c.censored.slice(0, 300).map((p, k) => (
+              <path key={k} d={`M${x(p.x) - 4},${y(p.y)}h8M${x(p.x)},${y(p.y) - 4}v8`} stroke="currentColor" strokeWidth={1.5}>
+                <title>{`${fmt(p.x)}: S = ${fmt(p.y)}`}</title>
+              </path>
+            ))}
+          </g>
+        ))}
+      </svg>
+      {curves.length > 1 && (
+        <div className="small" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 18px', marginTop: 4 }}>
+          {curves.map((c, i) => (
+            <span key={c.label} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <svg width="28" height="10" aria-hidden="true"><line x1="0" x2="28" y1="5" y2="5" stroke={KM_SERIES[i % KM_SERIES.length]} strokeWidth="2.5" strokeDasharray={KM_DASH[i % KM_DASH.length]} /></svg>
+              {`${c.label} (n = ${c.n})`}
+            </span>
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+
 export function Chart({ spec }: { spec: ChartSpec }) {
   const { t } = useTranslation()
   const caption = (() => {
@@ -154,6 +198,7 @@ export function Chart({ spec }: { spec: ChartSpec }) {
       case 'box': return t('analysis.chart.box', { col: spec.column, group: spec.group })
       case 'scatter': return `${t('analysis.chart.scatter', { x: spec.x, y: spec.y })}${Number.isFinite(spec.r) ? ` · r = ${fmt(spec.r)}` : ''}`
       case 'qq': return t('analysis.chart.qq', { col: spec.column })
+      case 'km': return t('analysis.chart.km', { col: spec.time })
     }
   })()
   return (
@@ -163,6 +208,7 @@ export function Chart({ spec }: { spec: ChartSpec }) {
       {spec.kind === 'bar' && <Bars spec={spec} />}
       {spec.kind === 'box' && <Boxes spec={spec} />}
       {spec.kind === 'scatter' && <Points points={spec.points} line={spec.line} xLabel={spec.x} yLabel={spec.y} aria={caption} />}
+      {spec.kind === 'km' && <KmChart curves={spec.curves} time={spec.time} aria={caption} />}
       {spec.kind === 'qq' && <Points points={spec.points} line={spec.line} xLabel={t('analysis.chart.theoretical')} yLabel={spec.column} aria={caption} />}
       <p className="small muted" style={{ margin: '4px 0 0' }}>{t(`analysis.chart.hint.${spec.kind}`)}</p>
     </figure>

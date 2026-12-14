@@ -156,7 +156,10 @@
   "how3": "Come back to this tab — your step is saved",
   "askHere": "What you can ask at this step",
   "defaultQ": "How should I approach this step?",
-  "quickPost6": ["What does the p-value in this result mean?", "What do the test statistic and df show?"],
+  "quickPost6": [
+   "What does the p-value in this result mean?",
+   "What do the test statistic and df show?"
+  ],
   "copy": "Copy",
   "copied": "Copied",
   "counter": "Tutor visits: {{n}} · counted in the study",
@@ -629,12 +632,14 @@
     "med": "Programme: Medicine",
     "stom": "Programme: Dentistry",
     "oz": "Programme: Public Health and Preventive Medicine",
+    "pharm": "Programme: Pharmacy",
     "spec": "Specialists only"
    },
    "who": {
     "med": "Groups ОП Медицина-1…4 · teacher T-0002",
     "stom": "Groups ОП Стоматология-1…4 · teacher T-0003",
     "oz": "Groups ОП ОЗ и МПД-1…4 · teacher T-0004",
+    "pharm": "Group ОП Фармация-1 · lead teacher T-0001",
     "spec": "Additional advanced case; not shown to students"
    },
    "open": "Open",
@@ -643,6 +648,7 @@
     "med": "Medicine",
     "stom": "Dentistry",
     "oz": "Public Health",
+    "pharm": "Pharmacy",
     "spec": "additional"
    }
   }
@@ -808,7 +814,8 @@
    "categorical": "Categorical data",
    "association": "Association and regression",
    "epi": "Epidemiological measures",
-   "plots": "Charts"
+   "plots": "Charts",
+   "survival": "Survival analysis"
   },
   "problem": {
    "choose": "Choose all variables for the method.",
@@ -1036,6 +1043,35 @@
     "roles": {
      "y": "Quantitative variable"
     }
+   },
+   "km": {
+    "name": "Kaplan–Meier survival curve",
+    "when": "Time to an event (death, relapse, discharge) with censored observations — those without the event by the end of follow-up.",
+    "read": "The proportion event-free S(t) over time, median survival and its 95% CI; “+” on the chart marks censored observations.",
+    "roles": {
+     "time": "Time to event or end of follow-up",
+     "status": "Status (2 values: event / censored)"
+    }
+   },
+   "logrank": {
+    "name": "Comparing survival between groups (log-rank test)",
+    "when": "Compare Kaplan–Meier curves in two or more groups (treatment, stage, sex).",
+    "read": "Median survival in each group, the log-rank χ² and p.",
+    "roles": {
+     "time": "Time to event or end of follow-up",
+     "status": "Status (2 values: event / censored)",
+     "g": "Group"
+    }
+   },
+   "cox": {
+    "name": "Cox regression (proportional hazards)",
+    "when": "Effect of one or more factors on time to event; adjusted hazard ratios.",
+    "read": "HR = exp(coefficient): HR > 1 — higher risk of the event, < 1 — lower; 95% CI and p. cox.zph in R checks the proportional hazards assumption.",
+    "roles": {
+     "time": "Time to event or end of follow-up",
+     "status": "Status (2 values: event / censored)",
+     "xs": "Factors (predictors)"
+    }
    }
   },
   "drawChart": "Draw the chart",
@@ -1053,8 +1089,13 @@
     "bar": "How many observations are in each category. Check that no category is written in different ways.",
     "box": "The line in the box is the median, box edges are Q1 and Q3, whiskers reach 1.5 IQR, dots are outliers. Hover over a box to see the numbers.",
     "scatter": "Each dot is an observation; the red line is the linear regression. Look for the direction of the association and outliers.",
-    "qq": "If the distribution is normal, the dots lie along the line. Bending at the ends means skewness or heavy tails."
-   }
+    "qq": "If the distribution is normal, the dots lie along the line. Bending at the ends means skewness or heavy tails.",
+    "km": "A step down is an event; “+” is a censored observation. The lower the curve, the more often the event occurs. Hover over a curve to see n and the number of events."
+   },
+   "km": "Kaplan–Meier survival curve · {{col}}",
+   "survival": "Proportion event-free, S(t)",
+   "all": "All",
+   "events": "events"
   },
   "copyContext": "📋 Copy the analysis description for the GPT"
  },

@@ -11,7 +11,7 @@ import { SimulatedCodeRunner } from './code/SimulatedCodeRunner'
 
 const registry = defaultCaseRegistry()
 const LANGS = ['ru', 'kk', 'en'] as const
-const IDS = ['1', '4', '11', '12', '13', '21', '22', '23', '24', '25', '26', '41', '42', '43']
+const IDS = ['1', '4', '11', '12', '13', '21', '22', '23', '24', '25', '26', '41', '42', '43', '51']
 const scorer = new CaseScorer()
 
 describe('все кейсы пилота', () => {
@@ -125,8 +125,10 @@ describe('кейсы по ОП (решение автора 26.11.2026)', () => 
     expect(ids('student', 'ОП ОЗ и МПД-1')).toEqual(['1', '21', '23', '4'])
     expect(ids('student', 'ОП Медицина-2')).toEqual(['11', '12', '13'])
     expect(ids('student', 'ОП Стоматология-4')).toEqual(['41', '42', '43'])
+    expect(programOf('ОП Фармация-1')).toBe('pharm')
+    expect(ids('student', 'ОП Фармация-1')).toEqual(['51'])
     expect(ids('specialist', 'Специалисты')).toEqual(['1', '12', '21', '22', '23', '24', '25', '26', '4'])
-    expect(ids('student', 'ТЕСТ').length).toBe(10)
+    expect(ids('student', 'ТЕСТ').length).toBe(11)
   })
   it('у каждого кейса каталога есть наполнение в реестре', () => {
     PILOT_CATALOG.forEach(e => expect(registry.has(e.id), e.id).toBe(true))

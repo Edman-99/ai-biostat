@@ -9,6 +9,24 @@ export interface Bin { from: number; to: number; n: number }
 export interface BoxStats { group: string; n: number; min: number; q1: number; median: number; q3: number; max: number; lo: number; hi: number; outliers: number[] }
 export interface Bar { label: string; n: number; pct: number }
 export interface Point { x: number; y: number }
+/** Ступенчатая кривая Каплана–Мейера: точки (время, S(t)) после каждого события; censored — моменты цензурирования. */
+export interface KmCurve { label: string; n: number; events: number; steps: Point[]; censored: Point[] }
+
+/** Оценка Каплана–Мейера (как survfit в R): S(t) = Π (1 − dᵢ/nᵢ). */
+export function kaplanMeier(label: string, data: { t: number; e: boolean }[]): KmCurve {
+  const sorted = [...data].sort((a, b) => a.t - b.t)
+  let atRisk = sorted.length, surv = 1, i = 0
+  const steps: Point[] = [{ x: 0, y: 1 }], censored: Point[] = []
+  while (i < sorted.length) {
+    const t = sorted[i].t
+    let d = 0, c = 0
+    while (i < sorted.length && sorted[i].t === t) { if (sorted[i].e) d++; else c++; i++ }
+    if (d > 0) { surv *= 1 - d / atRisk; steps.push({ x: t, y: surv }) }
+    if (c > 0) censored.push({ x: t, y: surv })
+    atRisk -= d + c
+  }
+  return { label, n: sorted.length, events: sorted.filter(x => x.e).length, steps, censored }
+}
 
 export type ChartSpec =
   | { kind: 'histogram'; column: string; bins: Bin[] }
@@ -16,6 +34,7 @@ export type ChartSpec =
   | { kind: 'bar'; column: string; bars: Bar[] }
   | { kind: 'scatter'; x: string; y: string; points: Point[]; line: { a: number; b: number } | null; r: number }
   | { kind: 'qq'; column: string; points: Point[]; line: { a: number; b: number } }
+  | { kind: 'km'; time: string; curves: KmCurve[] }
 
 const nums = (ds: Dataset, col: string) => ds.rows.map(r => toNumber(r[col] ?? '')).filter(Number.isFinite)
 
@@ -80,7 +99,7 @@ export function fitLine(points: Point[]): { a: number; b: number; r: number } | 
 }
 
 /** Какой график показать для метода и выбранных переменных (null — график не нужен). */
-export function chartFor(method: string, ds: Dataset, cols: Record<string, string | string[]>, isNum: (c: string) => boolean): ChartSpec | null {
+export function chartFor(method: string, ds: Dataset, cols: Record<string, string | string[]>, isNum: (c: string) => boolean, events: Record<string, string> = {}): ChartSpec | null {
   const c = (k: string) => (typeof cols[k] === 'string' ? (cols[k] as string) : '')
   const hist = (col: string): ChartSpec => ({ kind: 'histogram', column: col, bins: histogram(nums(ds, col)) })
   const box = (y: string, g: string): ChartSpec => {
@@ -112,6 +131,18 @@ export function chartFor(method: string, ds: Dataset, cols: Record<string, strin
     case 'boxplot': case 'ttest': case 'mannwhitney': case 'anova': case 'kruskal': return c('y') && c('g') ? box(c('y'), c('g')) : null
     case 'scatter': case 'pearson': case 'spearman': return c('x') && c('y') ? scatter(c('x'), c('y')) : null
     case 'paired': case 'wilcoxon': return c('a') && c('b') ? scatter(c('a'), c('b')) : null
+    case 'km': case 'logrank': {
+      const t = c('time'), st = c('status'), g = method === 'logrank' ? c('g') : ''
+      if (!t || !st || (method === 'logrank' && !g)) return null
+      const groups = new Map<string, { t: number; e: boolean }[]>()
+      ds.rows.forEach(r => {
+        const time = toNumber(r[t] ?? ''), s = (r[st] ?? '').trim(), k = g ? (r[g] ?? '').trim() : ''
+        if (!Number.isFinite(time) || !s || (g && !k)) return
+        groups.set(k, [...(groups.get(k) ?? []), { t: time, e: s === (events.status ?? '') }])
+      })
+      const curves = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(0, 6).map(([k, v]) => kaplanMeier(k, v))
+      return curves.length ? { kind: 'km', time: t, curves } : null
+    }
     case 'linreg': {
       const xs = ([] as string[]).concat(cols.xs ?? []).filter(x => isNum(x))
       return c('y') && xs.length ? scatter(xs[0], c('y')) : null

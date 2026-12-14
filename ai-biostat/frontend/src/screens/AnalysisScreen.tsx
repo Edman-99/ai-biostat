@@ -126,7 +126,7 @@ export function AnalysisScreen() {
     setTab('results')
     research.trackSection('analysis_run', { method: methodKey, lang: runLang, learning: ds.name === 'case21_hiv_employment.csv' })
     // график строит браузер сразу; R/Python считают остальное
-    const chart = chartFor(methodKey, ds, cols, isNum)
+    const chart = chartFor(methodKey, ds, cols, isNum, events)
     if (methodKey === 'describe') {
       const column = String(cols.y)
       setResult({ method: methodKey, summary: { column, s: describe(ds, column, !isNum(column)) }, chart, code })

@@ -10,7 +10,7 @@ import {
 import { Note } from '@/ui/common'
 import { PageHead } from '@/ui/AppShell'
 
-const PROGRAMS: CustomProgram[] = ['med', 'stom', 'oz', 'spec']
+const PROGRAMS: CustomProgram[] = ['med', 'stom', 'oz', 'pharm', 'spec']
 const TYPES: VarType[] = ['q', 'n', 'o', 'b', 'id']
 const LANG_LABEL: Record<Lang, string> = { ru: 'RU', kk: 'KZ', en: 'EN' }
 const OPEN_KEY = 'aib-builder-open'   // какой кейс был открыт (возврат из предпросмотра)

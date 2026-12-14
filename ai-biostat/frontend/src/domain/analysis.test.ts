@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseCsv, toCsv } from './analysis/Dataset'
-import { chartFor, histogram, normQuantile } from './analysis/ChartData'
+import { chartFor, histogram, kaplanMeier, normQuantile } from './analysis/ChartData'
 import { checkChoice, defaultEvent, levelsOf, METHODS, numericChecker, storedNumberChecker, type Vars } from './analysis/Methods'
 
 /** Небольшой набор со всеми типами столбцов (кириллица в названиях — как бывает у студентов). */
-const csv = ['id,группа,sex,age,sbp_before,sbp_after,курит,болезнь,test,region',
+const csv = ['id,группа,sex,age,sbp_before,sbp_after,курит,болезнь,test,region,months',
   ...Array.from({ length: 60 }, (_, i) => [
     i + 1, i % 2 ? 'A' : 'B', i % 3 ? 'М' : 'Ж', 30 + (i * 7) % 40, 140 + (i * 11) % 30, 130 + (i * 13) % 30,
-    (i % 4 === 0 || i % 5 === 1) ? 'да' : 'нет', (i % 3 === 0 || i % 7 === 0) ? 1 : 0, (i % 3 === 0 || i % 8 === 0) ? 1 : 0, ['A', 'B', 'C'][i % 3],
+    (i % 4 === 0 || i % 5 === 1) ? 'да' : 'нет', (i % 3 === 0 || i % 7 === 0) ? 1 : 0, (i % 3 === 0 || i % 8 === 0) ? 1 : 0, ['A', 'B', 'C'][i % 3], 1 + (i * 17) % 36,
   ].join(','))].join('\n')
 const ds = parseCsv(csv, 'demo.csv')
 const isNum = numericChecker(ds)
@@ -25,6 +25,8 @@ const CHOICE: Record<string, Vars['cols']> = {
   pearson: { x: 'age', y: 'sbp_before' }, spearman: { x: 'age', y: 'sbp_before' },
   linreg: { y: 'sbp_before', xs: ['age', 'sex'] }, logreg: { y: 'болезнь', xs: ['age', 'курит'] },
   orrr: { exp: 'курит', out: 'болезнь' }, diagnostic: { test: 'test', ref: 'болезнь' },
+  km: { time: 'months', status: 'болезнь' }, logrank: { time: 'months', status: 'болезнь', g: 'группа' },
+  cox: { time: 'months', status: 'болезнь', xs: ['age', 'курит'] },
 }
 const varsFor = (key: string): Vars => {
   const cols = CHOICE[key]
@@ -83,6 +85,17 @@ describe('графики модуля анализа', () => {
     expect(chartFor('chisq', ds, { a: 'курит', b: 'region' }, isNum)).toBeNull()
     const box = chartFor('boxplot', ds, { y: 'age', g: 'region' }, isNum)
     expect(box?.kind === 'box' && box.boxes.map(b => b.group)).toEqual(['A', 'B', 'C'])
+    const km = chartFor('logrank', ds, { time: 'months', status: 'болезнь', g: 'группа' }, isNum, { status: '1' })
+    expect(km?.kind === 'km' && km.curves.map(c => c.label)).toEqual(['A', 'B'])
+  })
+  it('Каплан–Мейер: S(t) как в survfit (учебный пример)', () => {
+    // время 1, 2+, 3, 3, 4+, 5: S = 5/6; 5/6·(1 − 2/4) = 0,4167; 0,4167·(1 − 1/1) = 0
+    const c = kaplanMeier('', [1, 2, 3, 3, 4, 5].map((t, i) => ({ t, e: ![1, 4].includes(i) })))
+    expect(c.steps.map(p => p.x)).toEqual([0, 1, 3, 5])
+    expect(c.steps[2].y).toBeCloseTo(5 / 12, 6)
+    expect(c.steps[3].y).toBe(0)
+    expect(c.censored.map(p => p.x)).toEqual([2, 4])
+    expect(c.events).toBe(4)
   })
 })
 

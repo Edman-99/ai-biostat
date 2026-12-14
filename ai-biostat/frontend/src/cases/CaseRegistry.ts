@@ -12,6 +12,7 @@ import { buildCase23 } from './case23/case23'
 import { buildCase24 } from './case24/case24'
 import { buildCase25 } from './case25/case25'
 import { buildCase26 } from './case26/case26'
+import { buildCase51 } from './case51/case51'
 import { buildCase41 } from './case41/case41'
 import { buildCase42 } from './case42/case42'
 import { buildCase43 } from './case43/case43'
@@ -21,8 +22,8 @@ import { buildCustomCase, textFor, type CustomCaseSpec } from '@/domain/cases/Cu
 export type CaseLevel = 'basic' | 'advanced'
 
 /** Образовательная программа (ОП) студента — по названию группы «ОП Медицина-1», «ОП Стоматология-2», «ОП ОЗ и МПД-3». */
-export type Program = 'med' | 'stom' | 'oz'
-const PROGRAM_PREFIX: [string, Program][] = [['ОП Медицина', 'med'], ['ОП Стоматология', 'stom'], ['ОП ОЗ и МПД', 'oz']]
+export type Program = 'med' | 'stom' | 'oz' | 'pharm'
+const PROGRAM_PREFIX: [string, Program][] = [['ОП Медицина', 'med'], ['ОП Стоматология', 'stom'], ['ОП ОЗ и МПД', 'oz'], ['ОП Фармация', 'pharm']]
 export const programOf = (group: string | null | undefined): Program | null =>
   PROGRAM_PREFIX.find(([p]) => (group ?? '').startsWith(p))?.[1] ?? null
 
@@ -80,6 +81,8 @@ export const PILOT_CATALOG: CatalogEntry[] = [
   entry('11', buildCase11, 'med', { ru: 't-критерий, разность средних', kk: 't-критерий, орташалар айырмасы', en: 't-test, difference in means' }),
   entry('12', buildCase12, 'med', { ru: 'Корреляция, линейная регрессия', kk: 'Корреляция, сызықтық регрессия', en: 'Correlation, linear regression' }),
   entry('13', buildCase13, 'med', { ru: 'Чувствительность, специфичность', kk: 'Сезімталдық, ерекшелік', en: 'Sensitivity, specificity' }),
+  // ОП Фармация (вымышленный кейс Claude, 14.12.2026 — нужна экспертиза)
+  entry('51', buildCase51, 'pharm', { ru: 'Дисперсионный анализ (ANOVA), тест Тьюки', kk: 'Дисперсиялық талдау (ANOVA), Тьюки тесті', en: 'One-way ANOVA, Tukey test' }),
   // ОП Стоматология
   entry('41', buildCase41, 'stom', { ru: 'Критерий Манна–Уитни', kk: 'Манн–Уитни критерийі', en: 'Mann–Whitney test' }),
   entry('42', buildCase42, 'stom', { ru: 'Парный t-критерий', kk: 'Жұптық t-критерий', en: 'Paired t-test' }),
@@ -104,6 +107,7 @@ export const CASE_FOLDERS: { key: CaseFolder; match: (e: CatalogEntry) => boolea
   { key: 'med', match: e => e.program === 'med' },
   { key: 'stom', match: e => e.program === 'stom' },
   { key: 'oz', match: e => e.program === 'oz' },
+  { key: 'pharm', match: e => e.program === 'pharm' },
   { key: 'spec', match: e => e.level === 'advanced' },
 ]
 export const folderOf = (id: string): CaseFolder | null => {
@@ -210,6 +214,7 @@ export const defaultCaseRegistry = () => new CaseRegistry([
   { id: '24', build: buildCase24 },
   { id: '25', build: buildCase25 },
   { id: '26', build: buildCase26 },
+  { id: '51', build: buildCase51 },
   { id: '11', build: buildCase11 },
   { id: '12', build: buildCase12 },
   { id: '13', build: buildCase13 },

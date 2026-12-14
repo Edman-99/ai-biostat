@@ -6,7 +6,7 @@ import { isNumericColumn, toNumber } from './Descriptives'
  * R и Python. Считает настоящий R/Python в браузере (те же движки, что в шаге 6), поэтому результат совпадает с RStudio/Jupyter.
  * Файл данных в движке называется data.csv; имена столбцов берутся как есть (кириллица, пробелы — через d[["…"]] / d["…"]).
  */
-export type MethodGroup = 'describe' | 'plots' | 'compare' | 'categorical' | 'association' | 'epi'
+export type MethodGroup = 'describe' | 'plots' | 'compare' | 'categorical' | 'association' | 'epi' | 'survival'
 /** num — количественная; cat — категориальная (любое число уровней); bin — ровно 2 значения (выбирается «событие»); any — любая */
 export type RoleKind = 'num' | 'cat' | 'bin' | 'any'
 
@@ -389,9 +389,77 @@ export const METHODS: MethodDef[] = [
       ])
     },
   },
+  // ---------- анализ выживаемости (v0.37.0, по просьбе автора) ----------
+  // R — пакет survival (ставится в WebR сам); Python — statsmodels.duration. Время — до события или до цензурирования,
+  // статус — произошло ли событие (выбранное значение = событие, остальное = цензурировано).
+  {
+    key: 'km', group: 'survival', roles: [{ key: 'time', kind: 'num' }, { key: 'status', kind: 'bin' }],
+    build: v => {
+      const t = one(v, 'time'), st = one(v, 'status'), e = lit(v, 'status')
+      return code([
+        'library(survival)', rDrop([t, st]),
+        `d2$event01 <- as.integer(d2[[${s(st)}]] == ${e})`,
+        `fit <- survfit(Surv(${bt(t)}, event01) ~ 1, data = d2)`,
+        'print(fit)   # n, events, median survival and its 95% CI',
+        `print(summary(fit, times = pretty(d2[[${s(t)}]], 5)))`,
+      ], [
+        'import numpy as np', 'from statsmodels.duration.survfunc import SurvfuncRight',
+        `d2 = d.dropna(subset=[${s(t)}, ${s(st)}]).copy()`,
+        `d2["event01"] = (d2[${s(st)}] == ${e}).astype(int)`,
+        `sf = SurvfuncRight(d2[${s(t)}], d2["event01"])`,
+        'print("n =", len(d2), "  events =", int(d2["event01"].sum()))',
+        'print("median survival =", sf.quantile(0.5), "  95% CI:", sf.quantile_ci(0.5, method="log"))',
+        'tab = sf.summary()',
+        'print(tab.iloc[np.unique(np.linspace(0, len(tab) - 1, 12).astype(int))])',
+      ])
+    },
+  },
+  {
+    key: 'logrank', group: 'survival', roles: [{ key: 'time', kind: 'num' }, { key: 'status', kind: 'bin' }, { key: 'g', kind: 'cat' }],
+    build: v => {
+      const t = one(v, 'time'), st = one(v, 'status'), g = one(v, 'g'), e = lit(v, 'status')
+      return code([
+        'library(survival)', rDrop([t, st, g]),
+        `d2$event01 <- as.integer(d2[[${s(st)}]] == ${e})`,
+        `fit <- survfit(Surv(${bt(t)}, event01) ~ ${bt(g)}, data = d2)`,
+        'print(fit)   # n, events and median survival in each group',
+        `print(survdiff(Surv(${bt(t)}, event01) ~ ${bt(g)}, data = d2))   # log-rank test`,
+      ], [
+        'from statsmodels.duration.survfunc import SurvfuncRight, survdiff',
+        `d2 = d.dropna(subset=[${s(t)}, ${s(st)}, ${s(g)}]).copy()`,
+        `d2["event01"] = (d2[${s(st)}] == ${e}).astype(int)`,
+        `for name, grp in d2.groupby(${s(g)}):`,
+        `    sf = SurvfuncRight(grp[${s(t)}], grp["event01"])`,
+        '    print(name, "  n =", len(grp), "  events =", int(grp["event01"].sum()), "  median =", sf.quantile(0.5), "  95% CI:", sf.quantile_ci(0.5, method="log"))',
+        `chisq, p = survdiff(d2[${s(t)}], d2["event01"], d2[${s(g)}].astype(str))`,
+        'print("log-rank: Chisq =", round(chisq, 4), "  df =", d2[' + s(g) + '].nunique() - 1, "  p =", p)',
+      ])
+    },
+  },
+  {
+    key: 'cox', group: 'survival', roles: [{ key: 'time', kind: 'num' }, { key: 'status', kind: 'bin' }, { key: 'xs', kind: 'any', multi: true }],
+    build: v => {
+      const t = one(v, 'time'), st = one(v, 'status'), xs = many(v, 'xs'), e = lit(v, 'status')
+      return code([
+        'library(survival)', rDrop([t, st, ...xs]),
+        `d2$event01 <- as.integer(d2[[${s(st)}]] == ${e})`,
+        `m <- coxph(Surv(${bt(t)}, event01) ~ ${xs.map(bt).join(' + ')}, data = d2)`,
+        'print(summary(m))   # exp(coef) = hazard ratio (HR) with 95% CI',
+        'print(cox.zph(m))   # proportional hazards check: p < 0.05 — assumption violated',
+      ], [
+        'import numpy as np', 'import statsmodels.formula.api as smf',
+        `d2 = d.dropna(subset=[${[t, st, ...xs].map(s).join(', ')}]).copy()`,
+        `d2["event01"] = (d2[${s(st)}] == ${e}).astype(int)`,
+        `m = smf.phreg(${s(`${pq(t, true)} ~ ${xs.map(x => pq(x, v.isNum(x))).join(' + ')}`)}, data=d2, status=d2["event01"].values, ties="efron").fit()`,
+        'ci = m.conf_int()',
+        'print(pd.DataFrame({"HR": np.exp(m.params), "ci_low": np.exp(ci[:, 0]), "ci_high": np.exp(ci[:, 1]), "p": m.pvalues}, index=m.model.exog_names).round(4))',
+        'print("n =", len(d2), "  events =", int(d2["event01"].sum()))',
+      ])
+    },
+  },
 ]
 
-export const METHOD_GROUPS: MethodGroup[] = ['describe', 'plots', 'compare', 'categorical', 'association', 'epi']
+export const METHOD_GROUPS: MethodGroup[] = ['describe', 'plots', 'compare', 'categorical', 'association', 'epi', 'survival']
 export const methodByKey = (key: string) => METHODS.find(m => m.key === key)
 
 /** Значения столбца (без пустых), по алфавиту/числу. */

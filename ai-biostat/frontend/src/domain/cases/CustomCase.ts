@@ -7,7 +7,7 @@ import type { CaseDefinition, Pattern, VarType } from './CaseDefinition'
  * простые поля, понятные автору, а не регулярные выражения: проверку вывода и ловушки ИИ задают ключевые слова.
  * buildCustomCase превращает описание в обычный CaseDefinition — плеер и подсчёт баллов работают без изменений.
  */
-export type CustomProgram = 'med' | 'stom' | 'oz' | 'spec'
+export type CustomProgram = 'med' | 'stom' | 'oz' | 'pharm' | 'spec'
 export type CustomStatus = 'draft' | 'published'
 
 /** Тексты одного языка. Ключевые слова — через запятую; совпадение любого засчитывает пункт. */

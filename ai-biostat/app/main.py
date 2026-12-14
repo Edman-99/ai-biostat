@@ -533,7 +533,7 @@ def save_case_texts(case_id: str, lang: str, body: CaseTexts, t=Depends(teacher)
 # ---------- конструктор кейсов: новые кейсы главного преподавателя (v0.23.0) ----------
 # Кейс хранится целиком как «описание» (spec, JSON) — фронтенд строит из него кейс (domain/cases/CustomCase.ts).
 # Номера — 101, 102, …, чтобы не пересекаться с кейсами из кода. Студенты и специалисты получают только опубликованные.
-CUSTOM_PROGRAMS = ("med", "stom", "oz", "spec")
+CUSTOM_PROGRAMS = ("med", "stom", "oz", "pharm", "spec")
 CUSTOM_STATUSES = ("draft", "published")
 MAX_SPEC = 1_500_000
 

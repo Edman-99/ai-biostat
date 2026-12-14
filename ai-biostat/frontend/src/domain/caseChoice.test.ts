@@ -23,4 +23,7 @@ describe('выбор кейса студентом (решение автора 
     expect(view(applyCaseChoice(list(['12']), 'specialist', 'ТЕСТ', false))).toEqual(['11', '12', '13'])
     expect(view(applyCaseChoice(list(), 'student', 'ТЕСТ', false))).toEqual(['11', '12', '13'])
   })
+  it('ОП с одним кейсом (Фармация): единственный кейс открыт', () => {
+    expect(view(applyCaseChoice([{ id: '51', started: false }], 'student', 'ОП Фармация-1', true))).toEqual(['51'])
+  })
 })
