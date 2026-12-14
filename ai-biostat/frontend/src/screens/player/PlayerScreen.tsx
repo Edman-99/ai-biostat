@@ -90,7 +90,7 @@ export function PlayerScreen() {
           </div>
         </div>
         <main className="stage">
-          <div className="edu"><b>{t('player.eduTitle')}</b> {t('player.eduText')}</div>
+          {/* v0.38.1 (решение автора 14.12.2026): плашка «Учебные данные…» убрана со всех экранов кейса */}
           <Step key={progress.step} />
         </main>
         <TutorPanel open={tutorOpen} onClose={() => app.setTutorOpen(false)} />
