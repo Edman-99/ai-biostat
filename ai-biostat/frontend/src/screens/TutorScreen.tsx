@@ -60,7 +60,7 @@ export function TutorScreen() {
         </div>
         {status?.enabled ? (
           <div className="panel tutor-page-chat">
-            {AUTHOR_GPT && <b className="small tutor-second" style={{ padding: '0 0 6px' }}>{t('tutor.secondTitle')}</b>}
+            {<b className="small tutor-second" style={{ padding: '14px 16px 0' }}>{t(AUTHOR_GPT ? 'tutor.secondTitle' : 'tutor.mainTitle')}</b>}
             <label className="small tutor-case-pick">{t('tutorPage.caseQ')}
               <select className="t" value={caseId} onChange={e => setCaseId(e.target.value)}>
                 <option value="">{t('tutorPage.caseNone')}</option>

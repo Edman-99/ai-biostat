@@ -263,7 +263,7 @@ export function AnalysisScreen() {
         </div>}
         {status?.enabled ? (
           <div className="tutor-page-chat">
-            {AUTHOR_GPT && <b className="small tutor-second" style={{ padding: '0 0 6px' }}>{t('tutor.secondTitle')}</b>}
+            {<b className="small tutor-second" style={{ padding: '14px 16px 0' }}>{t(AUTHOR_GPT ? 'tutor.secondTitle' : 'tutor.mainTitle')}</b>}
             <TutorChat caseId={null} step={null} messages={chat} onChange={setChat} initialLeft={status.left}
               quick={t('analysis.tutorQuick', { returnObjects: true }) as string[]}
               context={`${t('analysis.tutorContext', { method: t(`analysis.m.${methodKey}.name`), vars: usedVars })} ${ds ? `Данные студента уже загружены в браузер (файл ${ds.name}, ${ds.rows.length} строк). Столбцы: ${ds.columns.join(', ')}. Файл присылать не нужно — объясняй по названиям столбцов. Код R/Python для выбранного метода сайт генерирует сам (вкладки R и Python).` : 'Данные ещё не выбраны.'}`}

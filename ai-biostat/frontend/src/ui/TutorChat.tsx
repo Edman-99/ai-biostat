@@ -13,7 +13,9 @@ import { RichText } from './common'
  * AUTHOR_GPT — показывать ссылку на авторский GPT. Если встроенный не работает (нет ключа) — ссылка на GPT видна всегда.
  */
 export const EMBEDDED_TUTOR = true
-export const AUTHOR_GPT = true
+/** v0.37.1 (решение автора 14.12.2026): GPT стал плагином ChatGPT, на бесплатном тарифе студентам недоступен →
+ *  кнопка GPT в АРХИВЕ (скрыта; вернуть — true и новая ссылка TUTOR_URL). Встроенный — «Авторский ИИ-репетитор по биостатистике». */
+export const AUTHOR_GPT = false
 
 export function useTutorStatus(): TutorStatus | null {
   const { tutor } = useServices()

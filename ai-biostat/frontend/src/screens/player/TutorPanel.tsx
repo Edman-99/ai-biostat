@@ -78,7 +78,7 @@ export function TutorPanel({ open, onClose }: { open: boolean; onClose: () => vo
                 style={{ textAlign: 'center', textDecoration: 'none' }}>{t('tutor.open')}</a>
             </div>
           )}
-          {AUTHOR_GPT && <b className="small tutor-second">{t('tutor.secondTitle')}</b>}
+          {<b className="small tutor-second">{t(AUTHOR_GPT ? 'tutor.secondTitle' : 'tutor.mainTitle')}</b>}
           <TutorChat caseId={def.id} step={progress.step} initialLeft={status.left} quick={quick}
             context={caseTutorContext(def, { caseLabel: label(def.id), codeLang: progress.lang, step: progress.step, stepName: stepNames[progress.step - 1] })}
             messages={(progress.chat as ChatMessage[]) ?? []} onChange={chat => patch({ chat })}

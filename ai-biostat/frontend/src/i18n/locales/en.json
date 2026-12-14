@@ -164,7 +164,7 @@
   "copied": "Copied",
   "counter": "Tutor visits: {{n}} · counted in the study",
   "chat": {
-   "welcome": "Hello! I am an AI tutor for biostatistics. Tell me what is unclear — I will help you work it out, but the decision is yours.",
+   "welcome": "Hello! I am the author’s AI tutor in biostatistics. Ask about the case or any biostatistics question — I will help you work it out, but the decision is yours.",
    "thinking": "The tutor is thinking…",
    "placeholder": "Your question (Enter — send, Shift+Enter — new line)",
    "send": "Send",
@@ -179,7 +179,8 @@
   "copiedCase": "Copied — paste it into the GPT (Ctrl+V)",
   "copyCaseLead": "I am working on a learning case in AI-Biostat. Below is the case description (data, columns, code). Use it when answering my questions; I cannot upload the file.",
   "firstTitle": "1. The author’s GPT tutor (main)",
-  "secondTitle": "2. AI tutor in biostatistics — ask right here"
+  "secondTitle": "2. AI tutor in biostatistics — ask right here",
+  "mainTitle": "Author’s AI tutor in biostatistics"
  },
  "step1": {
   "title": "Step 1. Professional situation",
