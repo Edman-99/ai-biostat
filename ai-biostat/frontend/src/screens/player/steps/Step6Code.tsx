@@ -98,7 +98,53 @@ function ColumnsHelp({ columns, labels, template, file }: { columns: string[]; l
   )
 }
 
+/** Шаг 6: студент заполняет шаблон; специалист (не программист — решение автора 14.12.2026) кода не видит. */
 export function Step6Code() {
+  const { level } = useCaseSession()
+  return level === 'post' ? <Step6Ready /> : <Step6Template />
+}
+
+/**
+ * Специалист: одна кнопка «Выполнить анализ» → стандартный вывод R по данным кейса (с подписями: тест, статистика,
+ * df, p-value). Это эталонный вывод, снятый настоящим запуском WebR; загружать R/Python в браузер не нужно —
+ * мгновенно и на телефоне. Баллы — как за верный запуск.
+ */
+function Step6Ready() {
+  const { t } = useTranslation()
+  const { research } = useServices()
+  const { def, progress: c, patch, go } = useCaseSession()
+  const [running, setRunning] = useState(-1)
+  const run = async () => {
+    patch(p => ({ runs: p.runs + 1, codeErr: '', ran: false, lang: 'R', blanks: [...def.code.blankAnswers] }))
+    for (let i = 0; i < 3; i++) { setRunning(i); await new Promise(r => setTimeout(r, 450)) }
+    setRunning(-1)
+    research.track('code_run', { lang: 'R', ok: true, kind: 'ok', ready: true })
+    patch({ ran: true, out: def.code.outputs.R, simulated: false })
+  }
+  return (
+    <>
+      <h2>{t('step6.titlePost')}</h2>
+      <p>{t('step6.introPost')}</p>
+      <div className="row" style={{ marginTop: 12 }}>
+        <button className="btn primary" disabled={running >= 0} onClick={run}>▶ {t('step6.runPost')}</button>
+      </div>
+      {running >= 0 && (
+        <div className="stages">
+          {(t('step6.stages', { returnObjects: true }) as string[]).map((s, i) => <div key={s} className={i < running ? 'ok' : i === running ? 'on' : 'wait'}>{s}</div>)}
+        </div>
+      )}
+      {c.ran && (
+        <>
+          <div className="out">{def.code.outputs.R}</div>
+          <ResultChart {...def.code.chart} />
+        </>
+      )}
+      <StepFooter canNext={c.ran} why={t('step6.whyPost')} onNext={() => go(7)} />
+    </>
+  )
+}
+
+function Step6Template() {
   const { t } = useTranslation()
   const { codeRunner, research } = useServices()
   const { def, progress: c, level, patch, go, openTutor } = useCaseSession()

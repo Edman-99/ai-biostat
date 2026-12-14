@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useServices } from '@/app/ServicesContext'
+import { useAppState, useServices } from '@/app/ServicesContext'
 import { useCaseSession } from './CaseSession'
 import { useStepNames } from './steps'
 import { AUTHOR_GPT, TutorChat, useTutorStatus } from '@/ui/TutorChat'
@@ -52,7 +52,9 @@ export function TutorPanel({ open, onClose }: { open: boolean; onClose: () => vo
   const blocked = BLOCKED_STEPS.includes(progress.step) ? t(`tutor.blocked${progress.step}`) : ''
   const status = useTutorStatus()
   const stepNames = useStepNames()
-  const quick = def.tutor.quick[progress.step] || [t('tutor.defaultQ')]
+  // специалист на шаге 6 кода не видит — вопросы о результате, а не о функциях R/Python (v0.34.0)
+  const specialist6 = useAppState().me?.role === 'specialist' && progress.step === 6
+  const quick = specialist6 ? t('tutor.quickPost6', { returnObjects: true }) as string[] : def.tutor.quick[progress.step] || [t('tutor.defaultQ')]
 
   const onOpenTutor = () => {
     patch(c => ({ hints: c.hints + 1 }))
@@ -90,7 +92,7 @@ export function TutorPanel({ open, onClose }: { open: boolean; onClose: () => vo
             style={{ textAlign: 'center', textDecoration: 'none' }}>{t('tutor.open')}</a>
           <ol><li>{t('tutor.how1')}</li><li>{t('tutor.how2')}</li><li>{t('tutor.how3')}</li></ol>
           <b className="small" style={{ marginTop: 6 }}>{t('tutor.askHere')}</b>
-          {(def.tutor.quick[progress.step] || [t('tutor.defaultQ')]).map(q => <CopyQuestion key={`${progress.step}-${q}`} q={q} />)}
+          {quick.map(q => <CopyQuestion key={`${progress.step}-${q}`} q={q} />)}
         </div>
       )}
       <div className="small muted" style={{ padding: '10px 16px 14px', marginTop: 'auto' }}>

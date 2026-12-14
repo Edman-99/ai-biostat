@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAppState } from '@/app/ServicesContext'
 import { Step1Situation } from './steps/Step1Situation'
 import { Step2Data } from './steps/Step2Data'
 import { Step3Types } from './steps/Step3Types'
@@ -13,7 +14,10 @@ import { Step10Finish } from './steps/Step10Finish'
 
 export function useStepNames(): string[] {
   const { t } = useTranslation()
-  return t('player.steps', { returnObjects: true }) as string[]
+  const specialist = useAppState().me?.role === 'specialist'
+  const names = [...(t('player.steps', { returnObjects: true }) as string[])]
+  if (specialist) names[5] = t('step6.navPost')   // специалист кода не пишет — шаг 6 «Статистический анализ»
+  return names
 }
 
 export const STEP_COMPONENTS: ComponentType[] = [

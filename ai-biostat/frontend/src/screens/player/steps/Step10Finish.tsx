@@ -23,8 +23,8 @@ export function Step10Finish() {
       <h2>{t('step10.title')}</h2>
       <ExitInvite />
       <p><b>{t('step10.result', { total, letter: g.letter, label: t(`grade.${g.labelKey}`) })}</b>{t('step10.resultNote')}</p>
-      <Note>{t('step10.otherCode', { lang: other })}</Note>
-      <div className="editor">{code}</div>
+      {/* специалисту код не показываем (v0.34.0) */}
+      {level !== 'post' && <><Note>{t('step10.otherCode', { lang: other })}</Note><div className="editor">{code}</div></>}
       <div className="row" style={{ marginTop: 20 }}>
         <button className="btn primary" onClick={() => app.navigate('cases')}>{next}</button>
         <button className="btn" onClick={printCaseReport}>⤓ {t('step10.pdf')}</button>

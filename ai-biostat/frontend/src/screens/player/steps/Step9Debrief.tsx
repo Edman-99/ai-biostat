@@ -52,7 +52,7 @@ export function Step9Debrief() {
   const { def, progress: c, level, patch, go } = useCaseSession()
   const [disputeOpen, setDisputeOpen] = useState(false)
   const sheet = useMemo(() => scorer.score(def, c, level), [scorer, def, c, level])
-  const fb = useMemo(() => debrief.build(def, c, sheet), [debrief, def, c, sheet])
+  const fb = useMemo(() => debrief.build(def, c, sheet, level), [debrief, def, c, sheet, level])
   // решение преподавателя по оспариванию этого кейса (последнее)
   const [decision, setDecision] = useState<MyDispute | null>(null)
   useEffect(() => {

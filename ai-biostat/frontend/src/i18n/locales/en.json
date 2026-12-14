@@ -156,6 +156,7 @@
   "how3": "Come back to this tab — your step is saved",
   "askHere": "What you can ask at this step",
   "defaultQ": "How should I approach this step?",
+  "quickPost6": ["What does the p-value in this result mean?", "What do the test statistic and df show?"],
   "copy": "Copy",
   "copied": "Copied",
   "counter": "Tutor visits: {{n}} · counted in the study",
@@ -264,7 +265,11 @@
  },
  "step6": {
   "title": "Step 6. Analysis in R or Python",
-  "introPost": "Write the analysis code yourself — it really runs, right in your browser. The case data file is already attached.",
+  "titlePost": "Step 6. Statistical analysis",
+  "navPost": "Statistical analysis",
+  "introPost": "No programming needed: press “Run the analysis” and the calculation with the chosen method will run on the case data by itself. Study the result: you will write your conclusion from it in the next step.",
+  "runPost": "Run the analysis",
+  "whyPost": "Press “Run the analysis”",
   "introPre": "Fill in the blanks in the template and run the code — it really runs, right in your browser.",
   "lang": "Language",
   "phoneOnly": "Only Python is available on a phone",
@@ -372,6 +377,7 @@
   "methodFail": "Method not chosen",
   "codeShown": "Ready code was used",
   "codeSelf": "Code run independently",
+  "codeReady": "Statistical analysis completed",
   "interpMissing": "The conclusion is missing required elements",
   "interpRepeat": "Structure of a statistical conclusion"
  },

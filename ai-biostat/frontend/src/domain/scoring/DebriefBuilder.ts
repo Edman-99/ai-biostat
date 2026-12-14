@@ -1,5 +1,5 @@
 import type { CaseDefinition } from '@/domain/cases/CaseDefinition'
-import type { CaseProgress } from '@/domain/progress/types'
+import type { CaseProgress, Level } from '@/domain/progress/types'
 import type { ScoreSheet } from './CaseScorer'
 
 /** Пункт дебрифинга: общий — ключ перевода (debrief.<key>), специфичный для кейса — текст из описания кейса. */
@@ -13,7 +13,7 @@ export interface Debrief {
 
 /** Три колонки дебрифинга: «Получилось», «Ошибки», «Повторить». */
 export class DebriefBuilder {
-  build(def: CaseDefinition, p: CaseProgress, sheet: ScoreSheet): Debrief {
+  build(def: CaseDefinition, p: CaseProgress, sheet: ScoreSheet, level: Level = 'pre'): Debrief {
     const s = sheet.byKey, d = def.debrief
     const good: DebriefItem[] = [], bad: DebriefItem[] = [], repeat: DebriefItem[] = []
 
@@ -28,7 +28,7 @@ export class DebriefBuilder {
     else { bad.push({ key: 'methodFail' }); repeat.push({ text: d.methodFailedRepeat }) }
 
     if (p.shown) bad.push({ key: 'codeShown' })
-    else if (p.ran) good.push({ key: 'codeSelf' })
+    else if (p.ran) good.push({ key: level === 'post' ? 'codeReady' : 'codeSelf' })   // специалист кода не пишет
 
     if (s.interp < 25) { bad.push({ key: 'interpMissing' }); repeat.push({ key: 'interpRepeat' }) }
 
