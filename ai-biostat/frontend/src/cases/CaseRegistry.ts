@@ -125,8 +125,14 @@ export const caseNo = (id: string): number => {
  * Решение автора 26.11.2026: каждая ОП получает только свои кейсы — ОЗ и МПД: 1, 4, 21, 23; Медицина: 11, 12, 13;
  * Стоматология: 41, 42, 43. Специалистам — все кейсы. Студент без ОП (тестовая группа) видит все базовые.
  */
+/**
+ * Набор специалистов на пилот (решение автора 14.12.2026): 5 базовых, как было изначально (ОЗ и МПД 1, 21, 23, 4 +
+ * стадия ВИЧ 22), Медицина Кейс 2 (12) и 3 новых (24 вакцинация, 25 гигиена рук, 26 СИЗ). Опубликованные кейсы
+ * конструктора тоже видны. Остальные кейсы ОП (11, 13, 41–43) специалистам скрыты.
+ */
+export const SPECIALIST_PILOT = ['1', '21', '23', '4', '22', '12', '24', '25', '26']
 export const catalogFor = (role: string | undefined, group?: string | null): CatalogEntry[] => {
-  if (role === 'specialist') return PILOT_CATALOG.filter(e => !e.draft)
+  if (role === 'specialist') return PILOT_CATALOG.filter(e => !e.draft && (e.custom || SPECIALIST_PILOT.includes(e.id)))
   const program = programOf(group)
   const basic = PILOT_CATALOG.filter(e => e.level === 'basic' && !e.draft)
   return program ? basic.filter(e => e.program === program) : basic

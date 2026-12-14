@@ -125,7 +125,7 @@ describe('кейсы по ОП (решение автора 26.11.2026)', () => 
     expect(ids('student', 'ОП ОЗ и МПД-1')).toEqual(['1', '21', '23', '4'])
     expect(ids('student', 'ОП Медицина-2')).toEqual(['11', '12', '13'])
     expect(ids('student', 'ОП Стоматология-4')).toEqual(['41', '42', '43'])
-    expect(ids('specialist', 'ТЕСТ')).toEqual([...PILOT_CATALOG.map(e => e.id)].sort())
+    expect(ids('specialist', 'Специалисты')).toEqual(['1', '12', '21', '22', '23', '24', '25', '26', '4'])
     expect(ids('student', 'ТЕСТ').length).toBe(10)
   })
   it('у каждого кейса каталога есть наполнение в реестре', () => {
