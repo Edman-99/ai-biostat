@@ -11,7 +11,7 @@ import { SimulatedCodeRunner } from './code/SimulatedCodeRunner'
 
 const registry = defaultCaseRegistry()
 const LANGS = ['ru', 'kk', 'en'] as const
-const IDS = ['1', '4', '11', '12', '13', '21', '22', '23', '41', '42', '43']
+const IDS = ['1', '4', '11', '12', '13', '21', '22', '23', '24', '25', '26', '41', '42', '43']
 const scorer = new CaseScorer()
 
 describe('все кейсы пилота', () => {

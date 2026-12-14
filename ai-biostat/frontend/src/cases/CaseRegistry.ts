@@ -9,6 +9,9 @@ import { buildCase13 } from './case13/case13'
 import { buildCase21 } from './case21/case21'
 import { buildCase22 } from './case22/case22'
 import { buildCase23 } from './case23/case23'
+import { buildCase24 } from './case24/case24'
+import { buildCase25 } from './case25/case25'
+import { buildCase26 } from './case26/case26'
 import { buildCase41 } from './case41/case41'
 import { buildCase42 } from './case42/case42'
 import { buildCase43 } from './case43/case43'
@@ -43,6 +46,10 @@ const entry = (id: string, build: (l: Lang) => CaseDefinition, program: Program,
   return { id, level: 'basic', program, methods,
     title: { ru: ru.title, kk: kk.title, en: en.title }, shortTitle: { ru: ru.shortTitle, kk: kk.shortTitle, en: en.shortTitle } }
 }
+
+/** Кейс только для специалистов (папка «Только для специалистов»). */
+const specEntry = (id: string, build: (l: Lang) => CaseDefinition, methods: Localized): CatalogEntry =>
+  ({ ...entry(id, build, 'oz', methods), program: undefined, level: 'advanced' })
 
 export const PILOT_CATALOG: CatalogEntry[] = [
   {
@@ -83,6 +90,10 @@ export const PILOT_CATALOG: CatalogEntry[] = [
     shortTitle: { ru: 'Стадия ВИЧ и супрессия', kk: 'АИТВ сатысы және супрессия', en: 'HIV stage and suppression' },
     methods: { ru: 'Регрессия Пуассона', kk: 'Пуассон регрессиясы', en: 'Poisson regression' },
   },
+  // Только специалисты (вымышленные кейсы Claude, 14.12.2026, по просьбе автора — нужна экспертиза)
+  specEntry('24', buildCase24, { ru: 'Относительный риск, эффективность вакцины', kk: 'Салыстырмалы тәуекел, вакцина тиімділігі', en: 'Relative risk, vaccine effectiveness' }),
+  specEntry('25', buildCase25, { ru: 'Критерий Мак-Немара', kk: 'Мак-Немар критерийі', en: 'McNemar test' }),
+  specEntry('26', buildCase26, { ru: 'Логистическая регрессия, скорректированное ОШ', kk: 'Логистикалық регрессия, түзетілген МҚ', en: 'Logistic regression, adjusted OR' }),
 ]
 
 export const catalogEntry = (id: string) => PILOT_CATALOG.find(e => e.id === id)
@@ -190,6 +201,9 @@ export const defaultCaseRegistry = () => new CaseRegistry([
   { id: '21', build: buildCase21 },
   { id: '22', build: buildCase22 },
   { id: '23', build: buildCase23 },
+  { id: '24', build: buildCase24 },
+  { id: '25', build: buildCase25 },
+  { id: '26', build: buildCase26 },
   { id: '11', build: buildCase11 },
   { id: '12', build: buildCase12 },
   { id: '13', build: buildCase13 },
