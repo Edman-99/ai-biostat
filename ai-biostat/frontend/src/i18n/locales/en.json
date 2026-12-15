@@ -1395,35 +1395,19 @@
    ],
    [
     "What you will do",
-    "Take the entry diagnostic (10 questions), complete one practical case, take the final diagnostic (10 questions) and a questionnaire (about 5 minutes). The learning sections are optional."
+    "Take the entry diagnostic (10 questions), complete one practical case, take the final diagnostic (10 questions) and a questionnaire. The learning sections are optional."
    ],
    [
     "What data are collected",
-    "Your answers to the diagnostics, the case and the questionnaire; your questions to the AI tutor and its answers; your actions on the site (moving between steps, running the analysis, time)."
+    "Your answers to the diagnostics, the case and the questionnaire; your questions to the AI tutor and its answers; your actions on the site (moving between steps, running the analysis) with date and time."
    ],
    [
     "Confidentiality",
-    "You work under a participant code only. Names, ID numbers and contacts are not collected. The link between codes and students is kept separately by the teacher and is not passed to the study. Results are published only in aggregate form, without identifying individual participants."
-   ],
-   [
-    "Data storage",
-    "The data (codes only) are stored on a secure cloud server outside the Republic of Kazakhstan (Amazon Web Services, Australia). Questions to the AI tutor are processed by Anthropic (Claude). Do not write personal data or information about real patients in the chats. After the pilot the data are exported in de-identified form and the server is deleted."
+    "You work under a participant code only. Names, ID numbers and contacts are not collected. The link between codes and students is kept separately by the teacher and is not passed to the study. Results are published only in aggregate form, without identifying individual participants. The data are stored on a server outside Kazakhstan (Australia); questions to the AI tutor are processed by the Claude service (USA)."
    ],
    [
     "Voluntary participation",
-    "Participation is voluntary. Declining or withdrawing consent does not affect your grade or how your teacher treats you. Without consent you can still use the site for learning, but your data will not be used in the study. You can change your decision at any time in your profile (the 👤 button at the top)."
-   ],
-   [
-    "Risks and benefits",
-    "The risk is minimal: the time spent on the tasks. Benefits: practice in data analysis, R/Python and critical checking of AI, and feedback on your level."
-   ],
-   [
-    "Data already collected",
-    "If you used the site before this window appeared, your decision also applies to the answers collected earlier: if you agree, you allow them to be used in the study; if you decline, they will not be used."
-   ],
-   [
-    "Questions",
-    "Please contact your teacher."
+    "Participation is voluntary; declining does not affect your grade. Your decision also applies to answers collected earlier, and you can change it in your profile."
    ]
   ],
   "confirm": "I have read the information about the study and I am 18 or older",
