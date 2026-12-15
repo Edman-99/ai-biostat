@@ -1,9 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Lang } from '@/api/types'
 import type { ChatMessage } from '@/api/TutorApi'
 import { useServices } from '@/app/ServicesContext'
-import { generateCase21Rows } from '@/cases/case21/data'
 import { useLang } from '@/core/i18n'
 import { parseCsv, toCsv, type Dataset } from '@/domain/analysis/Dataset'
 import { describe, type Summary } from '@/domain/analysis/Descriptives'
@@ -23,16 +21,6 @@ import { AUTHOR_GPT, TutorChat, useTutorStatus } from '@/ui/TutorChat'
 import { LearnerShell } from './LearnerShell'
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024
-
-/** Учебный набор — данные кейса 21 (с теми же ошибками ввода, что на шаге 2: их видно по min/max). */
-/** учебный набор — данные кейса 21; имя файла на экране не показываем (номер кейса внутренний) */
-const LEARNING_FILE = 'case21_hiv_employment.csv'
-function learningDataset(lang: Lang): Dataset {
-  const rows = generateCase21Rows(lang).map(r => ({
-    id: String(r.id), age: String(r.age), sex: r.sex, employment: r.emp, viral_load: String(r.vl), vl_suppressed: r.sup,
-  }))
-  return { name: LEARNING_FILE, delimiter: ',', columns: Object.keys(rows[0]), rows }
-}
 
 type Tab = 'results' | 'python' | 'r'
 
@@ -93,7 +81,7 @@ export function AnalysisScreen() {
   const [events, setEvents] = useState<Record<string, string>>({})
   const [runLang, setRunLang] = useState<CodeLang>('Python')
   const [busy, setBusy] = useState<'' | 'loading' | 'running'>('')
-  const [result, setResult] = useState<{ method: string; summary?: { column: string; s: Summary }; chart?: ChartSpec | null; output?: string; error?: string; code: CodePair; conclusion?: string[]; caseData?: boolean } | null>(null)
+  const [result, setResult] = useState<{ method: string; summary?: { column: string; s: Summary }; chart?: ChartSpec | null; output?: string; error?: string; code: CodePair; conclusion?: string[] } | null>(null)
   const [tab, setTab] = useState<Tab>('results')
   const [chat, setChat] = useState<ChatMessage[]>([])
 
@@ -127,15 +115,13 @@ export function AnalysisScreen() {
     if (!ds || problem) return
     const code = method.build(vars)
     setTab('results')
-    research.trackSection('analysis_run', { method: methodKey, lang: runLang, learning: ds.name === LEARNING_FILE })
+    research.trackSection('analysis_run', { method: methodKey, lang: runLang })
     // график строит браузер сразу; R/Python считают остальное
     const chart = chartFor(methodKey, ds, cols, isNum, events)
-    // данные учебного кейса: вывод студент пишет сам на шаге 7 (он оценивается), готовый не показываем
-    const caseData = /^case\d+_/i.test(ds.name)
     if (methodKey === 'describe') {
       const column = String(cols.y)
-      setResult({ method: methodKey, summary: { column, s: describe(ds, column, !isNum(column)) }, chart, code, caseData,
-        conclusion: caseData ? [] : concludeDescribe(ds, column, isNum(column), t, lang) })
+      setResult({ method: methodKey, summary: { column, s: describe(ds, column, !isNum(column)) }, chart, code,
+        conclusion: concludeDescribe(ds, column, isNum(column), t, lang) })
       return
     }
     if (method.chartOnly) { setResult({ method: methodKey, chart, code }); return }
@@ -150,7 +136,7 @@ export function AnalysisScreen() {
     setBusy('')
     const { output, facts } = splitFacts(res.output)
     setResult(res.ok
-      ? { method: methodKey, chart, output, code, caseData, conclusion: caseData ? [] : conclude(methodKey, facts, ds, vars, t, lang) }
+      ? { method: methodKey, chart, output, code, conclusion: conclude(methodKey, facts, ds, vars, t, lang) }
       : { method: methodKey, chart, output, error: t('analysis.runError', { err: shortError(res.error ?? (res.timeout ? 'timeout' : '')) }), code })
   }
 
@@ -170,10 +156,9 @@ export function AnalysisScreen() {
             <span>{t('analysis.upload')}</span>
             <small>{t('analysis.uploadHint')}</small>
           </label>
-          <button className="btn" style={{ width: '100%' }} onClick={() => load(learningDataset(lang))}>{t('analysis.useLearning')}</button>
           <div className="dataset-status">
             {error ? <span style={{ color: 'var(--bad)' }}>{error}</span>
-              : ds ? t(ds.name === LEARNING_FILE ? 'analysis.loadedLearning' : 'analysis.loaded', { name: ds.name, rows: ds.rows.length, cols: ds.columns.length })
+              : ds ? t('analysis.loaded', { name: ds.name, rows: ds.rows.length, cols: ds.columns.length })
                 : t('analysis.noData')}
           </div>
 
@@ -245,7 +230,6 @@ export function AnalysisScreen() {
                 {result.summary && <SummaryView s={result.summary.s} column={result.summary.column} />}
                 {result.chart && <Chart spec={result.chart} />}
                 {result.error && <Note kind="bad">{result.error}</Note>}
-                {result.output !== undefined && result.output !== '' && <pre className="out" style={{ marginTop: 0 }}>{result.output}</pre>}
                 {!!result.conclusion?.length && (
                   <div className="an-concl">
                     <b>{t('analysis.concl.title')}</b>
@@ -253,7 +237,10 @@ export function AnalysisScreen() {
                     <p className="small muted">{t('analysis.concl.auto')}</p>
                   </div>
                 )}
-                {result.caseData && <Note>{t('analysis.concl.own')}</Note>}
+                {/* вывод словами — первым; ответ R/Python на английском — под ним, свёрнут (если вывода нет — сразу открыт) */}
+                {result.output !== undefined && result.output !== '' && (result.conclusion?.length
+                  ? <details className="an-raw"><summary>{t('analysis.rawOutput')}</summary><pre className="out">{result.output}</pre></details>
+                  : <pre className="out" style={{ marginTop: 0 }}>{result.output}</pre>)}
                 {!result.summary && <p className="small"><b>{t('analysis.read')}:</b> {t(`analysis.m.${result.method}.read`)}</p>}
                 {busy === 'running' && <p className="small muted">{t('analysis.running')}</p>}
               </>

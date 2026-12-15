@@ -753,14 +753,13 @@
  "analysis": {
   "eyebrow": "Data analysis tools",
   "title": "R and Python module",
-  "lead": "Upload a de-identified CSV file or use the learning dataset, choose a method and variables — the calculation runs in real R or Python right in the browser.",
+  "lead": "Upload a de-identified CSV file, choose a method and variables — the calculation runs in real R or Python right in the browser.",
   "mode": "Training mode",
   "step1": "1. Dataset",
   "privacy": "Do not upload names or other personal data. The file is processed only in your browser and is not sent to the server.",
   "upload": "Upload CSV",
   "uploadHint": "separator: comma, semicolon or tab",
-  "useLearning": "Use the training dataset (example: HIV and employment)",
-  "loadedLearning": "Training dataset: {{rows}} observations, {{cols}} variables. Simulated data.",
+  "rawOutput": "Full program output",
   "noData": "No data selected yet",
   "loaded": "{{name}}: {{rows}} observations, {{cols}} variables",
   "readError": "Could not read the CSV file. Check that the first row contains column names.",
@@ -815,7 +814,6 @@
   "concl": {
    "title": "Conclusion",
    "auto": "The conclusion is generated automatically from the calculated numbers (significance level 0.05). Check that the method suits your data.",
-   "own": "These are training data. For your own file the conclusion appears here.",
    "and": "and",
    "ci": "(95% CI {{lo}} to {{hi}})",
    "or": "OR",
@@ -895,7 +893,7 @@
    "descSkew": "The mean and median differ noticeably: the distribution is probably skewed, so report the median and quartiles.",
    "descCat": "The most frequent value of “{{y}}” is “{{top}}”: {{k}} of {{n}} ({{p}})."
   },
-  "outputEmpty": "Choose a method and variables and press “Run”.",
+  "outputEmpty": "Upload a CSV file, choose a method and variables and press “Run”.",
   "runError": "Run error: {{err}}",
   "engineFail": "R/Python did not load — check the internet and try again. You can copy the code and run it yourself.",
   "group": {
