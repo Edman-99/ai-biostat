@@ -1131,7 +1131,7 @@
  "progress": {
   "eyebrow": "Personal trajectory",
   "title": "My progress",
-  "lead": "Your results in cases and the trainer. Only you and your teacher can see them.",
+  "lead": "Your results in cases. Only you and your teacher can see them.",
   "casesDone": "Cases completed",
   "casesAvailable": "Currently available: {{n}}",
   "avgScore": "Average result",
