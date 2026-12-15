@@ -165,7 +165,7 @@
    "thinking": "The tutor is thinking…",
    "placeholder": "Your question (Enter — send, Shift+Enter — new line)",
    "send": "Send",
-   "footer": "Messages left today: {{n}}. The dialogue is saved for the study (participant code only).",
+   "footer": "Questions left for today: {{n}}. The conversation is saved under your code, without your name.",
    "limit": "Today’s message limit is used up. The tutor will be available again tomorrow.",
    "blocked": "The tutor is not used at this step.",
    "error": "The tutor is temporarily unavailable. Please try again in a minute.",

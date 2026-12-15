@@ -211,8 +211,11 @@ h1.serif{font-size:34px; line-height:1.15}
 .chat .ask{align-items:flex-end}
 .chat .ask textarea{flex:1; min-height:44px; max-height:140px; resize:vertical; font-size:14px}
 .chat .ask .btn{min-width:44px}
-.tutor-page-chat{padding:0; height:600px; display:flex; flex-direction:column; overflow:hidden}
-@media (max-width:1100px){ .tutor-page-chat{height:520px} }
+/* v0.39.3: высота по содержимому — раньше при 600px нижняя строка чата обрезалась; прокручивается только переписка */
+.tutor-page-chat{padding:0; display:flex; flex-direction:column; overflow:hidden}
+.tutor-page-chat > *,.tutor-page-chat .chat > *{flex-shrink:0}
+.tutor-page-chat .chat{flex:1 0 auto}
+.tutor-page-chat .chat .msgs{flex:1 0 auto; min-height:110px; max-height:min(440px,55vh)}
 
 /* опросник */
 .survey-sec{margin-bottom:16px}
@@ -332,7 +335,7 @@ html.screen-guard input, html.screen-guard textarea{-webkit-user-select:text; us
 .an-multi{display:flex; flex-direction:column; gap:3px; max-height:180px; overflow:auto; border:1px solid var(--line); border-radius:10px; padding:8px 10px}
 .an-event{display:flex; flex-direction:column; gap:4px; color:var(--ink-2); margin-top:4px}
 .an-tutor{margin-top:18px}
-.an-tutor .tutor-page-chat{height:460px}
+.an-tutor .tutor-page-chat .chat .msgs{max-height:min(320px,45vh)}
 
 /* графики модуля анализа (ui/Charts.tsx): только переменные темы — светлая и тёмная */
 .chart-fig{margin:0 0 14px}
