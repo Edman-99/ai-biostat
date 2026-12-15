@@ -127,7 +127,7 @@ Claude Code читает CLAUDE.md автоматически.
   RU/KZ/EN, i18n welcome.*): screens/WelcomeScreen.tsx, один раз при первом входе студента/специалиста (localStorage
   aib_welcome_КОД, на каждом устройстве), v0.33.0. Автору сказано, что для ЛЭК приветствие согласием не считается.
 
-- **v0.39.0 (15.12.2026, по просьбе автора): электронное согласие ВОЗВРАЩЕНО** (на одном экране с приветствием — ConsentScreen, WelcomeScreen удалён; до диагностики; НЕ опубликовано, ждёт разрешения автора): таблица consents(code,
+- **v0.39.0 (15.12.2026, по просьбе автора): электронное согласие ВОЗВРАЩЕНО** (на одном экране с приветствием — ConsentScreen, WelcomeScreen удалён; до диагностики; опубликовано 15.12.2026; копия базы до — backups/before_consent_20261215.db): таблица consents(code,
   agreed, version, ts), POST /api/consent, /api/me → consent (null — не отвечал → ConsentScreen). Не согласен / не ответил — учиться можно,
   но данных нет в аналитике и выгрузках attempts/events/diagnostics/tutor/survey (CONSENTED в main.py); consents.csv — все ответы.
   Изменить решение — в профиле. Текст — i18n consent.* (KZ — Claude, нужна вычитка), версия — domain/consent/Consent.ts (поднимать при
