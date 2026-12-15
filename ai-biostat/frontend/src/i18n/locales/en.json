@@ -693,7 +693,7 @@
    },
    "practice": {
     "title": "Practice",
-    "text": "10-step cases on training medical data, R and Python code."
+    "text": "10-step cases on training medical data: from errors in the file to statistical analysis and conclusions."
    },
    "critical": {
     "title": "Critical check",
@@ -1174,7 +1174,7 @@
    "types": "Variable types and choosing the outcome.",
    "question": "Formulating the research question.",
    "method": "Choosing a method: outcome type, number of groups, independence.",
-   "code": "R / Python code: column names, running without a hint.",
+   "code": "Statistical analysis: what the result of the chosen method shows.",
    "interp": "Interpretation: proportions, statistic and p, direction, limitations.",
    "ai": "Critical AI check: association ≠ causation."
   },
