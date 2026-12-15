@@ -725,7 +725,6 @@
   "chooseOne": "Choose one of the cases offered. Once you start one, the others will close."
  },
  "tutorPage": {
-  "eyebrow": "Socratic dialogue",
   "title": "AI tutor",
   "lead": "Describe a statistical task. The tutor does not give a ready answer right away — it first helps you clarify the data and the logic of choosing a method.",
   "principleTitle": "How it works",

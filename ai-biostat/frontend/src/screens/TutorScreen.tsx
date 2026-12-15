@@ -44,7 +44,7 @@ export function TutorScreen() {
 
   return (
     <LearnerShell>
-      <PageHead eyebrow={t('tutorPage.eyebrow')} title={t('tutorPage.title')} lead={t('tutorPage.lead')} />
+      <PageHead title={t('tutorPage.title')} lead={t('tutorPage.lead')} />
       <div className="two-col">
         <div>
           <div className="principle">

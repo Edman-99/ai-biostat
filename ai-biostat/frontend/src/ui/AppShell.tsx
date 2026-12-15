@@ -65,11 +65,11 @@ export function AppShell({ items, current, onSelect, topExtra, children }: {
 }
 
 /** Заголовок раздела: надзаголовок, заголовок, пояснение и место для кнопки справа. */
-export function PageHead({ eyebrow, title, lead, aside }: { eyebrow: string; title: ReactNode; lead?: ReactNode; aside?: ReactNode }) {
+export function PageHead({ eyebrow, title, lead, aside }: { eyebrow?: string; title: ReactNode; lead?: ReactNode; aside?: ReactNode }) {
   return (
     <div className="page-head">
       <div>
-        <p className="eyebrow">{eyebrow}</p>
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1 className="serif">{title}</h1>
         {lead && <p className="muted">{lead}</p>}
       </div>
