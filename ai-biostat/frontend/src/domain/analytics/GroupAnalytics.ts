@@ -33,7 +33,7 @@ export class GroupAnalytics {
   constructor(private registry: CaseRegistry, private scorer: CaseScorer, private trainer: AiCheckEvaluator) {}
 
   groups(data: AnalyticsData): string[] {
-    // группы — по всем видимым участникам (в people только давшие согласие, v0.33.0)
+    // группы — по всем видимым участникам, даже если выбран фильтр «только давшие согласие»
     const all = [...data.people.map(p => p.grp), ...(data.consent ?? []).map(c => c.grp)]
     return [...new Set(all.filter((g): g is string => !!g))].sort()
   }

@@ -356,7 +356,8 @@ def test_consent_excludes_from_research_data():
     assert b.post("/api/diagnostic", json=body).status_code == 200          # учиться без согласия можно
     an = t.get("/api/teacher/analytics").json()
     codes = {p["code"] for p in an["people"]}
-    assert "P-90" in codes and "P-91" not in codes and "P-91" not in an["diagnostics"]
+    assert "P-90" in codes and "P-91" in codes and "P-91" in an["diagnostics"]   # учёбу преподаватель видит всю (v0.39.1)
+    assert {p["code"]: p["agreed"] for p in an["people"] if p["grp"] == "C1"} == {"P-90": 1, "P-91": 0}
     assert sorted(c["agreed"] for c in an["consent"] if c["grp"] == "C1") == [0, 1]
     csv = t.get("/api/teacher/export/diagnostics.csv").text
     assert "P-90" in csv and "P-91" not in csv

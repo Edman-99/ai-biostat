@@ -1197,7 +1197,10 @@
    "download": "Download pre → post (CSV)",
    "note": "Reading g: below 0.3 — low gain, 0.3–0.7 — medium, above 0.7 — high (Hake, 1998). Class g uses the group means; mean student g averages each student’s g (students at 100% on entry are excluded). Needed because of the ceiling effect: with a high entry score the post − pre difference is small. The CSV has one row per student (codes only); for statistics use the paired Wilcoxon test on the pre and post columns."
   },
-  "consentNote": "Analytics include only participants who gave consent: {{yes}}. Declined: {{no}}, not answered yet: {{none}}."
+  "consentNote": "Consent to the study: given {{yes}}, declined {{no}}, not answered yet {{none}}. This page shows the learning of all students. For the study use only those who consented: choose them in the list above; exports include only them.",
+  "who": "Who to show",
+  "whoAll": "All participants",
+  "whoConsented": "Only those who consented"
  },
  "survey": {
   "eyebrow": "Feedback",

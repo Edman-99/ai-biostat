@@ -138,7 +138,7 @@ def consent(body: ConsentIn, user=Depends(current)):
     return {"ok": True}
 
 
-# только давшие согласие — в аналитике и выгрузках для исследования
+# только давшие согласие — в выгрузках для исследования
 CONSENTED = "code IN (SELECT code FROM consents WHERE agreed=1)"
 
 
@@ -304,8 +304,8 @@ def analytics(t=Depends(teacher)):
         everyone = con.execute("""SELECT p.code, p.role, p.grp, s.updated_at AS last_active, c.agreed
             FROM participants p LEFT JOIN state s ON s.code=p.code LEFT JOIN consents c ON c.code=p.code
             WHERE p.role!='teacher' AND p.active=1 AND """ + cond, args).fetchall()
-        people = [r for r in everyone if r["agreed"] == 1]
-        vis = f"{vis} AND {CONSENTED}"
+        # v0.39.1 (решение автора): преподаватель видит учёбу всех; согласие (agreed) нужно для исследования —
+        # фильтр «только давшие согласие» и CSV в браузере, выгрузки /export — на сервере (CONSENTED)
         attempts = con.execute("SELECT code, case_id, status, score, max_step, answers FROM attempts WHERE " + vis,
                                vargs).fetchall()
         diags = con.execute("SELECT code, variant, pct FROM diagnostics WHERE " + vis + " ORDER BY ts", vargs).fetchall()
@@ -319,7 +319,7 @@ def analytics(t=Depends(teacher)):
         if tr:
             trainer[r["code"]] = tr
     return {
-        "people": [{k: r[k] for k in ("code", "role", "grp", "last_active")} for r in people],
+        "people": [{k: r[k] for k in ("code", "role", "grp", "last_active", "agreed")} for r in everyone],
         # согласие на участие (по группам — фильтрует браузер): да / нет / ещё не отвечали
         "consent": [{"grp": r["grp"], "agreed": r["agreed"]} for r in everyone],
         "attempts": [{"code": r["code"], "case_id": r["case_id"], "status": r["status"], "score": r["score"],

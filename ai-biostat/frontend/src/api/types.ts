@@ -110,7 +110,7 @@ export interface ImportResult {
 
 /** GET /api/teacher/analytics — сырьё для сводки по группе (считается в браузере, GroupAnalytics). */
 export interface AnalyticsData {
-  people: { code: string; role: ServerRole; grp: string | null; last_active: number | null }[]
+  people: { code: string; role: ServerRole; grp: string | null; last_active: number | null; agreed?: number | null }[]
   attempts: {
     code: string
     case_id: string

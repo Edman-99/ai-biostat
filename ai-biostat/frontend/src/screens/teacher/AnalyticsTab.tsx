@@ -13,7 +13,8 @@ const show = (v: number | null, unit = '%') => (v === null ? '—' : `${v}${unit
 export function AnalyticsTab() {
   const { t } = useTranslation()
   const { teacher, analytics } = useServices()
-  const [data, setData] = useState<AnalyticsData | null>(null)
+  const [raw, setData] = useState<AnalyticsData | null>(null)
+  const [onlyConsented, setOnlyConsented] = useState(false)
   const [error, setError] = useState('')
   const [group, setGroup] = useState('')
   const [version, setVersion] = useState(0)
@@ -27,6 +28,10 @@ export function AnalyticsTab() {
     return () => { alive = false }
   }, [teacher, version])
 
+  // по умолчанию — все студенты (учебный процесс); для исследования — только давшие согласие
+  const consented = useMemo(() => (raw ? { ...raw, people: raw.people.filter(p => p.agreed === 1) } : null), [raw])
+  const data = onlyConsented ? consented : raw
+
   const groups = useMemo(() => (data ? analytics.groups(data) : []), [data, analytics])
   const rep = useMemo(() => (data ? analytics.report(data, group || null) : null), [data, analytics, group])
   const consent = useMemo(() => {
@@ -34,11 +39,12 @@ export function AnalyticsTab() {
     return { yes: rows.filter(c => c.agreed === 1).length, no: rows.filter(c => c.agreed === 0).length, none: rows.filter(c => c.agreed == null).length }
   }, [data, group])
   const paired = useMemo(() => (data ? pairedRows(data, group || null) : []), [data, group])
+  const pairedConsented = useMemo(() => (consented ? pairedRows(consented, group || null) : []), [consented, group])
   const gains = useMemo(() => gainSummary(paired), [paired])
   const blockName = (k: string) => (k === TOTAL ? t('analytics.gain.total') : t(`blocks.${BLOCK_KEY[k]}`))
   const fmt = (v: number | null) => (v === null ? '—' : v.toFixed(2).replace('.', ','))
   const downloadGain = () => {
-    const { header, body } = gainCsv(paired)
+    const { header, body } = gainCsv(pairedConsented)
     downloadCsv(`pre_post_gain${group ? '_' + group : ''}.csv`, header, body)
   }
 
@@ -54,6 +60,10 @@ export function AnalyticsTab() {
           <select className="t" style={{ width: 'auto', minWidth: 180 }} value={group} onChange={e => setGroup(e.target.value)} aria-label={t('analytics.group')}>
             <option value="">{t('analytics.allGroups')}</option>
             {groups.map(g => <option key={g} value={g}>{g}</option>)}
+          </select>
+          <select className="t" style={{ width: 'auto' }} value={onlyConsented ? '1' : ''} onChange={e => setOnlyConsented(e.target.value === '1')} aria-label={t('analytics.who')}>
+            <option value="">{t('analytics.whoAll')}</option>
+            <option value="1">{t('analytics.whoConsented')}</option>
           </select>
           <button className="btn" onClick={() => setVersion(v => v + 1)}>{t('common.refresh')}</button>
         </div>
@@ -115,7 +125,7 @@ export function AnalyticsTab() {
           <div className="panel" style={{ marginTop: 18 }}>
             <div className="spread">
               <h2 style={{ margin: 0 }}>{t('analytics.gain.title')}</h2>
-              {paired.length > 0 && <button className="btn small" onClick={downloadGain}>⤓ {t('analytics.gain.download')}</button>}
+              {pairedConsented.length > 0 && <button className="btn small" onClick={downloadGain}>⤓ {t('analytics.gain.download')}</button>}
             </div>
             <p className="small muted">{t('analytics.gain.lead')}</p>
             {paired.length === 0 ? <p className="muted">{t('analytics.gain.none')}</p> : (
