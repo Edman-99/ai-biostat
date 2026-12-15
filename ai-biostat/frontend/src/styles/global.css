@@ -1,39 +1,44 @@
+/* v0.40.0: сине-бирюзовый + золото (по образцу, выбранному автором 15.12.2026); прежняя зелёная палитра — в git до v0.39.1 */
 :root{
   color-scheme:light;
-  --paper:#F5F6F1; --surface:#FFFFFF; --ink:#14231F; --ink-2:#5B6A66; --line:#DCE2DC; --line-2:#EBEFEA;
-  --accent:#0E6B58; --accent-hover:#0B5A4A; --accent-soft:#E4F1EB; --accent-line:#B8D9CB;
-  --ok:#2F8A5F; --ok-soft:#EBF7F0; --warn:#A8670A; --warn-soft:#FDF5E7; --bad:#B8362C; --bad-soft:#FDEFED; --code-bg:#F1F4EF;
-  --font:'Manrope', 'Segoe UI', Roboto, Arial, sans-serif; --serif:'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --paper:#F0F8F9; --surface:#FFFFFF; --ink:#142428; --ink-2:#4E6469; --line:#D6E5E8; --line-2:#E6F0F2;
+  --accent:#0F5C73; --accent-hover:#0B4A5D; --accent-soft:#E2F1F4; --accent-line:#A9D0D9;
+  --ok:#2F7D57; --ok-soft:#EAF6F0; --warn:#9A6413; --warn-soft:#FDF6E7; --bad:#B8362C; --bad-soft:#FDEFED; --code-bg:#EAF4F6;
+  --font:'Inter', 'Segoe UI', system-ui, Roboto, Arial, sans-serif; --serif:'PT Serif', Georgia, 'Times New Roman', serif;
   --mono:'JetBrains Mono', Consolas, 'Courier New', monospace;
   --top-h:56px; --side-w:244px;
-  --ink-3:#97A5A0; --top-bg:rgba(245,246,241,.92); --on-accent:#fff; --paper-0:rgba(245,246,241,0);
-  --ok-line:#A9D9BF; --warn-line:#EBC98C; --bad-line:#F0C2BD; --chart:#7FBFA9;
-  --lime:#D9ED9A; --on-lime:#14231F; --mint:#CFE7DD;
-  --side-bg:#14231F; --side-ink:#FFFFFF; --side-ink-2:#AAB8B3; --side-active:#253A34; --side-line:#2C403A;
-  --overlay:rgba(20,35,31,.4); --shadow:rgba(20,35,31,.12);
+  --ink-3:#70858A; --top-bg:rgba(255,255,255,.92); --on-accent:#fff; --paper-0:rgba(240,248,249,0);
+  --ok-line:#A9D3BF; --warn-line:#E8CB92; --bad-line:#F0C2BD; --chart:#4E9DB0;
+  --gold:#D6982A; --gold-ink:#8F5C10; --heading:#0A4557;
+  --hero-1:#0A4557; --hero-2:#1C8299; --hero-ink:#FFFFFF; --hero-ink-2:#E0F0F3;
+  --lime:#F0C36A; --on-lime:#16202C; --mint:#FBF0D9;
+  --side-bg:#0F5C73; --side-ink:#FFFFFF; --side-ink-2:#D3E8ED; --side-active:#1F7087; --side-line:#31809A;
+  --overlay:rgba(10,50,62,.45); --shadow:rgba(15,92,115,.10);
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 /* Тёмная тема: выбор пользователя (data-theme) или настройка устройства */
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --paper:#0E1513; --surface:#16201D; --ink:#E4ECE8; --ink-2:#9FB0AA; --ink-3:#66786F; --line:#26332F; --line-2:#1C2724;
-  --accent:#5CC4A6; --accent-hover:#7AD3B8; --accent-soft:#12302A; --accent-line:#1F5446;
-  --ok:#5CC08E; --ok-soft:#13281E; --warn:#E3A94E; --warn-soft:#2D2314; --bad:#EF8277; --bad-soft:#321C1A; --code-bg:#111A17;
-  --top-bg:rgba(14,21,19,.92); --on-accent:#06130F; --paper-0:rgba(14,21,19,0);
-  --lime:#C8E07A; --on-lime:#14231F; --mint:#1D3A31;
-  --side-bg:#0A100E; --side-ink:#E4ECE8; --side-ink-2:#8FA29B; --side-active:#1B2A26; --side-line:#1E2B27;
-  --ok-line:#2B5B43; --warn-line:#6A5226; --bad-line:#6E322C; --chart:#3F9C80;
+  --paper:#0B1719; --surface:#132326; --ink:#E3EEF0; --ink-2:#A0B8BD; --ink-3:#738C92; --line:#24393E; --line-2:#1A2C30;
+  --accent:#7CC8DA; --accent-hover:#9BD8E6; --accent-soft:#143740; --accent-line:#2B5D6A;
+  --ok:#5CC08E; --ok-soft:#13281E; --warn:#E8B65C; --warn-soft:#2D2415; --bad:#EF8277; --bad-soft:#321C1A; --code-bg:#0E1D20;
+  --top-bg:rgba(11,23,25,.92); --on-accent:#0B1719; --paper-0:rgba(11,23,25,0);
+  --gold:#D6982A; --gold-ink:#F0C36A; --heading:#E3EEF0; --hero-1:#0B2F3A; --hero-2:#14596A;
+  --lime:#F0C36A; --on-lime:#16202C; --mint:#33291A;
+  --side-bg:#0D2A32; --side-ink:#E3EEF0; --side-ink-2:#9DBBC2; --side-active:#1A4450; --side-line:#23505C;
+  --ok-line:#2B5B43; --warn-line:#6A5226; --bad-line:#6E322C; --chart:#5FB0C3;
   --overlay:rgba(0,0,0,.55); --shadow:rgba(0,0,0,.4);
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   color-scheme:dark;
-  --paper:#0E1513; --surface:#16201D; --ink:#E4ECE8; --ink-2:#9FB0AA; --ink-3:#66786F; --line:#26332F; --line-2:#1C2724;
-  --accent:#5CC4A6; --accent-hover:#7AD3B8; --accent-soft:#12302A; --accent-line:#1F5446;
-  --ok:#5CC08E; --ok-soft:#13281E; --warn:#E3A94E; --warn-soft:#2D2314; --bad:#EF8277; --bad-soft:#321C1A; --code-bg:#111A17;
-  --top-bg:rgba(14,21,19,.92); --on-accent:#06130F; --paper-0:rgba(14,21,19,0);
-  --lime:#C8E07A; --on-lime:#14231F; --mint:#1D3A31;
-  --side-bg:#0A100E; --side-ink:#E4ECE8; --side-ink-2:#8FA29B; --side-active:#1B2A26; --side-line:#1E2B27;
-  --ok-line:#2B5B43; --warn-line:#6A5226; --bad-line:#6E322C; --chart:#3F9C80;
+  --paper:#0B1719; --surface:#132326; --ink:#E3EEF0; --ink-2:#A0B8BD; --ink-3:#738C92; --line:#24393E; --line-2:#1A2C30;
+  --accent:#7CC8DA; --accent-hover:#9BD8E6; --accent-soft:#143740; --accent-line:#2B5D6A;
+  --ok:#5CC08E; --ok-soft:#13281E; --warn:#E8B65C; --warn-soft:#2D2415; --bad:#EF8277; --bad-soft:#321C1A; --code-bg:#0E1D20;
+  --top-bg:rgba(11,23,25,.92); --on-accent:#0B1719; --paper-0:rgba(11,23,25,0);
+  --gold:#D6982A; --gold-ink:#F0C36A; --heading:#E3EEF0; --hero-1:#0B2F3A; --hero-2:#14596A;
+  --lime:#F0C36A; --on-lime:#16202C; --mint:#33291A;
+  --side-bg:#0D2A32; --side-ink:#E3EEF0; --side-ink-2:#9DBBC2; --side-active:#1A4450; --side-line:#23505C;
+  --ok-line:#2B5B43; --warn-line:#6A5226; --bad-line:#6E322C; --chart:#5FB0C3;
   --overlay:rgba(0,0,0,.55); --shadow:rgba(0,0,0,.4);
 } }
 *,*::before,*::after{box-sizing:border-box}
