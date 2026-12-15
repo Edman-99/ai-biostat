@@ -50,9 +50,10 @@ export function TutorChat({ caseId, step, context, messages, onChange, quick, on
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [left, setLeft] = useState(initialLeft)
-  const end = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLDivElement>(null)
 
-  useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }) }, [messages.length, busy])
+  // прокручивается только переписка: scrollIntoView сдвигал всю страницу (раздел «Анализ» открывался снизу)
+  useEffect(() => { const el = list.current; if (el && messages.length) el.scrollTop = el.scrollHeight }, [messages.length, busy])
 
   const send = async () => {
     const q = text.trim()
@@ -72,11 +73,10 @@ export function TutorChat({ caseId, step, context, messages, onChange, quick, on
 
   return (
     <div className="chat">
-      <div className="msgs" aria-live="polite">
+      <div className="msgs" aria-live="polite" ref={list}>
         {!messages.length && <div className="msg">{t('tutor.chat.welcome')}</div>}
         {messages.map((m, i) => <div key={i} className={`msg ${m.role === 'user' ? 'me' : ''}`}>{m.role === 'assistant' ? <RichText text={m.content} /> : m.content}</div>)}
         {busy && <div className="msg muted">{t('tutor.chat.thinking')}</div>}
-        <div ref={end} />
       </div>
       {!!quick.length && !messages.length && (
         <div className="quick">
