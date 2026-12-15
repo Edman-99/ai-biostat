@@ -429,3 +429,25 @@ h1.serif,h2.serif,.serif{font-weight:700; letter-spacing:-.005em}
 @media (max-width:600px){ .hero{padding:26px 20px 24px; border-radius:20px} .hero .eyebrow{border-radius:14px} }
 .hero h1.hero-title{font-size:42px; line-height:1.15}
 @media (max-width:600px){ .hero h1.hero-title{font-size:29px} }
+
+/* ===== v0.41.0: схема на главной — кнопки с пояснением ===== */
+.orbit{min-width:0}
+button.orb,button.orb-core{cursor:pointer; line-height:inherit; transition:background .15s, border-color .15s}
+.orb.o3{background:#fff; color:#0A4557; border-color:#fff}
+.orb:hover{background:#FBF0D9; border-color:#FBF0D9}
+.orb[aria-pressed="true"]{background:var(--lime); color:var(--on-lime); border-color:var(--lime)}
+.orb{z-index:1}
+.orb-core{z-index:1; padding:0}
+.orb-core:hover{background:rgba(255,255,255,.16)}
+.orb-core[aria-pressed="true"]{border:2px solid var(--lime); background:rgba(255,255,255,.16)}
+.orbit-info{margin:16px auto 0; max-width:340px; min-height:114px; padding:12px 16px; border-radius:14px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); color:var(--hero-ink)}
+.orbit-info b{color:var(--lime); font-size:14px}
+.orbit-info p{margin:4px 0 0; font-size:14px; line-height:1.45; color:var(--hero-ink)}
+@media (max-width:820px){
+  .orbit{margin-top:6px}
+  .orbit-visual{display:flex; flex-wrap:wrap; gap:8px; max-width:none; aspect-ratio:auto; margin:0}
+  .orbit-visual::before,.orbit-visual::after{display:none}
+  .orb,.orb.o1,.orb.o2,.orb.o3,.orb-core{position:static; inset:auto; transform:none; display:inline-flex; align-items:center; gap:5px; min-height:40px; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:700}
+  .orb-core b,.orb-core small{font-family:var(--font); font-size:13px; font-weight:700; color:#fff}
+  .orbit-info{max-width:none; margin-top:12px; min-height:116px}
+}

@@ -7,6 +7,7 @@ import { pick } from '@/core/localized'
 import { BLOCK_KEY, DEFAULT_PCT } from '@/domain/diagnostic/Diagnostic'
 import { useStepNames } from '@/screens/player/steps'
 import { ProgressBar } from '@/ui/common'
+import { OrbitTabs } from '@/ui/OrbitTabs'
 import { LearnerShell } from './LearnerShell'
 import { useCaseResults } from './useCaseResults'
 import { ExitInvite } from './DiagnosticResultScreen'
@@ -51,12 +52,7 @@ export function HomeScreen() {
             <button className="btn big" onClick={() => app.navigate('cases')}>{t('overview.openCases')}</button>
           </div>
         </div>
-        <div className="orbit-visual" aria-hidden="true">
-          <span className="orb o1">{t('overview.orbit.data')}</span>
-          <span className="orb o2">{t('overview.orbit.method')}</span>
-          <span className="orb o3">{t('overview.orbit.conclusion')}</span>
-          <div className="orb-core"><b>AI</b><small>{t('overview.orbit.tutor')}</small></div>
-        </div>
+        <OrbitTabs />
       </section>
 
       <ExitInvite />
