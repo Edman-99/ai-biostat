@@ -10,12 +10,12 @@ export function Step8AiCheck() {
     <>
       <h2>{t('step8.title')}</h2>
       <p>{t('step8.intro')}</p>
-      <div className="aiq">
+      <div className="aiq" role="radiogroup" aria-label={t('step8.pick')}>
         {def.aiTrap.fragments.map((f, i) => (
-          <span key={i}>
-            <span className={`frag ${c.frag === i ? 'sel' : ''}`} tabIndex={0} role="button" aria-pressed={c.frag === i}
-              onClick={() => patch({ frag: i })} onKeyDown={e => { if (e.key === 'Enter') patch({ frag: i }) }}>{f}</span>{' '}
-          </span>
+          <label key={i} className={`frag ${c.frag === i ? 'sel' : ''}`}>
+            <input type="radio" name="frag" checked={c.frag === i} onChange={() => patch({ frag: i })} />
+            <span>{i + 1}. {f}</span>
+          </label>
         ))}
       </div>
       <label className="f" htmlFor="fix">{t('step8.label')}</label>

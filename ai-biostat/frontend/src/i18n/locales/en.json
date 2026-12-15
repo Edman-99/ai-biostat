@@ -316,9 +316,10 @@
  },
  "step8": {
   "title": "Step 8. Critical check of AI",
-  "intro": "Below is a sample AI conclusion based on these data. It contains an error. Click the fragment with an error and explain what is correct. The tutor is not available at this step.",
-  "label": "What is wrong and what is correct",
-  "why": "Choose a fragment and write a correction (5+ words)",
+  "intro": "Below is a sample AI conclusion based on these data. Only one sentence contains an error; the others are correct. Choose it and explain what is correct. The tutor is not available at this step.",
+  "pick": "Choose the sentence with an error",
+  "label": "What is wrong in the chosen sentence and what is correct",
+  "why": "Choose a sentence and write a correction (5+ words)",
   "finish": "Finish case"
  },
  "step9": {
