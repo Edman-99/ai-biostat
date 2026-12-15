@@ -9,7 +9,11 @@ export type Screen = 'login' | 'diag' | 'diagres' | 'exitres' | 'home' | 'player
 export type DiagKind = 'entry' | 'exit'
 
 /** Разделы бокового меню студента и специалиста (по порядку). */
-export const LEARNER_SECTIONS: Screen[] = ['home', 'diagres', 'cases', 'tutor', 'analysis', 'aicheck', 'progress', 'exitres', 'survey']
+/** v0.39.3 (решение автора 15.12.2026): тренажёр «Проверка ИИ» скрыт (необязательный, пользовались 4 из 74); шаг 8 кейса остался.
+ *  Ответы в state.trainer сохраняются. Вернуть раздел — true. */
+export const AI_CHECK_SECTION: boolean = false
+export const LEARNER_SECTIONS: Screen[] = (['home', 'diagres', 'cases', 'tutor', 'analysis', 'aicheck', 'progress', 'exitres', 'survey'] as Screen[])
+  .filter(s => AI_CHECK_SECTION || s !== 'aicheck')
 
 export interface DiagState {
   idx: number

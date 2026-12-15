@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useServices } from '@/app/ServicesContext'
+import { AI_CHECK_SECTION } from '@/app/AppStore'
 import type { AnalyticsData } from '@/api/types'
 import { BLOCK_KEY } from '@/domain/diagnostic/Diagnostic'
 import { Note } from '@/ui/common'
@@ -74,15 +75,15 @@ export function AnalyticsTab() {
         <>
           {groups.includes('ТЕСТ') && !group && <Note kind="warn">{t('analytics.testGroup')}</Note>}
           <Note>{t('analytics.consentNote', consent)}</Note>
-          <div className="metric-row teacher-metrics">
+          <div className="metric-row teacher-metrics" style={AI_CHECK_SECTION ? undefined : { gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))' }}>
             <article className="metric"><small>{t('analytics.participants')}</small><b>{rep.participants}</b>
               <p className="small muted">{t('analytics.active7', { n: rep.active7 })}</p></article>
             <article className="metric"><small>{t('analytics.avgScore')}</small><b>{show(rep.avgScore, '')}{rep.avgScore !== null && <span>{t('progress.of100')}</span>}</b>
               <p className="small muted">{t('analytics.avgScoreNote')}</p></article>
             <article className="metric"><small>{t('analytics.completed')}</small><b>{rep.completed}</b>
               <p className="small muted">{t('analytics.started', { n: rep.started })}</p></article>
-            <article className="metric"><small>{t('analytics.trainer')}</small><b>{show(rep.trainerPct)}</b>
-              <p className="small muted">{t('analytics.trainerUsers', { n: rep.trainerUsers })}</p></article>
+            {AI_CHECK_SECTION && <article className="metric"><small>{t('analytics.trainer')}</small><b>{show(rep.trainerPct)}</b>
+              <p className="small muted">{t('analytics.trainerUsers', { n: rep.trainerUsers })}</p></article>}
           </div>
 
           <div className="teacher-grid">

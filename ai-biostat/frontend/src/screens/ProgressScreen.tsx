@@ -1,3 +1,4 @@
+import { AI_CHECK_SECTION } from '@/app/AppStore'
 import { useTranslation } from 'react-i18next'
 import { useAppState, useServices } from '@/app/ServicesContext'
 import { useLang } from '@/core/i18n'
@@ -41,14 +42,14 @@ export function ProgressScreen() {
     <LearnerShell>
       <PageHead eyebrow={t('progress.eyebrow')} title={t('progress.title')} lead={t('progress.lead')} />
 
-      <div className="metric-row">
+      <div className="metric-row" style={AI_CHECK_SECTION ? undefined : { gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))' }}>
         <Metric label={t('progress.casesDone')} value={String(done.length)} unit={`/${results.length}`}
           pct={results.length ? done.length / results.length * 100 : 0}
           note={available.length < results.length ? t('progress.casesAvailable', { n: available.length }) : undefined} />
         <Metric label={t('progress.avgScore')} value={avgScore === null ? '—' : String(avgScore)} unit={avgScore === null ? '' : t('progress.of100')}
           pct={avgScore} note={t('progress.preliminary')} />
-        <Metric label={t('progress.aiCheck')} value={trainerPct === null ? '—' : String(trainerPct)} unit={trainerPct === null ? '' : '%'}
-          pct={trainerPct} note={trainerPct === null ? t('progress.aiCheckNone') : undefined} />
+        {AI_CHECK_SECTION && <Metric label={t('progress.aiCheck')} value={trainerPct === null ? '—' : String(trainerPct)} unit={trainerPct === null ? '' : '%'}
+          pct={trainerPct} note={trainerPct === null ? t('progress.aiCheckNone') : undefined} />}
       </div>
 
       <div className="panel" style={{ marginTop: 18 }}>

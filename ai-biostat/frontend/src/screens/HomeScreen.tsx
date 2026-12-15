@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Screen } from '@/app/AppStore'
+import { AI_CHECK_SECTION, type Screen } from '@/app/AppStore'
 import { useAppState, useServices } from '@/app/ServicesContext'
 import { useLang } from '@/core/i18n'
 import { pick } from '@/core/localized'
@@ -16,7 +16,7 @@ import { useCaseLabel } from './useCaseLabel'
 const ROUTE: { key: string; icon: string; to: Screen }[] = [
   { key: 'diag', icon: '⌁', to: 'diagres' },
   { key: 'practice', icon: '▦', to: 'cases' },
-  { key: 'critical', icon: '✦', to: 'aicheck' },
+  { key: 'critical', icon: '✦', to: AI_CHECK_SECTION ? 'aicheck' : 'cases' },
   { key: 'reflection', icon: '↗', to: 'progress' },
 ]
 
