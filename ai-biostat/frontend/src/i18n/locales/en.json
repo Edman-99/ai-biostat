@@ -1386,7 +1386,7 @@
  "consent": {
   "title": "Informed consent to take part in pilot testing",
   "paragraphs": [
-   "I have been informed of the purpose and procedure of the testing and voluntarily agree to take part. I work under a code, without giving my name, and the information is confidential. I allow my answers and data about my work on the site to be used for scientific purposes and the results to be published in aggregate form."
+   "I have been informed of the purpose and procedure of the testing and voluntarily agree to take part. I work under a code, without giving my name or other personal data. I allow my answers and data about my work on the site to be used for scientific purposes and the results to be published in aggregate form."
   ],
   "agree": "I agree",
   "decline": "I do not agree",
