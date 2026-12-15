@@ -12,6 +12,7 @@ import {
   type CodePair, type Vars,
 } from '@/domain/analysis/Methods'
 import { chartFor, type ChartSpec } from '@/domain/analysis/ChartData'
+import { conclude, concludeDescribe, splitFacts, withFacts } from '@/domain/analysis/Conclusion'
 import { RUN_TIMEOUT_MS, shortError } from '@/domain/code/BrowserCodeRunner'
 import type { CodeLang } from '@/domain/progress/types'
 import { CopyContext, TUTOR_URL } from '@/screens/player/TutorPanel'
@@ -90,7 +91,7 @@ export function AnalysisScreen() {
   const [events, setEvents] = useState<Record<string, string>>({})
   const [runLang, setRunLang] = useState<CodeLang>('Python')
   const [busy, setBusy] = useState<'' | 'loading' | 'running'>('')
-  const [result, setResult] = useState<{ method: string; summary?: { column: string; s: Summary }; chart?: ChartSpec | null; output?: string; error?: string; code: CodePair } | null>(null)
+  const [result, setResult] = useState<{ method: string; summary?: { column: string; s: Summary }; chart?: ChartSpec | null; output?: string; error?: string; code: CodePair; conclusion?: string[]; caseData?: boolean } | null>(null)
   const [tab, setTab] = useState<Tab>('results')
   const [chat, setChat] = useState<ChatMessage[]>([])
 
@@ -127,9 +128,12 @@ export function AnalysisScreen() {
     research.trackSection('analysis_run', { method: methodKey, lang: runLang, learning: ds.name === 'case21_hiv_employment.csv' })
     // график строит браузер сразу; R/Python считают остальное
     const chart = chartFor(methodKey, ds, cols, isNum, events)
+    // данные учебного кейса: вывод студент пишет сам на шаге 7 (он оценивается), готовый не показываем
+    const caseData = /^case\d+_/i.test(ds.name)
     if (methodKey === 'describe') {
       const column = String(cols.y)
-      setResult({ method: methodKey, summary: { column, s: describe(ds, column, !isNum(column)) }, chart, code })
+      setResult({ method: methodKey, summary: { column, s: describe(ds, column, !isNum(column)) }, chart, code, caseData,
+        conclusion: caseData ? [] : concludeDescribe(ds, column, isNum(column), t, lang) })
       return
     }
     if (method.chartOnly) { setResult({ method: methodKey, chart, code }); return }
@@ -139,11 +143,13 @@ export function AnalysisScreen() {
       if (!engine.loaded) { setBusy('loading'); await engine.load() }
     } catch { setBusy(''); setResult({ method: methodKey, chart, error: t('analysis.engineFail'), code }); return }
     setBusy('running')
-    const res = await engine.run(runLang === 'R' ? code.r : code.python, [{ name: 'data.csv', content: toCsv(ds.columns, ds.rows) }], RUN_TIMEOUT_MS)
+    const full = withFacts(methodKey, code, vars)
+    const res = await engine.run(runLang === 'R' ? full.r : full.python, [{ name: 'data.csv', content: toCsv(ds.columns, ds.rows) }], RUN_TIMEOUT_MS)
     setBusy('')
+    const { output, facts } = splitFacts(res.output)
     setResult(res.ok
-      ? { method: methodKey, chart, output: res.output.trimEnd(), code }
-      : { method: methodKey, chart, output: res.output, error: t('analysis.runError', { err: shortError(res.error ?? (res.timeout ? 'timeout' : '')) }), code })
+      ? { method: methodKey, chart, output, code, caseData, conclusion: caseData ? [] : conclude(methodKey, facts, ds, vars, t, lang) }
+      : { method: methodKey, chart, output, error: t('analysis.runError', { err: shortError(res.error ?? (res.timeout ? 'timeout' : '')) }), code })
   }
 
   const usedVars = method.roles.map(r => `${label(r.key)}: ${([] as string[]).concat(cols[r.key] ?? []).join(', ') || '—'}`).join('; ')
@@ -238,6 +244,14 @@ export function AnalysisScreen() {
                 {result.chart && <Chart spec={result.chart} />}
                 {result.error && <Note kind="bad">{result.error}</Note>}
                 {result.output !== undefined && result.output !== '' && <pre className="out" style={{ marginTop: 0 }}>{result.output}</pre>}
+                {!!result.conclusion?.length && (
+                  <div className="an-concl">
+                    <b>{t('analysis.concl.title')}</b>
+                    <ul>{result.conclusion.map(x => <li key={x}>{x}</li>)}</ul>
+                    <p className="small muted">{t('analysis.concl.auto')}</p>
+                  </div>
+                )}
+                {result.caseData && <Note>{t('analysis.concl.own')}</Note>}
                 {!result.summary && <p className="small"><b>{t('analysis.read')}:</b> {t(`analysis.m.${result.method}.read`)}</p>}
                 {busy === 'running' && <p className="small muted">{t('analysis.running')}</p>}
               </>

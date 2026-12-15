@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseCsv, toCsv } from './analysis/Dataset'
 import { chartFor, histogram, kaplanMeier, normQuantile } from './analysis/ChartData'
+import { coefName, conclude, splitFacts, withFacts } from './analysis/Conclusion'
+import ru from '@/i18n/locales/ru.json'
+import kk from '@/i18n/locales/kk.json'
+import en from '@/i18n/locales/en.json'
 import { checkChoice, defaultEvent, levelsOf, METHODS, numericChecker, storedNumberChecker, type Vars } from './analysis/Methods'
 
 /** Небольшой набор со всеми типами столбцов (кириллица в названиях — как бывает у студентов). */
@@ -110,9 +114,57 @@ describe.runIf(!!process.env.AIB_ANALYSIS)('выгрузка кода метод
     mkdirSync(dir, { recursive: true })
     writeFileSync(join(dir, 'data.csv'), toCsv(ds.columns, ds.rows))
     METHODS.forEach(m => {
-      const c = m.build(varsFor(m.key))
+      const c = withFacts(m.key, m.build(varsFor(m.key)), varsFor(m.key))
       writeFileSync(join(dir, `${m.key}.py`), c.python)
       writeFileSync(join(dir, `${m.key}.R`), c.r)
     })
+  })
+})
+
+/** t() без i18next: подстановка {{…}} из словаря; неизвестный ключ или пустой параметр — ошибка. */
+const tr = (dict: unknown) => (key: string, params: Record<string, unknown> = {}) => {
+  const s = key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], dict)
+  if (typeof s !== 'string') throw new Error(`нет ключа ${key}`)
+  return s.replace(/\{\{(\w+)\}\}/g, (_, k) => { if (params[k] === undefined) throw new Error(`${key}: нет {{${k}}}`); return String(params[k]) })
+}
+
+describe('готовый вывод', () => {
+  it('служебные строки не видны, числа попадают в вывод (пример автора: до/после 4 недель)', () => {
+    const { output, facts } = splitFacts('Paired t-test\n@@ma=151.5\n@@mb=138.9\n@@lo=11.523\n@@hi=13.677\n@@t=26.465\n@@df=9\n@@p=7.587e-10\n')
+    expect(output).toBe('Paired t-test')
+    const text = conclude('paired', facts, ds, varsFor('paired'), tr(ru), 'ru').join(' ')
+    expect(text).toContain('ниже в среднем на 12,6 (95% ДИ от 11,52 до 13,68)')
+    expect(text).toContain('t(9) = 26,46; p < 0,001')
+  })
+  it('незначимый результат не называется доказательством отсутствия различий', () => {
+    const { facts } = splitFacts('@@la=A\n@@lb=B\n@@ma=5\n@@mb=5.1\n@@lo=-1\n@@hi=0.8\n@@t=-0.2\n@@df=58\n@@p=0.84')
+    expect(conclude('ttest', facts, ds, varsFor('ttest'), tr(ru), 'ru').join(' ')).toContain('не доказывает')
+  })
+  it('нет чисел — нет вывода', () => {
+    METHODS.forEach(m => expect(conclude(m.key, { num: {}, str: {}, rows: [] }, ds, varsFor(m.key), tr(ru), 'ru'), m.key).toEqual([]))
+  })
+  it('имена коэффициентов R и Python', () => {
+    expect(coefName('sexМ', ['age', 'sex'])).toEqual({ col: 'sex', level: 'М' })
+    expect(coefName('C(Q("sex"))[T.М]', ['age', 'sex'])).toEqual({ col: 'sex', level: 'М' })
+    expect(coefName('Q("age")', ['age', 'sex'])).toEqual({ col: 'age', level: '' })
+    expect(coefName('(Intercept)', ['age'])).toBeNull()
+  })
+})
+
+/** AIB_OUT=<папка с выводами *.out> — собрать выводы по настоящим результатам R/Python на трёх языках. */
+describe.runIf(!!process.env.AIB_OUT)('выводы по настоящим результатам', () => {
+  it('пишет файл', () => {
+    const dir = process.env.AIB_OUT!
+    const lines: string[] = []
+    for (const ext of ['py', 'R']) for (const m of METHODS) {
+      const f = join(dir, `${m.key}.${ext}.out`)
+      if (!existsSync(f)) continue
+      const { facts } = splitFacts(readFileSync(f, 'utf8'))
+      for (const [lang, dict] of [['ru', ru], ['kk', kk], ['en', en]] as const) {
+        const c = conclude(m.key, facts, ds, varsFor(m.key), tr(dict), lang)
+        lines.push(`[${ext}] ${m.key} ${lang}: ${c.join(' | ') || '— ПУСТО'}`)
+      }
+    }
+    writeFileSync(join(dir, 'conclusions.txt'), lines.join('\n'))
   })
 })
