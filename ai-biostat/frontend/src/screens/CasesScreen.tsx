@@ -57,7 +57,6 @@ export function CasesScreen() {
       <div className="case-grid">
         {results.map(r => <CaseCard key={r.entry.id} r={r} featured={r.entry.id === featured} />)}
       </div>
-      <p className="small muted" style={{ marginTop: 18 }}>{t('home.footer')}</p>
     </LearnerShell>
   )
 }

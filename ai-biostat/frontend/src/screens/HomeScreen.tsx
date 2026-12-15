@@ -61,10 +61,6 @@ export function HomeScreen() {
 
       <ExitInvite />
       <SurveyInvite />
-      <div style={{ marginTop: 26 }}>
-        <h2>{t('home.hello')}</h2>
-      </div>
-
       {current?.progress && current.status === 'progress' && (
         <div className="cont" style={{ marginTop: 14 }}>
           <div>
@@ -100,7 +96,6 @@ export function HomeScreen() {
           <div className="comp" key={k}><span className="small muted">{t(`blocks.${BLOCK_KEY[k]}`)}</span><b>{v}%</b><ProgressBar pct={v} /></div>
         ))}
       </div>
-      <p className="small muted">{t('home.footer')}</p>
     </LearnerShell>
   )
 }

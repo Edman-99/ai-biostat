@@ -94,8 +94,6 @@
   "entryStart": "Take the entry diagnostic"
  },
  "home": {
-  "hello": "Hello",
-  "helloName": "Hello, {{name}}",
   "fillProfile": "Add your name in the profile so the teacher can see whose work this is.",
   "openProfile": "Open profile",
   "stoppedHere": "You stopped here",
@@ -105,7 +103,6 @@
   "startCase": "Start case",
   "pilotCases": "Pilot cases",
   "notFilled": "not filled in the prototype",
-  "footer": "All pilot cases contain training data only. The other 25 catalogue cases come after the pilot.",
   "level": {
    "basic": "Basic",
    "advanced": "Advanced"
