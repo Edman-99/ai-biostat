@@ -26,8 +26,18 @@ export function StepFooter({ canNext, why, label, onNext, showBack }: Props) {
     return () => document.removeEventListener('keydown', onKey)
   }, [])
 
+  // телефон: высота нижней панели бывает разной (подсказка в 1–3 строки) — кнопка «Репетитор» встаёт строго над ней
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = box.current, root = document.documentElement
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => root.style.setProperty('--foot-h', `${el.offsetHeight}px`))
+    ro.observe(el)
+    return () => { ro.disconnect(); root.style.removeProperty('--foot-h') }
+  }, [])
+
   return (
-    <div className="foot">
+    <div className="foot" ref={box}>
       <div>{withBack && <button className="btn" onClick={back}>← {t('common.back')}</button>}</div>
       <div>
         <button className="btn primary" disabled={!canNext} onClick={onNext}>{label || t('common.next')}</button>

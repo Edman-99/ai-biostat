@@ -229,7 +229,7 @@ code,.code{font-family:var(--mono); font-size:13.5px}
   .mstep .seg10 button{height:6px; border:0; border-radius:3px; background:var(--line-2); padding:0}
   .mstep .seg10 button.done{background:var(--accent-line)}
   .mstep .seg10 button.cur{background:var(--accent)}
-  .stage{padding:20px 16px 110px}
+  .stage{padding:20px 16px calc(var(--foot-h, 40px) + 76px)}
   .foot{position:fixed; left:0; right:0; bottom:0; margin:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px)); background:var(--surface); border-top:1px solid var(--line); align-items:center}
   .foot .kbd{display:none}
   .foot > div:last-child{flex:1; display:flex; flex-direction:column; align-items:stretch}
@@ -240,7 +240,7 @@ code,.code{font-family:var(--mono); font-size:13.5px}
   .tutor header::before{content:""; display:block; width:40px; height:4px; border-radius:2px; background:var(--line); margin:0 auto 10px}
   .backdrop.open{display:block; position:fixed; inset:0; background:var(--overlay); z-index:24}
   #tclose{display:inline-block}
-  .tutor-fab{display:flex; align-items:center; gap:6px; position:fixed; right:16px; bottom:calc(84px + env(safe-area-inset-bottom,0px)); z-index:20; border-radius:24px; padding:10px 16px; background:var(--surface); color:var(--accent); border:1px solid var(--accent-line); font-weight:600; box-shadow:0 4px 16px var(--shadow)}
+  .tutor-fab{display:flex; align-items:center; gap:6px; position:fixed; right:16px; bottom:calc(var(--foot-h, env(safe-area-inset-bottom,0px)) + 12px); z-index:20; border-radius:24px; padding:10px 16px; background:var(--surface); color:var(--accent); border:1px solid var(--accent-line); font-weight:600; box-shadow:0 4px 16px var(--shadow)}
   .comps{grid-template-columns:repeat(2,1fr)}
   .cards3{grid-template-columns:1fr}
 }
@@ -257,6 +257,7 @@ code,.code{font-family:var(--mono); font-size:13.5px}
   .group-form > div, .group-form .g-name{width:100%}
   .group-form .g-count{width:120px}
   .top .ctx .stepof{display:none}
+  .top:has(.ctx .btn) .appver{display:none}
   .wrap{padding:18px 16px 40px}
   .center{margin:24px auto; padding:0 16px}
   .panel{padding:18px; border-radius:14px}
