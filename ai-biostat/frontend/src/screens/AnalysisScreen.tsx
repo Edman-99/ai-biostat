@@ -25,11 +25,13 @@ import { LearnerShell } from './LearnerShell'
 const MAX_FILE_BYTES = 5 * 1024 * 1024
 
 /** Учебный набор — данные кейса 21 (с теми же ошибками ввода, что на шаге 2: их видно по min/max). */
+/** учебный набор — данные кейса 21; имя файла на экране не показываем (номер кейса внутренний) */
+const LEARNING_FILE = 'case21_hiv_employment.csv'
 function learningDataset(lang: Lang): Dataset {
   const rows = generateCase21Rows(lang).map(r => ({
     id: String(r.id), age: String(r.age), sex: r.sex, employment: r.emp, viral_load: String(r.vl), vl_suppressed: r.sup,
   }))
-  return { name: 'case21_hiv_employment.csv', delimiter: ',', columns: Object.keys(rows[0]), rows }
+  return { name: LEARNING_FILE, delimiter: ',', columns: Object.keys(rows[0]), rows }
 }
 
 type Tab = 'results' | 'python' | 'r'
@@ -125,7 +127,7 @@ export function AnalysisScreen() {
     if (!ds || problem) return
     const code = method.build(vars)
     setTab('results')
-    research.trackSection('analysis_run', { method: methodKey, lang: runLang, learning: ds.name === 'case21_hiv_employment.csv' })
+    research.trackSection('analysis_run', { method: methodKey, lang: runLang, learning: ds.name === LEARNING_FILE })
     // график строит браузер сразу; R/Python считают остальное
     const chart = chartFor(methodKey, ds, cols, isNum, events)
     // данные учебного кейса: вывод студент пишет сам на шаге 7 (он оценивается), готовый не показываем
@@ -171,7 +173,7 @@ export function AnalysisScreen() {
           <button className="btn" style={{ width: '100%' }} onClick={() => load(learningDataset(lang))}>{t('analysis.useLearning')}</button>
           <div className="dataset-status">
             {error ? <span style={{ color: 'var(--bad)' }}>{error}</span>
-              : ds ? t('analysis.loaded', { name: ds.name, rows: ds.rows.length, cols: ds.columns.length })
+              : ds ? t(ds.name === LEARNING_FILE ? 'analysis.loadedLearning' : 'analysis.loaded', { name: ds.name, rows: ds.rows.length, cols: ds.columns.length })
                 : t('analysis.noData')}
           </div>
 
