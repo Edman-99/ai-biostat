@@ -815,7 +815,7 @@
   "concl": {
    "title": "Conclusion",
    "auto": "The conclusion is generated automatically from the calculated numbers (significance level 0.05). Check that the method suits your data.",
-   "own": "These are data from a training case: you write the conclusion yourself at the “Interpretation” step. For your own file the conclusion appears here.",
+   "own": "These are training data. For your own file the conclusion appears here.",
    "and": "and",
    "ci": "(95% CI {{lo}} to {{hi}})",
    "or": "OR",
