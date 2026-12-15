@@ -710,7 +710,6 @@
  "casesPage": {
   "eyebrow": "Practice cases",
   "title": "Learn from medical data",
-  "lead": "Each case goes from a research question to a professional conclusion. The data are simulated specifically for training.",
   "steps": "10 steps",
   "time": "autosave",
   "review": "Open",

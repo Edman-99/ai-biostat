@@ -50,7 +50,7 @@ export function CasesScreen() {
 
   return (
     <LearnerShell>
-      <PageHead eyebrow={t('casesPage.eyebrow')} title={t('casesPage.title')} lead={t('casesPage.lead')} />
+      <PageHead eyebrow={t('casesPage.eyebrow')} title={t('casesPage.title')} />
       {/* студент выбирает один кейс: подсказка, пока выбор не сделан */}
       {me?.role === 'student' && programOf(me.group) && !isTestGroup(me.group) && !results.some(r => r.chosenId) && results.length > 1 &&
         <Note>{t('casesPage.chooseOne')}</Note>}
