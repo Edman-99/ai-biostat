@@ -748,7 +748,7 @@
  "analysis": {
   "eyebrow": "Data analysis tools",
   "title": "R and Python module",
-  "lead": "Upload a de-identified CSV file or use the learning dataset, choose a method and variables — the calculation runs in real R or Python right in the browser. The code can be copied to RStudio or Jupyter with the same result.",
+  "lead": "Upload a de-identified CSV file or use the learning dataset, choose a method and variables — the calculation runs in real R or Python right in the browser.",
   "mode": "Training mode",
   "step1": "1. Dataset",
   "privacy": "Do not upload names or other personal data. The file is processed only in your browser and is not sent to the server.",
