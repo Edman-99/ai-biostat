@@ -15,7 +15,6 @@ export function ExitInvite() {
   return (
     <div className="cont" style={{ margin: '16px 0' }}>
       <div>
-        <p className="eyebrow" style={{ marginBottom: 6 }}>{t('diag.exitEyebrow')}</p>
         <h2 style={{ margin: '0 0 4px' }}>{t('diag.exitOpenTitle')}</h2>
         <p className="small muted" style={{ margin: 0 }}>{t('diag.exitOpenText')}</p>
       </div>
