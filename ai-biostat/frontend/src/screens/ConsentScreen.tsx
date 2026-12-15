@@ -5,23 +5,20 @@ import { CONSENT_VERSION } from '@/domain/consent/Consent'
 import { Note } from '@/ui/common'
 import { TopBar } from '@/ui/TopBar'
 
-/** Информационный лист исследования (тексты — i18n consent.sections). */
+/** Текст согласия (i18n consent.paragraphs). */
 export function ConsentText() {
   const { t } = useTranslation()
-  const sections = t('consent.sections', { returnObjects: true }) as [string, string][]
   return (
     <div className="consent-text">
-      {sections.map(([h, p]) => <div key={h}><h3>{h}</h3><p>{p}</p></div>)}
-      <p className="small muted">{t('consent.version', { v: CONSENT_VERSION })}</p>
+      {(t('consent.paragraphs', { returnObjects: true }) as string[]).map(p => <p key={p}>{p}</p>)}
     </div>
   )
 }
 
-/** Кнопки «согласен / не согласен»; согласие — только после отметки «прочитал(а), мне 18 лет». */
+/** Кнопки «согласен / не согласен». */
 export function ConsentButtons({ onDone }: { onDone?: () => void }) {
   const { t } = useTranslation()
   const { session } = useServices()
-  const [read, setRead] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const answer = async (agree: boolean) => {
@@ -32,13 +29,9 @@ export function ConsentButtons({ onDone }: { onDone?: () => void }) {
   }
   return (
     <>
-      <label className="row" style={{ gap: 8, alignItems: 'flex-start', margin: '16px 0 12px' }}>
-        <input type="checkbox" checked={read} onChange={e => setRead(e.target.checked)} style={{ marginTop: 4 }} />
-        <span>{t('consent.confirm')}</span>
-      </label>
       {error && <Note kind="bad">{error}</Note>}
       <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-        <button className="btn primary" disabled={!read || busy} onClick={() => answer(true)}>{t('consent.agree')}</button>
+        <button className="btn primary" disabled={busy} onClick={() => answer(true)}>{t('consent.agree')}</button>
         <button className="btn" disabled={busy} onClick={() => answer(false)}>{t('consent.decline')}</button>
       </div>
     </>
@@ -54,7 +47,6 @@ export function ConsentScreen() {
       <main className="center" style={{ maxWidth: 760 }}>
         <p className="eyebrow">{t('consent.eyebrow')}</p>
         <h1 className="serif">{t('consent.title')}</h1>
-        <p className="muted">{t('consent.lead')}</p>
         <div className="panel"><ConsentText /><ConsentButtons /></div>
       </main>
     </>

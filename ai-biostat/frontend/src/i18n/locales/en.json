@@ -1386,34 +1386,13 @@
  },
  "consent": {
   "eyebrow": "Pilot study",
-  "title": "Informed consent to take part in the study",
-  "lead": "Before you start, please read the information about the study and make your decision.",
-  "sections": [
-   [
-    "Purpose",
-    "The AI-Biostat web application is being piloted as part of a doctoral study. We are studying whether learning with practical cases and an AI tutor helps students master biostatistics."
-   ],
-   [
-    "What you will do",
-    "Take the entry diagnostic (10 questions), complete one practical case, take the final diagnostic (10 questions) and a questionnaire. The learning sections are optional."
-   ],
-   [
-    "What data are collected",
-    "Your answers to the diagnostics, the case and the questionnaire; your questions to the AI tutor and its answers; your actions on the site (moving between steps, running the analysis) with date and time."
-   ],
-   [
-    "Confidentiality",
-    "You work under a participant code only. Names, ID numbers and contacts are not collected. The link between codes and students is kept separately by the teacher and is not passed to the study. Results are published only in aggregate form, without identifying individual participants. The data are stored on a server outside Kazakhstan (Australia); questions to the AI tutor are processed by the Claude service (USA)."
-   ],
-   [
-    "Voluntary participation",
-    "Participation is voluntary; declining does not affect your grade. Your decision also applies to answers collected earlier, and you can change it in your profile."
-   ]
+  "title": "Informed consent to take part in pilot testing",
+  "paragraphs": [
+   "I voluntarily agree to take part in the pilot testing of the AI-Biostat web application, which studies the use of artificial intelligence in teaching biostatistics. I have been informed of the purpose and procedure of the testing: entry diagnostic, practical case, final diagnostic and feedback questionnaire.",
+   "I understand that I work under a code, without giving my name, that the information will be confidential and that in the study it will be used for scientific purposes only. I give permission to process my answers, including those collected earlier, my questions to the AI tutor and data about my work on the site, and to publish the results in aggregate form."
   ],
-  "confirm": "I have read the information about the study and I am 18 or older",
-  "agree": "I agree to take part",
+  "agree": "I agree to take part in the pilot testing",
   "decline": "I do not agree",
-  "version": "Version {{v}}",
   "statusYes": "You have agreed to take part in the study.",
   "statusNo": "You are not taking part in the study: your data are not used in it. You can still use the site.",
   "withdraw": "Withdraw consent",
