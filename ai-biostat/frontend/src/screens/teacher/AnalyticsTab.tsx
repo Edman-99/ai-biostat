@@ -29,6 +29,10 @@ export function AnalyticsTab() {
 
   const groups = useMemo(() => (data ? analytics.groups(data) : []), [data, analytics])
   const rep = useMemo(() => (data ? analytics.report(data, group || null) : null), [data, analytics, group])
+  const consent = useMemo(() => {
+    const rows = (data?.consent ?? []).filter(c => !group || c.grp === group)
+    return { yes: rows.filter(c => c.agreed === 1).length, no: rows.filter(c => c.agreed === 0).length, none: rows.filter(c => c.agreed == null).length }
+  }, [data, group])
   const paired = useMemo(() => (data ? pairedRows(data, group || null) : []), [data, group])
   const gains = useMemo(() => gainSummary(paired), [paired])
   const blockName = (k: string) => (k === TOTAL ? t('analytics.gain.total') : t(`blocks.${BLOCK_KEY[k]}`))
@@ -59,6 +63,7 @@ export function AnalyticsTab() {
       {rep && (
         <>
           {groups.includes('ТЕСТ') && !group && <Note kind="warn">{t('analytics.testGroup')}</Note>}
+          <Note>{t('analytics.consentNote', consent)}</Note>
           <div className="metric-row teacher-metrics">
             <article className="metric"><small>{t('analytics.participants')}</small><b>{rep.participants}</b>
               <p className="small muted">{t('analytics.active7', { n: rep.active7 })}</p></article>

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppState, useServices } from '@/app/ServicesContext'
 import { TopBar } from '@/ui/TopBar'
 import { ChangePasswordForm } from './ChangePasswordForm'
+import { ConsentProfile } from './ConsentScreen'
 
 /** Профиль: код, роль, группа и смена пароля. Имён в системе нет — только коды (решение автора 01.12.2026). */
 export function ProfileScreen() {
@@ -19,6 +20,7 @@ export function ProfileScreen() {
             <button className="btn" onClick={() => app.closeProfile()}>{t('common.backArrow')}</button>
           </div>
         </div>
+        <ConsentProfile />
         <ChangePasswordForm />
       </main>
     </>

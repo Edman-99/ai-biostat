@@ -10,7 +10,7 @@ export function welcomeSeen(code: string): boolean {
 
 /**
  * Приветствие пилота (v0.33.0, текст автора 08.12.2026): один раз при первом входе студента/специалиста, до диагностики.
- * Информированное согласие автор решил пока не делать (вариант с согласием — коммит 89028fc, отменён 74bfbcb).
+ * После него — информированное согласие (ConsentScreen, v0.39.0).
  */
 export function WelcomeScreen({ code, onClose }: { code: string; onClose: () => void }) {
   const { t } = useTranslation()

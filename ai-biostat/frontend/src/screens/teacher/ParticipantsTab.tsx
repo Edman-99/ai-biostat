@@ -10,7 +10,7 @@ import { TeacherScopePanel } from './TeacherScopePanel'
 import type { OverviewState } from './useOverview'
 import { useCaseLabel } from '../useCaseLabel'
 
-const EXPORTS: ExportKind[] = ['attempts', 'events', 'diagnostics', 'disputes', 'tutor']
+const EXPORTS: ExportKind[] = ['attempts', 'events', 'diagnostics', 'disputes', 'tutor', 'consents']
 
 const scoreText = (p: OverviewPerson) => `${p.score ?? '—'}${p.grade ? ` · ${p.grade}` : ''}`
 const rowKey = (p: OverviewPerson) => `${p.code}|${p.case_id ?? ''}`

@@ -95,6 +95,8 @@ def _me(u):
         with db.connect() as con:
             out["exit_open"] = _exit_open(con, u["grp"], u["code"])
             out["survey_open"] = _survey_open(con, u["grp"])
+            c = con.execute("SELECT agreed FROM consents WHERE code=?", (u["code"],)).fetchone()
+            out["consent"] = None if c is None else bool(c["agreed"])   # None — ещё не отвечал
     return out
 
 
@@ -115,6 +117,29 @@ def me(user=Depends(current)):
     return _me(user)
 
 
+
+
+class ConsentIn(BaseModel):
+    agree: bool
+    version: str = ""
+
+
+@app.post("/api/consent")
+def consent(body: ConsentIn, user=Depends(current)):
+    """Информированное согласие на участие в исследовании (v0.33.0). Можно изменить/отозвать в профиле.
+    Без согласия студент учится как обычно, но его данные не попадают в аналитику и выгрузки для исследования."""
+    if user["role"] == "teacher":
+        raise HTTPException(400, "Согласие дают студенты и специалисты")
+    with db.connect() as con:
+        con.execute("INSERT INTO consents(code, agreed, version, ts) VALUES(?,?,?,?) ON CONFLICT(code) DO UPDATE SET "
+                    "agreed=excluded.agreed, version=excluded.version, ts=excluded.ts",
+                    (user["code"], int(body.agree), body.version[:40], time.time()))
+        db.audit(con, user["code"], "consent_yes" if body.agree else "consent_no", body.version[:40])
+    return {"ok": True}
+
+
+# только давшие согласие — в аналитике и выгрузках для исследования
+CONSENTED = "code IN (SELECT code FROM consents WHERE agreed=1)"
 
 
 class PasswordChange(BaseModel):
@@ -276,9 +301,11 @@ def analytics(t=Depends(teacher)):
     cond, args = access.group_filter(t["scope"], "p.grp")
     vis, vargs = _visible(t)
     with db.connect() as con:
-        people = con.execute("""SELECT p.code, p.role, p.grp, s.updated_at AS last_active
-            FROM participants p LEFT JOIN state s ON s.code=p.code
+        everyone = con.execute("""SELECT p.code, p.role, p.grp, s.updated_at AS last_active, c.agreed
+            FROM participants p LEFT JOIN state s ON s.code=p.code LEFT JOIN consents c ON c.code=p.code
             WHERE p.role!='teacher' AND p.active=1 AND """ + cond, args).fetchall()
+        people = [r for r in everyone if r["agreed"] == 1]
+        vis = f"{vis} AND {CONSENTED}"
         attempts = con.execute("SELECT code, case_id, status, score, max_step, answers FROM attempts WHERE " + vis,
                                vargs).fetchall()
         diags = con.execute("SELECT code, variant, pct FROM diagnostics WHERE " + vis + " ORDER BY ts", vargs).fetchall()
@@ -292,7 +319,9 @@ def analytics(t=Depends(teacher)):
         if tr:
             trainer[r["code"]] = tr
     return {
-        "people": [dict(r) for r in people],
+        "people": [{k: r[k] for k in ("code", "role", "grp", "last_active")} for r in people],
+        # согласие на участие (по группам — фильтрует браузер): да / нет / ещё не отвечали
+        "consent": [{"grp": r["grp"], "agreed": r["agreed"]} for r in everyone],
         "attempts": [{"code": r["code"], "case_id": r["case_id"], "status": r["status"], "score": r["score"],
                       "max_step": r["max_step"], "progress": _json(r["answers"], None)} for r in attempts],
         "diagnostics": first_diag,
@@ -679,6 +708,8 @@ def diagnostics_status(t=Depends(teacher)):
               SUM(EXISTS(SELECT 1 FROM diagnostics d WHERE d.code=p.code AND d.variant='A')) AS entry_done,
               SUM(EXISTS(SELECT 1 FROM diagnostics d WHERE d.code=p.code AND d.variant='B')) AS exit_done,
               SUM(EXISTS(SELECT 1 FROM attempts a WHERE a.code=p.code AND a.max_step>=10)) AS case_done,
+              SUM(EXISTS(SELECT 1 FROM consents c WHERE c.code=p.code AND c.agreed=1)) AS consent_yes,
+              SUM(EXISTS(SELECT 1 FROM consents c WHERE c.code=p.code AND c.agreed=0)) AS consent_no,
               EXISTS(SELECT 1 FROM exit_open e WHERE e.grp=p.grp) AS exit_open
             FROM participants p
             WHERE p.role!='teacher' AND p.active=1 AND COALESCE(p.grp,'')!='' AND {cond}
@@ -802,7 +833,10 @@ EXPORTS = {
     "diagnostics": "SELECT code, variant, answers, pct, ts FROM diagnostics",
     "disputes": "SELECT code, case_id, step, ai_score, status, decision, new_score, reason, created_at, resolved_at FROM disputes",
     "tutor": "SELECT code, case_id, step, role, content, input_tokens, output_tokens, ts FROM tutor_messages",
+    "consents": "SELECT c.code, p.grp, c.agreed, c.version, c.ts FROM consents c JOIN participants p ON p.code=c.code",
 }
+# выгрузки, в которые попадают только давшие согласие (оспаривания и сами согласия — все)
+RESEARCH_EXPORTS = {"attempts", "events", "diagnostics", "tutor"}
 
 
 @app.get("/api/teacher/export/survey.csv")
@@ -811,7 +845,8 @@ def export_survey(t=Depends(teacher)):
     Ответы преподавателей видит только главный."""
     vis, vargs = _visible(t)
     with db.connect() as con:
-        rows = con.execute(f"SELECT code, role, grp, sus, ts, answers FROM survey_responses WHERE {vis} ORDER BY role, grp, code",
+        rows = con.execute(f"SELECT code, role, grp, sus, ts, answers FROM survey_responses WHERE {vis} "
+                           f"AND (role='teacher' OR {CONSENTED}) ORDER BY role, grp, code",
                            vargs).fetchall()
         db.audit(con, t["code"], "export", "survey")
     parsed = [(r, _json(r["answers"], {})) for r in rows]
@@ -839,6 +874,8 @@ def export(kind: str, t=Depends(teacher)):
         raise HTTPException(404)
     with db.connect() as con:
         vis, vargs = _visible(t)
+        if kind in RESEARCH_EXPORTS:
+            vis = f"{vis} AND {CONSENTED}"
         rows = con.execute(f"SELECT * FROM ({EXPORTS[kind]}) WHERE {vis}", vargs).fetchall()
         db.audit(con, t["code"], "export", kind)
     buf = io.StringIO()
