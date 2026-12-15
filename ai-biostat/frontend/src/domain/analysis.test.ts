@@ -79,6 +79,11 @@ describe('графики модуля анализа', () => {
   })
   it('для методов — свой график', () => {
     expect(chartFor('ttest', ds, { y: 'age', g: 'группа' }, isNum)?.kind).toBe('box')
+    // парные критерии: два ящика «до» и «после», а не диаграмма рассеяния
+    for (const m of ['paired', 'wilcoxon']) {
+      const p = chartFor(m, ds, { a: 'sbp_before', b: 'sbp_after' }, isNum)
+      expect(p?.kind === 'box' && p.boxes.map(b => b.group)).toEqual(['sbp_before', 'sbp_after'])
+    }
     expect(chartFor('pearson', ds, { x: 'age', y: 'sbp_before' }, isNum)?.kind).toBe('scatter')
     expect(chartFor('describe', ds, { y: 'region' }, isNum)?.kind).toBe('bar')
     expect(chartFor('qqplot', ds, { y: 'age' }, isNum)?.kind).toBe('qq')

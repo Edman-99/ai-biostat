@@ -103,10 +103,11 @@ function Boxes({ spec }: { spec: Extract<ChartSpec, { kind: 'box' }> }) {
   const lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.05 || 1
   const y = scale(lo - pad, hi + pad, H - M.b, M.t)
   const band = (W - M.l - M.r) / spec.boxes.length, bw = Math.min(60, band * 0.5)
+  const maxLabel = spec.boxes.length <= 3 ? 24 : 14
   const tip = (b: BoxStats) => `${b.group}: n = ${b.n}\n${t('analysis.chart.median')} ${fmt(b.median)}; Q1–Q3 ${fmt(b.q1)}–${fmt(b.q3)}\nmin ${fmt(b.min)}, max ${fmt(b.max)}`
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label={t('analysis.chart.box', { col: spec.column, group: spec.group })}>
-      <Axes y={y} yTicks={ticks(lo - pad, hi + pad)} xLabel={spec.group} yLabel={spec.column} />
+    <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label={t(spec.paired ? 'analysis.chart.boxPaired' : 'analysis.chart.box', { col: spec.column, group: spec.group })}>
+      <Axes y={y} yTicks={ticks(lo - pad, hi + pad)} xLabel={spec.paired ? '' : spec.group} yLabel={spec.paired ? t('analysis.chart.value') : spec.column} />
       {spec.boxes.map((b, i) => {
         const cx = M.l + band * (i + 0.5)
         return (
@@ -119,7 +120,7 @@ function Boxes({ spec }: { spec: Extract<ChartSpec, { kind: 'box' }> }) {
             <rect x={cx - bw / 2} y={y(b.q3)} width={bw} height={Math.max(1, y(b.q1) - y(b.q3))} rx={4} className="ch-mark ch-boxfill" />
             <line x1={cx - bw / 2} x2={cx + bw / 2} y1={y(b.median)} y2={y(b.median)} className="ch-median" />
             {b.outliers.slice(0, 60).map((o, k) => <circle key={k} cx={cx} cy={y(o)} r={3.5} className="ch-outlier"><title>{fmt(o)}</title></circle>)}
-            <text x={cx} y={H - M.b + 18} textAnchor="middle">{b.group.length > 14 ? `${b.group.slice(0, 13)}…` : b.group}</text>
+            <text x={cx} y={H - M.b + 18} textAnchor="middle">{b.group.length > maxLabel ? `${b.group.slice(0, maxLabel - 1)}…` : b.group}</text>
           </g>
         )
       })}
@@ -195,7 +196,7 @@ export function Chart({ spec }: { spec: ChartSpec }) {
     switch (spec.kind) {
       case 'histogram': return t('analysis.chart.histogram', { col: spec.column })
       case 'bar': return t('analysis.chart.bar', { col: spec.column })
-      case 'box': return t('analysis.chart.box', { col: spec.column, group: spec.group })
+      case 'box': return t(spec.paired ? 'analysis.chart.boxPaired' : 'analysis.chart.box', { col: spec.column, group: spec.group })
       case 'scatter': return `${t('analysis.chart.scatter', { x: spec.x, y: spec.y })}${Number.isFinite(spec.r) ? ` · r = ${fmt(spec.r)}` : ''}`
       case 'qq': return t('analysis.chart.qq', { col: spec.column })
       case 'km': return t('analysis.chart.km', { col: spec.time })

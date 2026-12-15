@@ -30,7 +30,7 @@ export function kaplanMeier(label: string, data: { t: number; e: boolean }[]): K
 
 export type ChartSpec =
   | { kind: 'histogram'; column: string; bins: Bin[] }
-  | { kind: 'box'; column: string; group: string; boxes: BoxStats[] }
+  | { kind: 'box'; column: string; group: string; boxes: BoxStats[]; paired?: boolean }
   | { kind: 'bar'; column: string; bars: Bar[] }
   | { kind: 'scatter'; x: string; y: string; points: Point[]; line: { a: number; b: number } | null; r: number }
   | { kind: 'qq'; column: string; points: Point[]; line: { a: number; b: number } }
@@ -110,6 +110,12 @@ export function chartFor(method: string, ds: Dataset, cols: Record<string, strin
     })
     return { kind: 'box', column: y, group: g, boxes: [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(0, 12).map(([k, v]) => boxStats(k, v)) }
   }
+  // парные измерения («до» и «после») — два ящика рядом, только полные пары, как в самом критерии;
+  // диаграмма рассеяния здесь показывала бы корреляцию, а не разницу
+  const pairedBox = (a: string, b: string): ChartSpec => {
+    const pairs = ds.rows.map(r => [toNumber(r[a] ?? ''), toNumber(r[b] ?? '')]).filter(p => p.every(Number.isFinite))
+    return { kind: 'box', column: a, group: b, paired: true, boxes: pairs.length ? [boxStats(a, pairs.map(p => p[0])), boxStats(b, pairs.map(p => p[1]))] : [] }
+  }
   const scatter = (x: string, y: string): ChartSpec => {
     const points = ds.rows.map(r => ({ x: toNumber(r[x] ?? ''), y: toNumber(r[y] ?? '') })).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y))
     const fit = fitLine(points)
@@ -130,7 +136,7 @@ export function chartFor(method: string, ds: Dataset, cols: Record<string, strin
     case 'barchart': case 'proportion': return c('y') ? { kind: 'bar', column: c('y'), bars: frequencies(ds, c('y')) } : null
     case 'boxplot': case 'ttest': case 'mannwhitney': case 'anova': case 'kruskal': return c('y') && c('g') ? box(c('y'), c('g')) : null
     case 'scatter': case 'pearson': case 'spearman': return c('x') && c('y') ? scatter(c('x'), c('y')) : null
-    case 'paired': case 'wilcoxon': return c('a') && c('b') ? scatter(c('a'), c('b')) : null
+    case 'paired': case 'wilcoxon': return c('a') && c('b') ? pairedBox(c('a'), c('b')) : null
     case 'km': case 'logrank': {
       const t = c('time'), st = c('status'), g = method === 'logrank' ? c('g') : ''
       if (!t || !st || (method === 'logrank' && !g)) return null

@@ -62,6 +62,7 @@ interface Text {
   method: Omit<CaseDefinition['method'], 'correct'>
   errors: CaseDefinition['code']['errors']
   chartTitle: string
+  chartUnit: string
   bars: [string, string]
   checklist: [string, string, string, string]
   fragments: string[]
@@ -102,6 +103,7 @@ const TEXT: Record<Lang, Text> = {
       Python: 'KeyError: столбец не найден в таблице.',
     },
     chartTitle: 'Среднее снижение САД за 8 недель, мм рт. ст.',
+    chartUnit: 'мм рт. ст.',
     bars: ['Препарат X', 'Стандартная терапия'],
     checklist: ['Среднее изменение САД в обеих группах', 'Разность средних и её 95% ДИ', 't-статистика, df и p-значение', 'Клиническая значимость или ограничение исследования'],
     fragments: [
@@ -163,6 +165,7 @@ const TEXT: Record<Lang, Text> = {
       Python: 'KeyError: кестеде мұндай баған жоқ.',
     },
     chartTitle: '8 аптадағы САҚ-тың орташа төмендеуі, мм с.б.',
+    chartUnit: 'мм с.б.',
     bars: ['X препараты', 'Стандартты терапия'],
     checklist: ['Екі топтағы САҚ-тың орташа өзгерісі', 'Орташа мәндер айырмасы және оның 95% СА', 't-статистика, df және p-мәні', 'Клиникалық маңыздылық немесе зерттеудің шектеуі'],
     fragments: [
@@ -224,6 +227,7 @@ const TEXT: Record<Lang, Text> = {
       Python: 'KeyError: column not found in the table.',
     },
     chartTitle: 'Mean reduction in SBP over 8 weeks, mmHg',
+    chartUnit: 'mmHg',
     bars: ['Drug X', 'Standard therapy'],
     checklist: ['Mean SBP change in both groups', 'Difference in means and its 95% CI', 't statistic, df and p-value', 'Clinical significance or a limitation of the study'],
     fragments: [
@@ -314,7 +318,7 @@ export function buildCase11(lang: Lang): CaseDefinition {
       ],
       outputs: OUTPUTS,
       errors: T.errors,
-      chart: { title: T.chartTitle, bars: [[T.bars[0], 18.8], [T.bars[1], 13.3]] },
+      chart: { title: T.chartTitle, unit: T.chartUnit, bars: [[T.bars[0], 18.8], [T.bars[1], 13.3]] },
     },
     interpretation: {
       checklist: [

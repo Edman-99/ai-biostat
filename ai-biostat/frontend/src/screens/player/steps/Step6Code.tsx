@@ -71,12 +71,12 @@ function VariablePicker({ columns, labels, activeNo, used, disabled, onPick }: {
   )
 }
 
-function ResultChart({ title, bars }: { title: string; bars: [string, number][] }) {
+function ResultChart({ title, bars, unit }: { title: string; bars: [string, number][]; unit?: string }) {
   return (
     <div className="hbars" role="img" aria-label={title}>
       {bars.map(([label, v]) => (
         <div className="hb" key={label}><span>{label}</span><div className="hbt"><i style={{ width: `${v}%` }} /></div>
-          <b>{String(v).replace('.', ',')}%</b></div>
+          <b>{String(v).replace('.', ',')}{unit ? ` ${unit}` : '%'}</b></div>
       ))}
     </div>
   )

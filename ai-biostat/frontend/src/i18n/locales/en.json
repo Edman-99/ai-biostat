@@ -1079,6 +1079,8 @@
    "histogram": "Histogram · {{col}}",
    "bar": "Frequencies · {{col}}",
    "box": "Box plot · {{col}} by {{group}}",
+   "boxPaired": "Box plot · {{col}} and {{group}}",
+   "value": "Value",
    "scatter": "Scatter plot · {{x}} and {{y}}",
    "qq": "Q–Q plot · {{col}}",
    "count": "Number of observations",

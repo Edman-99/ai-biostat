@@ -68,7 +68,8 @@ export interface CaseDefinition {
     freeRequired: Pattern[]
     outputs: Record<CodeLang, string>
     errors: Record<CodeLang, string>
-    chart: { title: string; bars: [string, number][] }
+    /** unit — подпись к числам, если это не проценты (по умолчанию %) */
+    chart: { title: string; bars: [string, number][]; unit?: string }
   }
 
   interpretation: { checklist: ChecklistItem[] }
