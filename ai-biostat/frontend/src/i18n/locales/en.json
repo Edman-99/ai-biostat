@@ -316,7 +316,7 @@
  },
  "step8": {
   "title": "Step 8. Critical check of AI",
-  "intro": "Another AI wrote a conclusion from these data. Click the fragment with an error and explain what is correct. The tutor is not available at this step.",
+  "intro": "Below is a sample AI conclusion based on these data. It contains an error. Click the fragment with an error and explain what is correct. The tutor is not available at this step.",
   "label": "What is wrong and what is correct",
   "why": "Choose a fragment and write a correction (5+ words)",
   "finish": "Finish case"
