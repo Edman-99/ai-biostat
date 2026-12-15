@@ -38,15 +38,19 @@ export function ConsentButtons({ onDone }: { onDone?: () => void }) {
   )
 }
 
-/** Окно при входе: пока студент/специалист не ответил, сайт показывает только его. */
+/** Приветствие (текст автора) и согласие на одном экране. Окно при входе: пока студент/специалист не ответил, сайт показывает только его. */
 export function ConsentScreen() {
   const { t } = useTranslation()
   return (
     <>
       <TopBar />
       <main className="center" style={{ maxWidth: 760 }}>
-        <p className="eyebrow">{t('consent.eyebrow')}</p>
-        <h1 className="serif">{t('consent.title')}</h1>
+        <p className="eyebrow">{t('welcome.eyebrow')}</p>
+        <h1 className="serif">{t('welcome.title')}</h1>
+        <div className="panel consent-text">
+          {(t('welcome.paragraphs', { returnObjects: true }) as string[]).map(p => <p key={p}>{p}</p>)}
+        </div>
+        <h2 className="serif" style={{ margin: '24px 0 8px' }}>{t('consent.title')}</h2>
         <div className="panel"><ConsentText /><ConsentButtons /></div>
       </main>
     </>

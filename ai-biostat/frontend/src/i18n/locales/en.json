@@ -1381,17 +1381,14 @@
   "paragraphs": [
    "This web application was developed as part of a doctoral research study. The aim of the pilot testing is to evaluate its functionality, usability and effectiveness in the educational process.",
    "You are invited to take the entry and final diagnostics, complete a practical case and fill in a feedback questionnaire. With your consent, the results will be used for research purposes and to further improve the web application."
-  ],
-  "start": "Start"
+  ]
  },
  "consent": {
-  "eyebrow": "Pilot study",
   "title": "Informed consent to take part in pilot testing",
   "paragraphs": [
-   "I voluntarily agree to take part in the pilot testing of the AI-Biostat web application, which studies the use of artificial intelligence in teaching biostatistics. I have been informed of the purpose and procedure of the testing: entry diagnostic, practical case, final diagnostic and feedback questionnaire.",
-   "I understand that I work under a code, without giving my name, that the information will be confidential and that in the study it will be used for scientific purposes only. I give permission to process my answers, including those collected earlier, my questions to the AI tutor and data about my work on the site, and to publish the results in aggregate form."
+   "I have been informed of the purpose and procedure of the testing and voluntarily agree to take part. I work under a code, without giving my name, and the information is confidential. I allow my answers and data about my work on the site, including those collected earlier, to be used for scientific purposes and the results to be published in aggregate form."
   ],
-  "agree": "I agree to take part in the pilot testing",
+  "agree": "I agree",
   "decline": "I do not agree",
   "statusYes": "You have agreed to take part in the study.",
   "statusNo": "You are not taking part in the study: your data are not used in it. You can still use the site.",

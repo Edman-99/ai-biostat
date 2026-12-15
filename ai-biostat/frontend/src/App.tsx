@@ -1,5 +1,4 @@
 import type { ComponentType } from 'react'
-import { useState } from 'react'
 import { useAppState } from '@/app/ServicesContext'
 import type { Screen } from '@/app/AppStore'
 import { LoginScreen } from '@/screens/LoginScreen'
@@ -17,7 +16,6 @@ import { ProgressScreen } from '@/screens/ProgressScreen'
 import { SurveyScreen } from '@/screens/SurveyScreen'
 import { ScreenGuard } from '@/ui/ScreenGuard'
 import { isTestGroup } from '@/domain/progress/CaseChoice'
-import { WelcomeScreen, welcomeSeen } from '@/screens/WelcomeScreen'
 import { ConsentScreen } from '@/screens/ConsentScreen'
 
 const SCREENS: Record<Screen, ComponentType> = {
@@ -40,12 +38,7 @@ const SCREENS: Record<Screen, ComponentType> = {
 
 export function App() {
   const { screen, me } = useAppState()
-  const [, rerender] = useState(0)
-  // приветствие пилота — один раз при первом входе студента/специалиста (v0.33.0)
-  if (me && me.role !== 'teacher' && screen !== 'login' && !welcomeSeen(me.code)) {
-    return <WelcomeScreen code={me.code} onClose={() => rerender(n => n + 1)} />
-  }
-  // v0.39.0: пока студент/специалист не ответил на согласие — только окно согласия (до диагностики)
+  // v0.39.0: пока студент/специалист не ответил на согласие — только приветствие с согласием на одном экране (до диагностики)
   const needConsent = !!me && me.role !== 'teacher' && screen !== 'login' && screen !== 'profile' && me.consent === null
   const View = needConsent ? ConsentScreen : SCREENS[screen]
   // защита от скриншотов — только у студентов (решение автора 26.11.2026); тестовые группы «…ТЕСТ» без защиты —
