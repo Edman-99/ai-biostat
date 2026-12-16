@@ -168,4 +168,5 @@ def ask(messages: list[dict], context: str, lang: str = "ru") -> dict:
     if resp.stop_reason == "refusal":
         return {"text": "", "refused": True, "input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens}
     text = "".join(b.text for b in resp.content if b.type == "text").strip()
+    text = text.replace("ё", "е").replace("Ё", "Е")      # на сайте пишем без «ё» (решение автора 16.12.2026)
     return {"text": text, "refused": False, "input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens}

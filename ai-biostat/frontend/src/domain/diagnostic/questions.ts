@@ -39,7 +39,7 @@ const DESCRIBE: Tri[] = [
 ]
 const CODING: Tri[] = [
   ['Несогласованное кодирование одной категории — привести к одному виду', 'Бір санаттың біркелкі емес кодталуы — бір түрге келтіру керек', 'Inconsistent coding of one category — make it uniform'],
-  ['Всё нормально, это разные категории', 'Бәрі дұрыс, бұл әртүрлі санаттар', 'Everything is fine, these are different categories'],
+  ['Все нормально, это разные категории', 'Бәрі дұрыс, бұл әртүрлі санаттар', 'Everything is fine, these are different categories'],
   ['Это пропущенные значения', 'Бұл өткізіп алынған мәндер', 'These are missing values'],
   ['Это количественная переменная', 'Бұл сандық айнымалы', 'This is a quantitative variable'],
 ]
@@ -84,12 +84,12 @@ export const DIAGNOSTIC_A_FULL: DiagnosticQuestion[] = [
     ['Заменить средним возрастом без проверки', 'Тексерусіз орташа жаспен ауыстыру', 'Replace it with the mean age without checking'],
     ['Удалить всю таблицу', 'Бүкіл кестені жою', 'Delete the whole table'],
   ], 1),
-  q(DATA, ['Длительность госпитализации имеет сильную правостороннюю асимметрию. Как лучше её описать?', 'Ауруханада болу ұзақтығы күшті оң жақты асимметрияға ие. Оны қалай сипаттаған дұрыс?', 'Length of hospital stay is strongly right-skewed. How is it best described?'], DESCRIBE, 2),
-  q(DATA, ['В столбце «пол» встречаются значения «М», «м» и «муж.». В чём проблема?', '«Жынысы» бағанында «Е», «е» және «ер» мәндері кездеседі. Мәселе неде?', 'The “sex” column contains the values “M”, “m” and “male”. What is the problem?'], CODING, 0),
+  q(DATA, ['Длительность госпитализации имеет сильную правостороннюю асимметрию. Как лучше ее описать?', 'Ауруханада болу ұзақтығы күшті оң жақты асимметрияға ие. Оны қалай сипаттаған дұрыс?', 'Length of hospital stay is strongly right-skewed. How is it best described?'], DESCRIBE, 2),
+  q(DATA, ['В столбце «пол» встречаются значения «М», «м» и «муж.». В чем проблема?', '«Жынысы» бағанында «Е», «е» және «ер» мәндері кездеседі. Мәселе неде?', 'The “sex” column contains the values “M”, “m” and “male”. What is the problem?'], CODING, 0),
 
   // ---------- биостатистика ----------
   q(STAT, ['Нужно сравнить среднее систолическое давление в двух независимых группах; распределение близко к нормальному. Какой метод подходит?', 'Екі тәуелсіз топтағы орташа систолалық қысымды салыстыру керек; таралуы қалыптыға жақын. Қай әдіс сәйкес келеді?', 'You need to compare mean systolic blood pressure between two independent groups; the distribution is close to normal. Which method fits?'], TWO_GROUPS_MEANS, 1),
-  q(STAT, ['Нужно сравнить долю пациентов с подавленной вирусной нагрузкой в трёх группах занятости. Какой метод подходит?', 'Жұмыспен қамтудың үш тобында вирустық жүктемесі басылған пациенттердің үлесін салыстыру керек. Қай әдіс сәйкес келеді?', 'You need to compare the proportion of patients with suppressed viral load across three employment groups. Which method fits?'], PROPORTIONS, 3),
+  q(STAT, ['Нужно сравнить долю пациентов с подавленной вирусной нагрузкой в трех группах занятости. Какой метод подходит?', 'Жұмыспен қамтудың үш тобында вирустық жүктемесі басылған пациенттердің үлесін салыстыру керек. Қай әдіс сәйкес келеді?', 'You need to compare the proportion of patients with suppressed viral load across three employment groups. Which method fits?'], PROPORTIONS, 3),
   q(STAT, ['Давление измерено у одних и тех же 30 пациентов до и после лечения; разности распределены нормально. Какой метод подходит?', 'Қысым сол бір 30 пациентте емдеуге дейін және кейін өлшенді; айырмалар қалыпты таралған. Қай әдіс сәйкес келеді?', 'Blood pressure was measured in the same 30 patients before and after treatment; the differences are normally distributed. Which method fits?'], PAIRED, 2),
   q(STAT, ['Нужно сравнить длительность госпитализации в двух независимых группах; распределение сильно скошено, выборки малые. Какой метод подходит?', 'Екі тәуелсіз топтағы ауруханада болу ұзақтығын салыстыру керек; таралуы қатты қисайған, іріктемелер шағын. Қай әдіс сәйкес келеді?', 'You need to compare length of hospital stay between two independent groups; the distribution is strongly skewed and the samples are small. Which method fits?'], NONPARAM, 0),
   q(STAT, ['Нужно оценить связь между возрастом и систолическим давлением; обе переменные количественные, связь линейная. Какой метод подходит?', 'Жас пен систолалық қысым арасындағы байланысты бағалау керек; екі айнымалы да сандық, байланыс сызықтық. Қай әдіс сәйкес келеді?', 'You need to assess the association between age and systolic blood pressure; both variables are quantitative and the relationship is linear. Which method fits?'], CORREL, 3),
@@ -119,7 +119,7 @@ export const DIAGNOSTIC_A_FULL: DiagnosticQuestion[] = [
     ['Активность снижает массу тела на 65%', 'Белсенділік дене салмағын 65%-ға төмендетеді', 'Activity reduces body weight by 65%'],
     ['Заметная обратная связь: при большей активности масса в среднем меньше', 'Айтарлықтай кері байланыс: белсенділік жоғары болса, салмақ орташа есеппен аз', 'A noticeable negative association: with more activity, weight is lower on average'],
   ], 3),
-  q(INTERP, ['В наблюдательном исследовании рак лёгкого чаще у курящих (p < 0,001). Какой вывод корректен?', 'Бақылаулық зерттеуде өкпе обыры темекі шегетіндерде жиірек (p < 0,001). Қай қорытынды дұрыс?', 'In an observational study, lung cancer is more common among smokers (p < 0.001). Which conclusion is correct?'], [
+  q(INTERP, ['В наблюдательном исследовании рак легкого чаще у курящих (p < 0,001). Какой вывод корректен?', 'Бақылаулық зерттеуде өкпе обыры темекі шегетіндерде жиірек (p < 0,001). Қай қорытынды дұрыс?', 'In an observational study, lung cancer is more common among smokers (p < 0.001). Which conclusion is correct?'], [
     ['Это исследование доказывает, что курение вызывает рак', 'Бұл зерттеу темекі шегу обырды тудыратынын дәлелдейді', 'This study proves that smoking causes cancer'],
     ['Выявлена значимая связь; для вывода о причине нужны дополнительные доказательства', 'Маңызды байланыс анықталды; себеп туралы қорытындыға қосымша дәлелдер керек', 'A significant association was found; a causal conclusion needs further evidence'],
     ['Связи нет, результат случайный', 'Байланыс жоқ, нәтиже кездейсоқ', 'There is no association; the result is due to chance'],
@@ -135,7 +135,7 @@ export const DIAGNOSTIC_A_FULL: DiagnosticQuestion[] = [
     ['Попросить ИИ ответить увереннее', 'ЖИ-ден сенімдірек жауап беруді сұрау', 'Ask the AI to answer more confidently'],
   ], 2),
   q(AI, ['ИИ пишет: «Для сравнения долей в двух независимых группах используем t-критерий Стьюдента». Как оценить этот ответ?', 'ЖИ былай жазады: «Екі тәуелсіз топтағы үлестерді салыстыру үшін Стьюдент t-критерийін қолданамыз». Бұл жауапты қалай бағалайсыз?', 'An AI writes: “To compare proportions in two independent groups, we use Student’s t-test.” How do you rate this answer?'], AI_VERDICT, 1),
-  q(AI, ['ИИ ссылается на статью с авторами и DOI, но вы не можете её найти. Как поступить?', 'ЖИ авторлары мен DOI көрсетілген мақалаға сілтеме жасайды, бірақ сіз оны таба алмайсыз. Не істеу керек?', 'An AI cites an article with authors and a DOI, but you cannot find it. What should you do?'], [
+  q(AI, ['ИИ ссылается на статью с авторами и DOI, но вы не можете ее найти. Как поступить?', 'ЖИ авторлары мен DOI көрсетілген мақалаға сілтеме жасайды, бірақ сіз оны таба алмайсыз. Не істеу керек?', 'An AI cites an article with authors and a DOI, but you cannot find it. What should you do?'], [
     ['Считать ссылку непроверенной (возможно, выдуманной) и проверить по базам', 'Сілтемені тексерілмеген (мүмкін, ойдан шығарылған) деп санап, дерекқорлардан тексеру', 'Treat the reference as unverified (possibly fabricated) and check it in databases'],
     ['Доверять ссылке: ИИ знает литературу лучше', 'Сілтемеге сену: ЖИ әдебиетті жақсырақ біледі', 'Trust it: the AI knows the literature better'],
     ['Вставить ссылку в работу как есть', 'Сілтемені жұмысқа сол күйінде қою', 'Put the reference into your work as is'],
@@ -151,7 +151,7 @@ export const DIAGNOSTIC_A_FULL: DiagnosticQuestion[] = [
 
 export const DIAGNOSTIC_B_FULL: DiagnosticQuestion[] = [
   // ---------- работа с данными ----------
-  q(DATA, ['Степень тяжести состояния (лёгкая, средняя, тяжёлая) — это какая переменная?', 'Жағдайдың ауырлық дәрежесі (жеңіл, орташа, ауыр) — бұл қандай айнымалы?', 'Severity of condition (mild, moderate, severe) is what kind of variable?'], VAR_TYPES, 1),
+  q(DATA, ['Степень тяжести состояния (легкая, средняя, тяжелая) — это какая переменная?', 'Жағдайдың ауырлық дәрежесі (жеңіл, орташа, ауыр) — бұл қандай айнымалы?', 'Severity of condition (mild, moderate, severe) is what kind of variable?'], VAR_TYPES, 1),
   q(DATA, ['Семейное положение (не женат/не замужем, в браке, в разводе, вдовец/вдова) — это какая переменная?', 'Отбасылық жағдайы (некеде емес, некеде, ажырасқан, жесір) — бұл қандай айнымалы?', 'Marital status (single, married, divorced, widowed) is what kind of variable?'], VAR_TYPES, 2),
   q(DATA, ['В таблице систолическое давление пациента — 1200 мм рт. ст. Что правильнее всего сделать?', 'Кестеде пациенттің систолалық қысымы — 1200 мм с.б. Ең дұрысы не істеу?', 'A patient’s systolic blood pressure in the table is 1200 mmHg. What is the best thing to do?'], [
     ['Оставить: это просто выброс', 'Қалдыру: бұл жай шеткі мән', 'Keep it: it is just an outlier'],
@@ -160,11 +160,11 @@ export const DIAGNOSTIC_B_FULL: DiagnosticQuestion[] = [
     ['Удалить всю таблицу', 'Бүкіл кестені жою', 'Delete the whole table'],
   ], 1),
   q(DATA, ['Уровень С-реактивного белка имеет сильную правостороннюю асимметрию и выбросы. Как лучше его описать?', 'С-реактивті ақуыз деңгейі күшті оң жақты асимметрияға және шеткі мәндерге ие. Оны қалай сипаттаған дұрыс?', 'C-reactive protein levels are strongly right-skewed with outliers. How are they best described?'], DESCRIBE, 2),
-  q(DATA, ['В столбце «курение» встречаются значения «да», «Да» и «yes». В чём проблема?', '«Темекі шегу» бағанында «иә», «Иә» және «yes» мәндері кездеседі. Мәселе неде?', 'The “smoking” column contains the values “yes”, “Yes” and “Y”. What is the problem?'], CODING, 0),
+  q(DATA, ['В столбце «курение» встречаются значения «да», «Да» и «yes». В чем проблема?', '«Темекі шегу» бағанында «иә», «Иә» және «yes» мәндері кездеседі. Мәселе неде?', 'The “smoking” column contains the values “yes”, “Yes” and “Y”. What is the problem?'], CODING, 0),
 
   // ---------- биостатистика ----------
   q(STAT, ['Нужно сравнить средний уровень гемоглобина у мужчин и женщин; распределение близко к нормальному. Какой метод подходит?', 'Ерлер мен әйелдердегі гемоглобиннің орташа деңгейін салыстыру керек; таралуы қалыптыға жақын. Қай әдіс сәйкес келеді?', 'You need to compare mean haemoglobin levels between men and women; the distribution is close to normal. Which method fits?'], TWO_GROUPS_MEANS, 1),
-  q(STAT, ['Нужно сравнить долю привитых детей в четырёх регионах. Какой метод подходит?', 'Төрт өңірдегі екпе алған балалардың үлесін салыстыру керек. Қай әдіс сәйкес келеді?', 'You need to compare the proportion of vaccinated children across four regions. Which method fits?'], PROPORTIONS, 3),
+  q(STAT, ['Нужно сравнить долю привитых детей в четырех регионах. Какой метод подходит?', 'Төрт өңірдегі екпе алған балалардың үлесін салыстыру керек. Қай әдіс сәйкес келеді?', 'You need to compare the proportion of vaccinated children across four regions. Which method fits?'], PROPORTIONS, 3),
   q(STAT, ['Масса тела измерена у одних и тех же 25 пациентов в начале и через 3 месяца диеты; разности распределены нормально. Какой метод подходит?', 'Дене салмағы сол бір 25 пациентте диетаның басында және 3 айдан кейін өлшенді; айырмалар қалыпты таралған. Қай әдіс сәйкес келеді?', 'Body weight was measured in the same 25 patients at the start and after 3 months of diet; the differences are normally distributed. Which method fits?'], PAIRED, 2),
   q(STAT, ['Нужно сравнить уровень боли по шкале 0–10 в двух независимых группах. Какой метод подходит?', 'Екі тәуелсіз топтағы 0–10 шкаласы бойынша ауырсыну деңгейін салыстыру керек. Қай әдіс сәйкес келеді?', 'You need to compare pain scores on a 0–10 scale between two independent groups. Which method fits?'], NONPARAM, 0),
   q(STAT, ['Нужно оценить связь между индексом массы тела и уровнем глюкозы; обе переменные количественные, связь линейная. Какой метод подходит?', 'Дене салмағының индексі мен глюкоза деңгейі арасындағы байланысты бағалау керек; екі айнымалы да сандық, байланыс сызықтық. Қай әдіс сәйкес келеді?', 'You need to assess the association between body mass index and glucose level; both variables are quantitative and the relationship is linear. Which method fits?'], CORREL, 3),
@@ -204,19 +204,19 @@ export const DIAGNOSTIC_B_FULL: DiagnosticQuestion[] = [
   // ---------- работа с ИИ ----------
   q(AI, ['ИИ пишет: «p = 0,20, значит, различий между группами нет». Как оценить этот ответ?', 'ЖИ былай жазады: «p = 0,20, демек, топтар арасында айырма жоқ». Бұл жауапты қалай бағалайсыз?', 'An AI writes: “p = 0.20, so there is no difference between the groups.” How do you rate this answer?'], AI_VERDICT, 1),
   q(AI, ['ИИ выдал код на R, который выполнился без ошибок. Что следует сделать?', 'ЖИ R-де код берді, ол қатесіз орындалды. Не істеу керек?', 'An AI produced R code that ran without errors. What should you do?'], [
-    ['Сразу использовать результат — раз ошибок нет, всё верно', 'Нәтижені бірден пайдалану — қате жоқ болса, бәрі дұрыс', 'Use the result straight away — no errors means it is correct'],
+    ['Сразу использовать результат — раз ошибок нет, все верно', 'Нәтижені бірден пайдалану — қате жоқ болса, бәрі дұрыс', 'Use the result straight away — no errors means it is correct'],
     ['Удалить код и посчитать вручную', 'Кодты жойып, қолмен есептеу', 'Delete the code and calculate by hand'],
     ['Проверить, что код анализирует нужные переменные и метод подходит к данным', 'Код қажетті айнымалыларды талдайтынын және әдіс деректерге сәйкес келетінін тексеру', 'Check that the code analyses the right variables and that the method suits the data'],
     ['Попросить ИИ переписать код на Python', 'ЖИ-ден кодты Python-да қайта жазуды сұрау', 'Ask the AI to rewrite the code in Python'],
   ], 2),
-  q(AI, ['ИИ пишет: «Чтобы сравнить средние в трёх независимых группах, сделаем три t-теста без поправки». Как оценить этот ответ?', 'ЖИ былай жазады: «Үш тәуелсіз топтағы орташа мәндерді салыстыру үшін түзетусіз үш t-тест жасаймыз». Бұл жауапты қалай бағалайсыз?', 'An AI writes: “To compare means in three independent groups, we will run three t-tests without correction.” How do you rate this answer?'], AI_VERDICT, 1),
-  q(AI, ['ИИ привёл «официальную» распространённость заболевания, не указав источник. Как поступить?', 'ЖИ аурудың «ресми» таралуын дереккөзін көрсетпей келтірді. Не істеу керек?', 'An AI gave an “official” prevalence of a disease without citing a source. What should you do?'], [
+  q(AI, ['ИИ пишет: «Чтобы сравнить средние в трех независимых группах, сделаем три t-теста без поправки». Как оценить этот ответ?', 'ЖИ былай жазады: «Үш тәуелсіз топтағы орташа мәндерді салыстыру үшін түзетусіз үш t-тест жасаймыз». Бұл жауапты қалай бағалайсыз?', 'An AI writes: “To compare means in three independent groups, we will run three t-tests without correction.” How do you rate this answer?'], AI_VERDICT, 1),
+  q(AI, ['ИИ привел «официальную» распространенность заболевания, не указав источник. Как поступить?', 'ЖИ аурудың «ресми» таралуын дереккөзін көрсетпей келтірді. Не істеу керек?', 'An AI gave an “official” prevalence of a disease without citing a source. What should you do?'], [
     ['Проверить цифру по официальному источнику и сослаться на него', 'Санды ресми дереккөз бойынша тексеріп, соған сілтеме жасау', 'Check the figure against an official source and cite it'],
     ['Использовать цифру как есть', 'Санды сол күйінде пайдалану', 'Use the figure as is'],
     ['Округлить цифру и использовать', 'Санды дөңгелектеп, пайдалану', 'Round the figure and use it'],
-    ['Попросить ИИ повторить ответ — если совпадёт, значит, верно', 'ЖИ-ден жауапты қайталауды сұрау — сәйкес келсе, дұрыс', 'Ask the AI to repeat the answer — if it matches, it is correct'],
+    ['Попросить ИИ повторить ответ — если совпадет, значит, верно', 'ЖИ-ден жауапты қайталауды сұрау — сәйкес келсе, дұрыс', 'Ask the AI to repeat the answer — if it matches, it is correct'],
   ], 0),
-  q(AI, ['Коллега предлагает отправить ИИ-ассистенту выписки пациентов с ИИН, чтобы быстрее составить отчёт. Ваши действия?', 'Әріптесіңіз есепті тез құрастыру үшін ЖИ-көмекшіге пациенттердің ЖСН көрсетілген үзінділерін жіберуді ұсынады. Не істейсіз?', 'A colleague suggests sending patient discharge summaries with national ID numbers to an AI assistant to write a report faster. What do you do?'], [
+  q(AI, ['Коллега предлагает отправить ИИ-ассистенту выписки пациентов с ИИН, чтобы быстрее составить отчет. Ваши действия?', 'Әріптесіңіз есепті тез құрастыру үшін ЖИ-көмекшіге пациенттердің ЖСН көрсетілген үзінділерін жіберуді ұсынады. Не істейсіз?', 'A colleague suggests sending patient discharge summaries with national ID numbers to an AI assistant to write a report faster. What do you do?'], [
     ['Согласиться — так быстрее', 'Келісу — бұлай тезірек', 'Agree — it is faster'],
     ['Отправить, если ассистент платный', 'Көмекші ақылы болса, жіберу', 'Send them if the assistant is a paid one'],
     ['Отправить только половину выписок', 'Үзінділердің жартысын ғана жіберу', 'Send only half of the summaries'],

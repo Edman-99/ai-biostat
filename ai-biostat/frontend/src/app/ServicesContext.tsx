@@ -11,7 +11,7 @@ export function ServicesProvider({ services, children }: { services: Services; c
 
 export function useServices(): Services {
   const s = useContext(ServicesContext)
-  if (!s) throw new Error('ServicesProvider не подключён')
+  if (!s) throw new Error('ServicesProvider не подключен')
   return s
 }
 

@@ -38,14 +38,14 @@ const FORM_B: Tri[] = [
   ['Технология и материал пригодятся Вам в профессии?', 'Сіздің мамандығыңызға технология мен материал көмектесті ме?', 'Will the technology and material be useful to you in your profession?'],
   ['Доступен ли формат тематического занятия?', 'Тақырыптық сабақ форматы қолжетімді ме?', 'Is the format of the thematic lesson accessible?'],
   ['Систематизировались ли Ваши знания по данной тематике?', 'Берілген тақырып бойынша біліміңіз жүйеленді ме?', 'Has your knowledge on this topic been systematized?'],
-  ['Даёт ли такой метод проведения занятия повод к Вашему саморазвитию и самообразованию?', 'Бұндай сабақ беру әдісі Сіздің өзіндік дамуыңызға және өзіндік білім алуыңызға көмектесті ме?', 'Does this method of conducting a lesson give a reason for your self-development and self-education?'],
+  ['Дает ли такой метод проведения занятия повод к Вашему саморазвитию и самообразованию?', 'Бұндай сабақ беру әдісі Сіздің өзіндік дамуыңызға және өзіндік білім алуыңызға көмектесті ме?', 'Does this method of conducting a lesson give a reason for your self-development and self-education?'],
   ['Стимулирует ли эта методика Вас к работе в группе (в команде)?', 'Бұндай әдіс Сізді топта жұмыс істеуге ынталандыра ма?', 'Does this technique encourage you to work in a group (in a team)?'],
-  ['Критично ли Вы осмысливаете материал, который даёт одногруппник?', 'Топ студенттерінің берген материалын Сіз толық қабылдай аласыз ба?', 'Do you critically comprehend the material that a groupmate gives?'],
+  ['Критично ли Вы осмысливаете материал, который дает одногруппник?', 'Топ студенттерінің берген материалын Сіз толық қабылдай аласыз ба?', 'Do you critically comprehend the material that a groupmate gives?'],
   ['Соответствует ли содержание методики требованиям Вашей будущей специальности?', 'Әдістеме мазмұны Сіздің болашақ мамандығыңызға сәйкес келе ме?', 'Does the content of the methodology meet the requirements of your future specialty?'],
   ['Оцените качество материала, предоставленного одногруппниками', 'Топтың студенттерінің берген материалдарының сапасын бағалаңыз', 'Evaluate the quality of the material provided by classmates'],
   ['Доступно ли даны тематические рубрики?', 'Тақырып бөлімдері жеткілікті ме?', 'Are the thematic headings clearly presented?'],
   ['Была ли у Вас возможность при выполнении заданий проконсультироваться с преподавателем?', 'Сабақ тапсырмаларын орындау барысында оқытушыдан кеңес алу мүмкіндігі болды ма?', 'Have you had the opportunity to consult a teacher when completing assignments?'],
-  ['Соответствуют ли объём материала и данная методика обучения Вашим ожиданиям?', 'Бұл оқыту әдістемесінің материал көлемі Сіздің күткеніңізге сәйкес келе ме?', 'Do the volume of the material and this teaching method meet your expectations?'],
+  ['Соответствуют ли объем материала и данная методика обучения Вашим ожиданиям?', 'Бұл оқыту әдістемесінің материал көлемі Сіздің күткеніңізге сәйкес келе ме?', 'Do the volume of the material and this teaching method meet your expectations?'],
   ['Были ли трудности в освоении материала? (1 балл — было очень легко, 5 баллов — было очень сложно)', 'Материалды меңгеру кезінде қиындықтар болды ма? (1 ұпай — өте оңай болды, 5 ұпай — өте қиын болды)', 'Were there any difficulties in mastering the material? (1 point — very easy, 5 points — very difficult)'],
 ]
 

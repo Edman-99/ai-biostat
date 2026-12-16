@@ -14,7 +14,7 @@ describe('редактор кейсов: правки текстов', () => {
     expect(fields.filter(f => f.flag === 'trap').map(f => f.path)).toEqual([`aiTrap.fragments.${def.aiTrap.wrongIndex}`])
   })
 
-  it('меняется только нужный текст; запрещённые пути и пустые тексты игнорируются; исходник не тронут', () => {
+  it('меняется только нужный текст; запрещенные пути и пустые тексты игнорируются; исходник не тронут', () => {
     const def = defaultCaseRegistry().original('21', 'ru')!
     const edited = applyEdits(def, {
       'situation.paragraphs.0': 'Новый абзац',
@@ -32,7 +32,7 @@ describe('редактор кейсов: правки текстов', () => {
     expect(edited.data.csv!()).toBe(def.data.csv!())
   })
 
-  it('реестр отдаёт кейс с правками нужного языка, исходник — без; баллы не меняются', () => {
+  it('реестр отдает кейс с правками нужного языка, исходник — без; баллы не меняются', () => {
     const reg = defaultCaseRegistry()
     reg.setEdits({ '21': { kk: { 'method.question': 'ӨЗГЕРТІЛГЕН СҰРАҚ' } } })
     expect(reg.get('21', 'kk')!.method.question).toBe('ӨЗГЕРТІЛГЕН СҰРАҚ')

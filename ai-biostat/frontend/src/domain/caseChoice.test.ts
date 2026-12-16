@@ -16,7 +16,7 @@ describe('выбор кейса студентом (решение автора 
     expect(r.items[0].chosenId).toBe('13')
     expect(view(applyCaseChoice(oz(['4']), 'student', 'ОП ОЗ и МПД-1', true))).toEqual(['21🔒', '23🔒', '4'])
   })
-  it('тестовые группы, специалисты и студенты без ОП — всё открыто, кейс 1 виден', () => {
+  it('тестовые группы, специалисты и студенты без ОП — все открыто, кейс 1 виден', () => {
     expect(isTestGroup('ОП Медицина-ТЕСТ')).toBe(true)
     expect(isTestGroup('ОП Медицина-1')).toBe(false)
     expect(view(applyCaseChoice(list(['12']), 'student', 'ОП Медицина-ТЕСТ', true))).toEqual(['11', '12', '13'])

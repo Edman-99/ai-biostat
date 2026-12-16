@@ -31,7 +31,7 @@ export interface CustomText {
   checklistKeywords: string[]  // ключевые слова для каждого пункта
   referenceConclusion: string
   fragments: string[]          // 4 фрагмента ответа ИИ
-  aiKeywords: string           // слова, по которым видно, что студент нашёл ошибку ИИ
+  aiKeywords: string           // слова, по которым видно, что студент нашел ошибку ИИ
   aiFound: string
   aiMissed: string             // объяснение ошибки (должно содержать ключевые слова ловушки)
   typesRepeat: string
@@ -207,7 +207,7 @@ export function problemsOf(spec: CustomCaseSpec): { key: string; params?: Record
   const r = blanksOf(spec.code.R).answers.join('|'), p = blanksOf(spec.code.Python).answers.join('|')
   if (r && p && r !== p) out.push({ key: 'blanksDiffer' })
   const def = buildCustomCase(spec, spec.sourceLang)
-  if (def.interpretation.checklist.length < 4) out.push({ key: 'checklist' })   // рубрика: 4 пункта × 5 + 5 за объём
+  if (def.interpretation.checklist.length < 4) out.push({ key: 'checklist' })   // рубрика: 4 пункта × 5 + 5 за объем
   def.interpretation.checklist.forEach((c, i) => {
     if (!new RegExp(c.pattern.source, c.pattern.flags).test(T.referenceConclusion)) out.push({ key: 'reference', params: { n: i + 1 } })
   })
@@ -219,4 +219,4 @@ export function problemsOf(spec: CustomCaseSpec): { key: string; params?: Record
 }
 
 /** «Ленивое согласие» не должно засчитываться как найденная ошибка ИИ. */
-export const LAZY = ['Я согласен с ИИ, здесь всё верно и хорошо написано.', 'Мен ЖИ-мен келісемін, бәрі дұрыс жазылған.', 'I agree with the AI, everything here is correct and well written.']
+export const LAZY = ['Я согласен с ИИ, здесь все верно и хорошо написано.', 'Мен ЖИ-мен келісемін, бәрі дұрыс жазылған.', 'I agree with the AI, everything here is correct and well written.']

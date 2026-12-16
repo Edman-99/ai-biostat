@@ -27,7 +27,7 @@ function TemplateEditor({ lines, blanks, readOnly, onChange, columns, answers, a
           {line.split(/\[(\d)\]/).map((part, pi) => {
             if (pi % 2 === 0) return <Fragment key={pi}>{part}</Fragment>
             const i = Number(part)
-            const n = order.indexOf(i) + 1   // номер ячейки — как она идёт в коде
+            const n = order.indexOf(i) + 1   // номер ячейки — как она идет в коде
             const label = t('step6.blank', { n })
             if (columns.includes(answers[i])) {
               const value = blanks[i] ?? ''

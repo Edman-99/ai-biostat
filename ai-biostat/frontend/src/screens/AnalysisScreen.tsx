@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ChatMessage } from '@/api/TutorApi'
 import { useServices } from '@/app/ServicesContext'
 import { useLang } from '@/core/i18n'
-import { parseCsv, toCsv, type Dataset } from '@/domain/analysis/Dataset'
+import { decodeCsv, parseCsv, toEngineCsv, type Dataset } from '@/domain/analysis/Dataset'
 import { describe, type Summary } from '@/domain/analysis/Descriptives'
 import {
   checkChoice, defaultEvent, levelsOf, METHOD_GROUPS, methodByKey, METHODS, numericChecker, storedNumberChecker,
@@ -95,9 +95,9 @@ export function AnalysisScreen() {
     if (file.size > MAX_FILE_BYTES) { setError(t('analysis.tooBig')); return }
     const reader = new FileReader()
     reader.onload = () => {
-      try { load(parseCsv(String(reader.result), file.name)) } catch { setDs(null); setError(t('analysis.readError')) }
+      try { load(parseCsv(decodeCsv(reader.result as ArrayBuffer), file.name)) } catch { setDs(null); setError(t('analysis.readError')) }
     }
-    reader.readAsText(file)
+    reader.readAsArrayBuffer(file)
   }
 
   const setCol = (role: string, col: string) => {
@@ -132,7 +132,7 @@ export function AnalysisScreen() {
     } catch { setBusy(''); setResult({ method: methodKey, chart, error: t('analysis.engineFail'), code }); return }
     setBusy('running')
     const full = withFacts(methodKey, code, vars)
-    const res = await engine.run(runLang === 'R' ? full.r : full.python, [{ name: 'data.csv', content: toCsv(ds.columns, ds.rows) }], RUN_TIMEOUT_MS)
+    const res = await engine.run(runLang === 'R' ? full.r : full.python, [{ name: 'data.csv', content: toEngineCsv(ds) }], RUN_TIMEOUT_MS)
     setBusy('')
     const { output, facts } = splitFacts(res.output)
     setResult(res.ok
@@ -266,7 +266,7 @@ export function AnalysisScreen() {
             {<b className="small tutor-second" style={{ padding: '14px 16px 0' }}>{t(AUTHOR_GPT ? 'tutor.secondTitle' : 'tutor.mainTitle')}</b>}
             <TutorChat caseId={null} step={null} messages={chat} onChange={setChat} initialLeft={status.left}
               quick={t('analysis.tutorQuick', { returnObjects: true }) as string[]}
-              context={`${t('analysis.tutorContext', { method: t(`analysis.m.${methodKey}.name`), vars: usedVars })} ${ds ? `Данные студента уже загружены в браузер (файл ${ds.name}, ${ds.rows.length} строк). Столбцы: ${ds.columns.join(', ')}. Файл присылать не нужно — объясняй по названиям столбцов. Код R/Python для выбранного метода сайт генерирует сам (вкладки R и Python).` : 'Данные ещё не выбраны.'}`}
+              context={`${t('analysis.tutorContext', { method: t(`analysis.m.${methodKey}.name`), vars: usedVars })} ${ds ? `Данные студента уже загружены в браузер (файл ${ds.name}, ${ds.rows.length} строк). Столбцы: ${ds.columns.join(', ')}. Файл присылать не нужно — объясняй по названиям столбцов. Код R/Python для выбранного метода сайт генерирует сам (вкладки R и Python).` : 'Данные еще не выбраны.'}`}
               onSent={() => research.trackSection('tutor_open')} />
           </div>
         ) : null}

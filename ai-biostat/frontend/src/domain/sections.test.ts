@@ -55,7 +55,7 @@ describe('анализ: CSV и описательная статистика', (
   })
 })
 
-describe('тренажёр «Проверка ИИ»', () => {
+describe('тренажер «Проверка ИИ»', () => {
   const ev = new AiCheckEvaluator()
   const [t1, t2, t3] = AI_CHECK_TASKS
   it('неверная оценка, короткое и слабое обоснование', () => {
@@ -67,9 +67,9 @@ describe('тренажёр «Проверка ИИ»', () => {
     expect(ev.evaluate(t1, 'wrong', 'Исход бинарный — доля осложнений, поэтому нужен хи-квадрат, а не t-критерий')).toBe('ok')
     expect(ev.evaluate(t2, 'right', 'При асимметрии среднее смещается хвостом, медиана устойчива к выбросам')).toBe('ok')
     expect(ev.evaluate(t3, 'unknown', 'Without the sample size and a p-value we cannot judge significance here')).toBe('ok')
-    expect(ev.evaluate(t3, 'unknown', 'Нет объёма выборки и p, а также не указан 95% ДИ для коэффициента')).toBe('ok')
+    expect(ev.evaluate(t3, 'unknown', 'Нет объема выборки и p, а также не указан 95% ДИ для коэффициента')).toBe('ok')
   })
-  it('процент решённых', () => {
+  it('процент решенных', () => {
     expect(ev.successPct({})).toBeNull()
     expect(ev.successPct({ t1: { verdict: 'wrong', reason: '', ok: true, tries: 1 } })).toBe(33)
   })
@@ -95,13 +95,13 @@ describe('компетенции и аналитика группы', () => {
     expect(competenciesFromCases([])).toBeNull()
   })
 
-  it('слабые шаги — по возрастанию, не больше трёх', () => {
+  it('слабые шаги — по возрастанию, не больше трех', () => {
     const steps = stepSuccess([scorer.score(def, perfect, 'pre'), scorer.score(def, weak, 'pre')])
     expect(steps.map(s => s.key)).toEqual(['data', 'types', 'question', 'method', 'code', 'interp', 'ai'])
     expect(weakestSteps(steps).length).toBe(3)
   })
 
-  it('сводка по группе: фильтр группы, диагностика, тренажёр', () => {
+  it('сводка по группе: фильтр группы, диагностика, тренажер', () => {
     const NOW = 1_800_000_000
     const data: AnalyticsData = {
       people: [
@@ -158,7 +158,7 @@ describe('кейс 21 на казахском и английском', () => {
     const d = registry.get('21', lang)!
     const p = { ...newCaseProgress(), interp, frag: 2, fix }
     const s = scorer.score(d, p, 'pre')
-    expect(s.byKey.interp).toBe(25)          // 4 пункта рубрики × 5 + 5 за объём (студенту от 20 слов, v0.38.0)
+    expect(s.byKey.interp).toBe(25)          // 4 пункта рубрики × 5 + 5 за объем (студенту от 20 слов, v0.38.0)
     expect(s.byKey.ai).toBe(15)
   })
 })

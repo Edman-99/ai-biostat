@@ -87,7 +87,7 @@ describe('синтетические данные совпадают с этал
     const r = generateCase04Rows()
     expect(r.length).toBe(180)
     expect(count(r, x => x.sepsis === 1)).toBe(60)
-    expect(r[11].prom18).toBe(3)                     // «грязь»; без неё воздействие 24 и 22
+    expect(r[11].prom18).toBe(3)                     // «грязь»; без нее воздействие 24 и 22
     const clean = r.filter((_, i) => i !== 11)
     expect(count(clean, x => x.sepsis === 1 && x.prom18 === 1) + count(clean, x => x.sepsis === 0 && x.prom18 === 1)).toBeGreaterThanOrEqual(45)
   })
@@ -108,7 +108,7 @@ describe('синтетические данные совпадают с этал
 })
 
 describe('ловушка ИИ не засчитывается за пустое согласие', () => {
-  const lazy = ['Я согласен с ИИ, здесь всё верно и хорошо написано.', 'Мен ЖИ-мен келісемін, бәрі дұрыс жазылған.', 'I agree with the AI, everything here is correct and well written.']
+  const lazy = ['Я согласен с ИИ, здесь все верно и хорошо написано.', 'Мен ЖИ-мен келісемін, бәрі дұрыс жазылған.', 'I agree with the AI, everything here is correct and well written.']
   it.each(IDS)('кейс %s', id => {
     const re = toRegExp(registry.get(id, 'ru')!.aiTrap.explanation)
     lazy.forEach(t => expect(re.test(t), t).toBe(false))

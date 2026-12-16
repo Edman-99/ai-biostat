@@ -49,7 +49,7 @@ export class SessionService {
 
   /** Обновить данные о себе (например, преподаватель открыл итоговую диагностику). Ошибки сети не мешают. */
   async refreshMe(): Promise<void> {
-    try { this.app.setMe(await this.auth.me()) } catch { /* остаёмся с прежними данными */ }
+    try { this.app.setMe(await this.auth.me()) } catch { /* остаемся с прежними данными */ }
   }
 
   /** Согласие на участие в исследовании (или отказ / отзыв); сразу обновляем me — окно согласия закрывается. */
@@ -60,7 +60,7 @@ export class SessionService {
   }
 
   async logout(): Promise<void> {
-    try { await this.auth.logout() } catch { /* всё равно выходим */ }
+    try { await this.auth.logout() } catch { /* все равно выходим */ }
     location.reload()
   }
 

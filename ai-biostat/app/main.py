@@ -229,7 +229,7 @@ def diagnostic(body: Diag, user=Depends(current)):
         raise HTTPException(400, "Неизвестный вариант диагностики")
     with db.connect() as con:
         if variant == "B" and not _exit_open(con, user["grp"], user["code"]):
-            raise HTTPException(403, "Итоговая диагностика ещё не открыта для вашей группы")
+            raise HTTPException(403, "Итоговая диагностика еще не открыта для вашей группы")
         con.execute("INSERT INTO diagnostics(code,variant,answers,pct,ts) VALUES(?,?,?,?,?)",
                     (user["code"], variant, json.dumps(body.answers),
                      json.dumps(body.pct, ensure_ascii=False), time.time()))
@@ -376,7 +376,7 @@ def survey_submit(body: SurveyIn, user=Depends(current)):
     if user["role"] != "teacher":
         with db.connect() as con:
             if not _survey_open(con, user["grp"]):
-                raise HTTPException(403, "Опросник ещё не открыт для вашей группы")
+                raise HTTPException(403, "Опросник еще не открыт для вашей группы")
     if not a or len(a) > 80 or any(not isinstance(k, str) or not SURVEY_KEY.match(k) for k in a) or any(
             # шкалы 0–5; UMUX-Lite (umux1, umux2) — 1–7
             not ((isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= (7 if k.startswith("umux") else 5))
@@ -674,7 +674,7 @@ def translate_case_texts(body: TranslateIn, t=Depends(teacher)):
     try:
         data = json.loads(out)
     except ValueError:
-        raise HTTPException(502, "ИИ вернул не JSON — попробуйте ещё раз")
+        raise HTTPException(502, "ИИ вернул не JSON — попробуйте еще раз")
     with db.connect() as con:
         db.audit(con, t["code"], "custom_case_translate", {"to": body.target, "in": resp.usage.input_tokens, "out": resp.usage.output_tokens})
     return {"texts": data}

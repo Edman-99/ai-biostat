@@ -57,3 +57,23 @@ export function toCsv(columns: string[], rows: Record<string, string | number>[]
   }
   return [columns.join(delimiter), ...rows.map(r => columns.map(c => esc(r[c] ?? '')).join(delimiter))].join('\n')
 }
+
+/** Текст файла: UTF-8, а если файл сохранен русским Excel как обычный CSV — Windows-1251. */
+export function decodeCsv(bytes: ArrayBuffer): string {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes) } catch { return new TextDecoder('windows-1251').decode(bytes) }
+}
+
+const DECIMAL_COMMA = /^-?\d+,\d+$/
+const PLAIN_NUMBER = /^-?\d+([.,]\d+)?$/
+
+/** Данные для R/Python: в числовых столбцах «31,2» → «31.2» (так пишет числа русский Excel), остальное без изменений. */
+export function toEngineCsv(ds: Dataset): string {
+  const comma = ds.columns.filter(c => {
+    const vals = ds.rows.map(r => r[c] ?? '').filter(v => v !== '' && !/^(na|nan|null)$/i.test(v))
+    return vals.some(v => DECIMAL_COMMA.test(v)) && vals.every(v => PLAIN_NUMBER.test(v))
+  })
+  const rows = comma.length
+    ? ds.rows.map(r => ({ ...r, ...Object.fromEntries(comma.map(c => [c, (r[c] ?? '').replace(',', '.')])) }))
+    : ds.rows
+  return toCsv(ds.columns, rows)
+}

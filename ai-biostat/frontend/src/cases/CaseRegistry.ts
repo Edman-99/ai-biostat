@@ -67,8 +67,8 @@ export const PILOT_CATALOG: CatalogEntry[] = [
   },
   {
     id: '23', level: 'basic', program: 'oz',
-    title: { ru: 'Пропуск приёма АРТ и вирусная супрессия', kk: 'АРТ қабылдауды өткізіп алу және вирустық супрессия', en: 'Missed ART doses and viral suppression' },
-    shortTitle: { ru: 'Пропуск приёма АРТ', kk: 'АРТ қабылдауды өткізіп алу', en: 'Missed ART doses' },
+    title: { ru: 'Пропуск приема АРТ и вирусная супрессия', kk: 'АРТ қабылдауды өткізіп алу және вирустық супрессия', en: 'Missed ART doses and viral suppression' },
+    shortTitle: { ru: 'Пропуск приема АРТ', kk: 'АРТ қабылдауды өткізіп алу', en: 'Missed ART doses' },
     methods: { ru: 'Сравнение двух долей', kk: 'Екі үлесті салыстыру', en: 'Comparing two proportions' },
   },
   {

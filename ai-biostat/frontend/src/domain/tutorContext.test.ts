@@ -16,7 +16,7 @@ describe('что репетитор знает о кейсе', () => {
     expect(ready).not.toMatch(/\[\d\]/)                              // готовый код — без пропусков
     def.code.blankAnswers.forEach(a => expect(ready).toContain(a))
     expect(ctx.length).toBeLessThan(6000)                          // сервер принимает до 6000 символов
-    expect(ctx).not.toContain(def.debrief.referenceConclusion)     // эталонный вывод шага 7 не передаём
+    expect(ctx).not.toContain(def.debrief.referenceConclusion)     // эталонный вывод шага 7 не передаем
   })
 })
 
