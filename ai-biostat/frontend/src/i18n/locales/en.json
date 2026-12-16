@@ -160,7 +160,7 @@
   "copied": "Copied",
   "counter": "Tutor visits: {{n}} · counted in the study",
   "chat": {
-   "welcome": "Hello! I am the author’s AI tutor in biostatistics. Ask about the case or any biostatistics question — I will help you work it out, but the decision is yours.",
+   "welcome": "Hello! I am the author’s AI tutor in biostatistics. Ask about the case or any biostatistics question — I will help you work it out.",
    "thinking": "The tutor is thinking…",
    "placeholder": "Your question (Enter — send, Shift+Enter — new line)",
    "send": "Send",
@@ -674,7 +674,7 @@
   "eyebrow": "Original digital learning product",
   "title1": "Statistical thinking",
   "title2": "for medical decisions",
-  "lead": "Learn biostatistics through practice cases. The AI tutor asks questions, guides your reasoning and helps you check your conclusion — but the decision is yours.",
+  "lead": "Learn biostatistics through practice cases. The AI tutor asks questions, guides your reasoning and helps you check your conclusion.",
   "openCases": "Open cases",
   "orbit": {
    "data": "Data",
