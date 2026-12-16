@@ -686,7 +686,7 @@
     "data": { "title": "Data · steps 1–3", "text": "You study the situation, find errors in the file and identify the variable types." },
     "method": { "title": "Method · steps 4–6", "text": "You formulate the question, choose a statistical method and run the analysis with one button." },
     "conclusion": { "title": "Conclusion · steps 7–8", "text": "You explain the result in your own words and find the error in the AI answer." },
-    "tutor": { "title": "AI tutor", "text": "Gives hints and asks questions. Closed at steps 4, 7 and 8, where you decide on your own." }
+    "tutor": { "title": "AI tutor", "text": "Answers biostatistics questions and helps you understand data, methods and results." }
    }
   },
   "routeTitle": "Four stages of learning biostatistics",
