@@ -689,8 +689,7 @@
     "tutor": { "title": "AI tutor", "text": "Gives hints and asks questions. Closed at steps 4, 7 and 8, where you decide on your own." }
    }
   },
-  "routeEyebrow": "Your route",
-  "routeTitle": "From a question to a justified conclusion",
+  "routeTitle": "Four stages of learning biostatistics",
   "routeLead": "One cycle develops biostatistical, analytical, research and AI competence.",
   "route": {
    "diag": {

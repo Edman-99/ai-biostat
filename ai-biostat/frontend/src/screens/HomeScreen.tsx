@@ -70,7 +70,7 @@ export function HomeScreen() {
       )}
 
       <div className="section-head">
-        <div><p className="eyebrow">{t('overview.routeEyebrow')}</p><h2 className="serif">{t('overview.routeTitle')}</h2></div>
+        <div><h2 className="serif">{t('overview.routeTitle')}</h2></div>
         <p className="muted">{t('overview.routeLead')}</p>
       </div>
       <div className="route-grid">
