@@ -12,7 +12,7 @@ h1.serif{font-size:34px; line-height:1.15}
 .shell{min-height:100vh}
 .side{position:fixed; inset:0 auto 0 0; width:var(--side-w); background:var(--side-bg); color:var(--side-ink); padding:24px 16px; display:flex; flex-direction:column; gap:22px; z-index:20; overflow-y:auto}
 .side-brand{display:flex; gap:12px; align-items:center; padding:0 6px}
-.side-brand b{display:block; font-size:16px}
+.side-brand b{display:block; font-size:16px; white-space:nowrap}
 .side-brand small{display:block; color:var(--side-ink-2); font-size:12px}
 .side-mark{display:flex; align-items:center; justify-content:center; width:40px; height:40px; border:1px solid var(--side-line); border-radius:50%; font-family:var(--serif); font-size:18px; flex:none}
 .side-mark span{color:var(--lime)}

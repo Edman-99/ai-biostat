@@ -65,3 +65,12 @@ describe('диагностика: варианты А и Б', () => {
     }
   })
 })
+
+describe('темы для повторения', () => {
+  const ev = new DiagnosticEvaluator(DIAGNOSTIC_A)
+  it('одна, несколько с равным результатом или ни одной, если всё верно', () => {
+    expect(ev.weakest({ a: 50, b: 100 })).toEqual(['a'])
+    expect(ev.weakest({ a: 50, b: 50, c: 67 })).toEqual(['a', 'b'])
+    expect(ev.weakest({ a: 100, b: 100 })).toEqual([])
+  })
+})

@@ -59,7 +59,9 @@ export class DiagnosticEvaluator {
     return this.setFor(answers).filter((q, i) => answers[i] === q.answer).length
   }
 
-  weakest(pct: Record<string, number>): string {
-    return Object.entries(pct).sort((a, b) => a[1] - b[1])[0][0]
+  /** темы с самым низким результатом (их может быть несколько); пусто — всё верно */
+  weakest(pct: Record<string, number>): string[] {
+    const min = Math.min(...Object.values(pct))
+    return min >= 100 ? [] : Object.keys(pct).filter(k => pct[k] === min)
   }
 }

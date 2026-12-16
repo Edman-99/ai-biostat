@@ -30,6 +30,7 @@ export function DiagnosticResultScreen() {
   const { diag } = useAppState()
   const blockName = (b: string) => t(`blocks.${BLOCK_KEY[b]}`)
   const entryPct = diag.pct ?? diagnostic.percentages(diag.answers)
+  const weak = diagnostic.weakest(entryPct)
   return (
     <LearnerShell>
       <div style={{ maxWidth: 720 }}>
@@ -42,7 +43,7 @@ export function DiagnosticResultScreen() {
           </>
         ) : <>
         <h1 className="serif">{t('diag.resultTitle')}</h1>
-        <p className="muted">{t('diag.growth', { weak: blockName(diagnostic.weakest(entryPct)) })}</p>
+        <p className="muted">{weak.length ? t('diag.growth', { weak: weak.map(blockName).join(', ') }) : t('diag.allRight')}</p>
         <div className="panel" style={{ display: 'grid', gap: 14 }}>
           {Object.entries(entryPct).map(([k, v]) => (
             <div key={k}><div className="spread small"><span>{blockName(k)}</span><b>{v}%</b></div><ProgressBar pct={v} /></div>
