@@ -230,6 +230,7 @@ export function AnalysisScreen() {
                 {result.summary && <SummaryView s={result.summary.s} column={result.summary.column} />}
                 {result.chart && <Chart spec={result.chart} />}
                 {result.error && <Note kind="bad">{result.error}</Note>}
+                {result.output !== undefined && result.output !== '' && <pre className="out" style={{ marginTop: 0 }}>{result.output}</pre>}
                 {!!result.conclusion?.length && (
                   <div className="an-concl">
                     <b>{t('analysis.concl.title')}</b>
@@ -237,10 +238,6 @@ export function AnalysisScreen() {
                     <p className="small muted">{t('analysis.concl.auto')}</p>
                   </div>
                 )}
-                {/* вывод словами — первым; ответ R/Python на английском — под ним, свёрнут (если вывода нет — сразу открыт) */}
-                {result.output !== undefined && result.output !== '' && (result.conclusion?.length
-                  ? <details className="an-raw"><summary>{t('analysis.rawOutput')}</summary><pre className="out">{result.output}</pre></details>
-                  : <pre className="out" style={{ marginTop: 0 }}>{result.output}</pre>)}
                 {!result.summary && <p className="small"><b>{t('analysis.read')}:</b> {t(`analysis.m.${result.method}.read`)}</p>}
                 {busy === 'running' && <p className="small muted">{t('analysis.running')}</p>}
               </>

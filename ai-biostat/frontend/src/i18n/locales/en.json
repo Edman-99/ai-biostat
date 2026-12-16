@@ -759,7 +759,6 @@
   "privacy": "Do not upload names or other personal data. The file is processed only in your browser and is not sent to the server.",
   "upload": "Upload CSV",
   "uploadHint": "separator: comma, semicolon or tab",
-  "rawOutput": "Full program output",
   "noData": "No data selected yet",
   "loaded": "{{name}}: {{rows}} observations, {{cols}} variables",
   "readError": "Could not read the CSV file. Check that the first row contains column names.",
