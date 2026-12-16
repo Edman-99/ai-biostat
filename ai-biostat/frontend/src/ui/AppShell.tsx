@@ -53,7 +53,6 @@ export function AppShell({ items, current, onSelect, topExtra, children }: {
             </button>
           ))}
         </nav>
-        <div className="side-note"><i aria-hidden="true" /><p>{t('nav.privacy')}</p></div>
       </aside>
       <div className="side-backdrop" onClick={() => setOpen(false)} aria-hidden="true" />
       <div className="shell-main">
