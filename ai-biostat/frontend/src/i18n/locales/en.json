@@ -712,8 +712,7 @@
   "compTitle": "Entry diagnostic results"
  },
  "casesPage": {
-  "eyebrow": "Practice cases",
-  "title": "Learn from medical data",
+  "title": "Practice cases",
   "steps": "10 steps",
   "time": "autosave",
   "review": "Open",
@@ -1212,9 +1211,8 @@
   "footer": "Answers are saved. The explanation appears after a correct answer or after the second attempt."
  },
  "progress": {
-  "eyebrow": "Personal trajectory",
   "title": "My progress",
-  "lead": "Your results in cases. Only you and your teacher can see them.",
+  "lead": "Your results in cases and diagnostics.",
   "casesDone": "Cases completed",
   "casesAvailable": "Currently available: {{n}}",
   "avgScore": "Average result",

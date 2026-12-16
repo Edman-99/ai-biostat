@@ -40,7 +40,7 @@ export function ProgressScreen() {
 
   return (
     <LearnerShell>
-      <PageHead eyebrow={t('progress.eyebrow')} title={t('progress.title')} lead={t('progress.lead')} />
+      <PageHead title={t('progress.title')} lead={t('progress.lead')} />
 
       <div className="metric-row" style={AI_CHECK_SECTION ? undefined : { gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))' }}>
         <Metric label={t('progress.casesDone')} value={String(done.length)} unit={`/${results.length}`}
