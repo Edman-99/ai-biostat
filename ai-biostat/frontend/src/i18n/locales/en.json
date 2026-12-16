@@ -74,8 +74,8 @@
   "answer": "Answer",
   "finish": "Finish assessment",
   "resultTitle": "Your starting level",
-  "growth": "Area for growth — “{{weak}}”. The tutor will ask more questions on this topic.",
-  "startCase": "Start the first case",
+  "growth": "It is worth reviewing “{{weak}}”. You can ask the tutor about it.",
+  "startCase": "Go to cases",
   "exitNote": "This is the entry diagnostic: it is taken once. The final one opens automatically as soon as you finish a case.",
   "exitHeader": "Final diagnostic · {{block}}",
   "exitOpenTitle": "The final diagnostic is open",
@@ -691,23 +691,23 @@
   },
   "routeEyebrow": "Your route",
   "routeTitle": "From a question to a justified conclusion",
-  "routeLead": "One cycle develops biostatistical, analytical and AI competence.",
+  "routeLead": "One cycle develops biostatistical, analytical, research and AI competence.",
   "route": {
    "diag": {
     "title": "Diagnostic",
-    "text": "Baseline level across four competencies and areas for growth."
+    "text": "10 questions before you start: see what you already know and what to review."
    },
    "practice": {
     "title": "Practice",
-    "text": "10-step cases on training medical data: from errors in the file to statistical analysis and conclusions."
+    "text": "A 10-step case: find errors in the data, choose a method, run the analysis and draw a conclusion."
    },
    "critical": {
-    "title": "Critical check",
-    "text": "Find errors in AI answers and justify your decision."
+    "title": "AI check",
+    "text": "AI makes mistakes too. Find the error in its conclusion and explain what is correct."
    },
    "reflection": {
     "title": "Reflection",
-    "text": "Debriefing after each case and competency dynamics."
+    "text": "Case review with scores and a comparison of your knowledge before and after."
    }
   },
   "compEyebrow": "Entry diagnostic",
@@ -727,7 +727,7 @@
    "progress": "Step {{n}} of 10",
    "done": "Completed"
   },
-  "lockedChosen": "You chose {{case}} — one case of your choice is completed",
+  "lockedChosen": "You chose {{case}}. Only one case can be completed.",
   "chooseOne": "Choose one of the cases offered. Once you start one, the others will close."
  },
  "tutorPage": {
@@ -1231,7 +1231,7 @@
   "noCasesYet": "The result in cases will appear after your first completed case (with debriefing).",
   "casesTitle": "Cases",
   "caseDone": "Completed · {{score}} of 100 · {{grade}}",
-  "footer": "The final diagnostic will be at the end of the pilot — then a before/after comparison will appear.",
+  "footer": "The final diagnostic opens once you complete a case. After it, a before-and-after comparison will appear here.",
   "legendExit": "Final diagnostic"
  },
  "analytics": {

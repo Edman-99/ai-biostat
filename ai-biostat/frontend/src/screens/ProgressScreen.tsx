@@ -88,7 +88,7 @@ export function ProgressScreen() {
           </button>
         ))}
       </div>
-      <p className="small muted" style={{ marginTop: 14 }}>{t('progress.footer')}</p>
+      {!exitDone && <p className="small muted" style={{ marginTop: 14 }}>{t('progress.footer')}</p>}
     </LearnerShell>
   )
 }
