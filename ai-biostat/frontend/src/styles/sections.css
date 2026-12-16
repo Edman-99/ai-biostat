@@ -81,10 +81,6 @@ h1.serif{font-size:34px; line-height:1.15}
 
 /* репетитор */
 .two-col{display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start}
-.principle{display:flex; gap:14px; background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--lime); border-radius:0 12px 12px 0; padding:14px 16px}
-.principle span{color:var(--accent); font-size:18px}
-.principle p{margin:0; font-size:14px}
-.principle b{display:block}
 .how{padding-left:20px; color:var(--ink-2); font-size:14px; margin:16px 0}
 
 /* анализ */

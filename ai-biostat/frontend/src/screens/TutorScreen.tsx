@@ -4,7 +4,6 @@ import { useServices } from '@/app/ServicesContext'
 import type { ChatMessage } from '@/api/TutorApi'
 import { CopyContext, CopyQuestion, TUTOR_URL } from '@/screens/player/TutorPanel'
 import { PageHead } from '@/ui/AppShell'
-import { Note } from '@/ui/common'
 import { AUTHOR_GPT, TutorChat, useTutorStatus } from '@/ui/TutorChat'
 import { LearnerShell } from './LearnerShell'
 import { useLang } from '@/core/i18n'
@@ -41,23 +40,19 @@ export function TutorScreen() {
       </a>
     </>
   )
+  const privacy = <p className="small muted" style={{ marginTop: 14 }}>{status?.enabled ? t('tutor.chat.privacy') : t('tutorPage.privacy')}</p>
 
   return (
     <LearnerShell>
       <PageHead title={t('tutorPage.title')} lead={t('tutorPage.lead')} />
-      <div className="two-col">
-        <div>
-          <div className="principle">
-            <span aria-hidden="true">✦</span>
-            <p><b>{t('tutorPage.principleTitle')}</b>{t('tutorPage.principle')}</p>
-          </div>
+      <div className={showGpt ? 'two-col' : undefined}>
+        {showGpt && <div>
           {/* основной — авторский GPT; встроенный чат справа — второй */}
-          {showGpt && gpt}
-          {showGpt && status?.enabled && def && <div style={{ marginTop: 10 }}><CopyContext text={context} /></div>}
-          {showGpt && <ol className="how"><li>{t('tutor.how1')}</li><li>{t('tutor.how2')}</li><li>{t('tutorPage.how3')}</li></ol>}
-          <Note kind="warn">{t('tutorPage.blocked')}</Note>
-          <p className="small muted">{status?.enabled ? t('tutor.chat.privacy') : t('tutorPage.privacy')}</p>
-        </div>
+          {gpt}
+          {status?.enabled && def && <div style={{ marginTop: 10 }}><CopyContext text={context} /></div>}
+          <ol className="how"><li>{t('tutor.how1')}</li><li>{t('tutor.how2')}</li><li>{t('tutorPage.how3')}</li></ol>
+          {privacy}
+        </div>}
         {status?.enabled ? (
           <div className="panel tutor-page-chat">
             {<b className="small tutor-second" style={{ padding: '14px 16px 0' }}>{t(AUTHOR_GPT ? 'tutor.secondTitle' : 'tutor.mainTitle')}</b>}
@@ -86,6 +81,7 @@ export function TutorScreen() {
             </div>
           </div>
         )}
+        {!showGpt && privacy}
       </div>
     </LearnerShell>
   )

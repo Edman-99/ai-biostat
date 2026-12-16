@@ -732,11 +732,8 @@
  },
  "tutorPage": {
   "title": "AI tutor",
-  "lead": "Describe a statistical task. The tutor does not give a ready answer right away — it first helps you clarify the data and the logic of choosing a method.",
-  "principleTitle": "How it works",
-  "principle": "AI guides the reasoning but does not replace your own analysis. Check its recommendations.",
+  "lead": "Ask a question about biostatistics: methods, data or results.",
   "how3": "Come back to AI-Biostat — your progress is saved",
-  "blocked": "Inside a case the tutor is closed at the Question, Interpretation and AI check steps — you work on your own there.",
   "privacy": "Do not send patients' personal data to the tutor. Visits to the tutor are counted for the study (count only).",
   "examplesTitle": "How to start the conversation",
   "examplesLead": "Copy a question and paste it into the tutor window.",
@@ -753,7 +750,7 @@
  "analysis": {
   "eyebrow": "Data analysis tools",
   "title": "R and Python module",
-  "lead": "Upload a de-identified CSV file, choose a method and variables — the calculation runs in real R or Python right in the browser.",
+  "lead": "Upload a CSV file, choose a method and variables and press “Run”. You will get a chart, the calculation result and a conclusion.",
   "mode": "Training mode",
   "step1": "1. Dataset",
   "privacy": "Do not upload names or other personal data. The file is processed only in your browser and is not sent to the server.",
