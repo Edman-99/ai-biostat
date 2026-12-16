@@ -79,7 +79,7 @@
   "exitNote": "This is the entry diagnostic: it is taken once. The final one opens automatically as soon as you finish a case.",
   "exitHeader": "Final diagnostic · {{block}}",
   "exitOpenTitle": "The final diagnostic is open",
-  "exitOpenText": "10 questions like at the start, but different ones. Afterwards you will see how your results have changed.",
+  "exitOpenText": "10 new questions on the same topics. At the end you will see how your results have changed.",
   "exitStart": "Take the final diagnostic",
   "compareTitle": "Your results: before and after",
   "compareLead": "Entry and final diagnostic across the four competencies.",
