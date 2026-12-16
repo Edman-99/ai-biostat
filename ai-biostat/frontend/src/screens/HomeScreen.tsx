@@ -85,7 +85,7 @@ export function HomeScreen() {
       </div>
 
       <div className="section-head">
-        <div><p className="eyebrow">{t('overview.compEyebrow')}</p><h2 className="serif">{t('overview.compTitle')}</h2></div>
+        <div><h2 className="serif">{t('overview.compTitle')}</h2></div>
       </div>
       <div className="comps">
         {Object.entries(pct).map(([k, v]) => (
