@@ -1185,12 +1185,14 @@
     "box": "The line in the box is the median, box edges are Q1 and Q3, whiskers reach 1.5 IQR, dots are outliers. Hover over a box to see the numbers.",
     "scatter": "Each dot is an observation; the red line is the linear regression. Look for the direction of the association and outliers.",
     "qq": "If the distribution is normal, the dots lie along the line. Bending at the ends means skewness or heavy tails.",
-    "km": "A step down is an event; “+” is a censored observation. The lower the curve, the more often the event occurs. Hover over a curve to see n and the number of events."
+    "km": "A step down is an event; “+” is a censored observation. The lower the curve, the more often the event occurs. Hover over a curve to see n and the number of events.",
+    "stack": "Each bar is a group; colours show the share of each category within the group (100%). Compare shares between groups."
    },
    "km": "Kaplan–Meier survival curve · {{col}}",
    "survival": "Proportion event-free, S(t)",
    "all": "All",
-   "events": "events"
+   "events": "events",
+   "stack": "{{col}} by «{{row}}», %"
   },
   "copyContext": "📋 Copy the analysis description for the GPT",
   "report": {
@@ -1202,6 +1204,16 @@
    "result": "Result",
    "code": "Code to reproduce the analysis",
    "footer": "Computed in the browser (R — WebR, Python — Pyodide). The plain-language conclusion was generated automatically from the result; check it before use."
+  },
+  "chartExport": {
+   "copy": "Copy chart",
+   "copied": "Copied: paste into Word or PowerPoint (Ctrl+V).",
+   "copyFail": "The browser did not allow copying. Click “PNG” to download the image.",
+   "fail": "Could not save the chart.",
+   "pngHint": "Image for Word and slides",
+   "svgHint": "Vector file: stays sharp when enlarged (for articles)",
+   "copyConcl": "Copy conclusion",
+   "conclCopied": "Conclusion copied."
   }
  },
  "aicheck": {

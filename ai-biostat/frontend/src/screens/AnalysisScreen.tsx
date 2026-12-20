@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChatMessage } from '@/api/TutorApi'
 import { useAppState, useServices } from '@/app/ServicesContext'
@@ -16,6 +16,7 @@ import type { CodeLang } from '@/domain/progress/types'
 import { CopyContext, TUTOR_URL } from '@/screens/player/TutorPanel'
 import { PageHead } from '@/ui/AppShell'
 import { Chart } from '@/ui/Charts'
+import { chartPng, copyChart, downloadBlob, exportChart } from '@/ui/ChartExport'
 import { Note } from '@/ui/common'
 import { AUTHOR_GPT, TutorChat, useTutorStatus } from '@/ui/TutorChat'
 import { AnalysisReport, printAnalysisReport } from './AnalysisReport'
@@ -70,6 +71,47 @@ function SummaryView({ s, column }: { s: Summary; column: string }) {
   )
 }
 
+/** v0.45.1: копировать график / PNG / SVG — специалистам и преподавателям. */
+function ChartTools({ figure, method }: { figure: RefObject<HTMLDivElement | null>; method: string }) {
+  const { t } = useTranslation()
+  const { research } = useServices()
+  const [msg, setMsg] = useState('')
+  const get = () => { const f = figure.current?.querySelector<HTMLElement>('figure.chart-fig'); return f ? exportChart(f) : null }
+  const act = async (kind: 'copy' | 'png' | 'svg') => {
+    const c = get()
+    if (!c) return
+    research.trackSection('analysis_chart', { method, kind })
+    try {
+      if (kind === 'copy') setMsg(t(await copyChart(c) ? 'analysis.chartExport.copied' : 'analysis.chartExport.copyFail'))
+      else if (kind === 'png') { downloadBlob(await chartPng(c), `chart_${method}.png`); setMsg('') }
+      else { downloadBlob(new Blob([c.svg], { type: 'image/svg+xml' }), `chart_${method}.svg`); setMsg('') }
+    } catch { setMsg(t('analysis.chartExport.fail')) }
+  }
+  return (
+    <div className="row" style={{ flexWrap: 'wrap', gap: 8, alignItems: 'center', margin: '-4px 0 14px' }}>
+      <button className="btn" onClick={() => act('copy')}>📋 {t('analysis.chartExport.copy')}</button>
+      <button className="btn" onClick={() => act('png')} title={t('analysis.chartExport.pngHint')}>⬇ PNG</button>
+      <button className="btn" onClick={() => act('svg')} title={t('analysis.chartExport.svgHint')}>⬇ SVG</button>
+      {msg && <span className="small muted" role="status">{msg}</span>}
+    </div>
+  )
+}
+
+/** v0.45.1: вывод словами — в буфер обмена (для Word). */
+function CopyConclusion({ lines }: { lines: string[] }) {
+  const { t } = useTranslation()
+  const [done, setDone] = useState(false)
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(lines.join('\n')); setDone(true) } catch { setDone(false) }
+  }
+  return (
+    <div className="row" style={{ gap: 8, alignItems: 'center', marginTop: 8 }}>
+      <button className="btn" onClick={copy}>📋 {t('analysis.chartExport.copyConcl')}</button>
+      {done && <span className="small muted" role="status">{t('analysis.chartExport.conclCopied')}</span>}
+    </div>
+  )
+}
+
 export function AnalysisScreen() {
   const { t } = useTranslation()
   const { research, engines } = useServices()
@@ -88,6 +130,7 @@ export function AnalysisScreen() {
   const [result, setResult] = useState<{ method: string; summary?: { column: string; s: Summary }; chart?: ChartSpec | null; output?: string; error?: string; code: CodePair; conclusion?: string[] } | null>(null)
   const [tab, setTab] = useState<Tab>('results')
   const [chat, setChat] = useState<ChatMessage[]>([])
+  const figure = useRef<HTMLDivElement>(null)
 
   const method = methodByKey(methodKey)!
   const isNum = useMemo(() => (ds ? numericChecker(ds) : () => false), [ds])
@@ -232,7 +275,8 @@ export function AnalysisScreen() {
               <>
                 <p className="eyebrow">{t(`analysis.m.${result.method}.name`)}</p>
                 {result.summary && <SummaryView s={result.summary.s} column={result.summary.column} />}
-                {result.chart && <Chart spec={result.chart} />}
+                {result.chart && <div ref={figure}><Chart spec={result.chart} /></div>}
+                {result.chart && canReport && <ChartTools figure={figure} method={result.method} />}
                 {result.error && <Note kind="bad">{result.error}</Note>}
                 {result.output !== undefined && result.output !== '' && <pre className="out" style={{ marginTop: 0 }}>{result.output}</pre>}
                 {!!result.conclusion?.length && (
@@ -240,6 +284,7 @@ export function AnalysisScreen() {
                     <b>{t('analysis.concl.title')}</b>
                     <ul>{result.conclusion.map(x => <li key={x}>{x}</li>)}</ul>
                     <p className="small muted">{t('analysis.concl.auto')}</p>
+                    {canReport && <CopyConclusion lines={result.conclusion} />}
                   </div>
                 )}
                 {!result.summary && <p className="small"><b>{t('analysis.read')}:</b> {t(`analysis.m.${result.method}.read`)}</p>}

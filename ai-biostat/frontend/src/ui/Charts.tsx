@@ -96,6 +96,60 @@ function Bars({ spec }: { spec: Extract<ChartSpec, { kind: 'bar' }> }) {
   )
 }
 
+/** «Столбики 100%» по группам; легенда — внутри SVG (уходит и в выгрузку). */
+function Stack({ spec, aria }: { spec: Extract<ChartSpec, { kind: 'stack' }>; aria: string }) {
+  const rowH = 34, labelW = 150, right = W - 70, top = 8
+  const axisY = top + spec.rows.length * rowH + 8
+  const legendY = axisY + 24
+  const h = legendY + 22
+  const x = scale(0, 100, labelW, right)
+  return (
+    <svg viewBox={`0 0 ${W} ${h}`} className="chart" role="img" aria-label={aria}>
+      {[0, 25, 50, 75, 100].map(v => (
+        <g key={v}>
+          <line x1={x(v)} x2={x(v)} y1={top} y2={axisY - 4} className="ch-grid" />
+          <text x={x(v)} y={axisY + 6} textAnchor="middle">{`${v}%`}</text>
+        </g>
+      ))}
+      {spec.rows.map((r, i) => {
+        const y0 = top + i * rowH + 4
+        let acc = 0
+        return (
+          <g key={r.label}>
+            <text x={labelW - 8} y={y0 + (rowH - 8) / 2} dy="0.32em" textAnchor="end">{r.label.length > 20 ? `${r.label.slice(0, 19)}…` : r.label}</text>
+            {r.parts.map((p, k) => {
+              const x0 = x(acc), w = x(acc + p.pct) - x0
+              acc += p.pct
+              return (
+                <g key={p.label}>
+                  <rect x={x0} y={y0} width={Math.max(0, w)} height={rowH - 8} fill={KM_SERIES[k % KM_SERIES.length]} fillOpacity={0.85} stroke="var(--surface)" strokeWidth={1}>
+                    <title>{`${r.label} · ${p.label}: n = ${p.n} (${fmt(p.pct)}%)`}</title>
+                  </rect>
+                  {w > 34 && <text x={x0 + w / 2} y={y0 + (rowH - 8) / 2} dy="0.32em" textAnchor="middle" style={{ fill: '#fff', fontWeight: 600 }}>{`${Math.round(p.pct)}%`}</text>}
+                </g>
+              )
+            })}
+            <text x={right + 6} y={y0 + (rowH - 8) / 2} dy="0.32em">{`n = ${r.n}`}</text>
+          </g>
+        )
+      })}
+      {(() => {
+        let lx = labelW
+        return spec.levels.map((l, k) => {
+          const item = (
+            <g key={l}>
+              <rect x={lx} y={legendY} width={12} height={12} rx={2} fill={KM_SERIES[k % KM_SERIES.length]} fillOpacity={0.85} />
+              <text x={lx + 17} y={legendY + 6} dy="0.32em">{`${spec.col}: ${l}`}</text>
+            </g>
+          )
+          lx += 30 + Math.min(28, spec.col.length + l.length + 2) * 7
+          return item
+        })
+      })()}
+    </svg>
+  )
+}
+
 function Boxes({ spec }: { spec: Extract<ChartSpec, { kind: 'box' }> }) {
   const { t } = useTranslation()
   const all = spec.boxes.flatMap(b => [b.lo, b.hi, ...b.outliers])
@@ -200,6 +254,7 @@ export function Chart({ spec }: { spec: ChartSpec }) {
       case 'scatter': return `${t('analysis.chart.scatter', { x: spec.x, y: spec.y })}${Number.isFinite(spec.r) ? ` · r = ${fmt(spec.r)}` : ''}`
       case 'qq': return t('analysis.chart.qq', { col: spec.column })
       case 'km': return t('analysis.chart.km', { col: spec.time })
+      case 'stack': return t('analysis.chart.stack', { col: spec.col, row: spec.row })
     }
   })()
   return (
@@ -210,6 +265,7 @@ export function Chart({ spec }: { spec: ChartSpec }) {
       {spec.kind === 'box' && <Boxes spec={spec} />}
       {spec.kind === 'scatter' && <Points points={spec.points} line={spec.line} xLabel={spec.x} yLabel={spec.y} aria={caption} />}
       {spec.kind === 'km' && <KmChart curves={spec.curves} time={spec.time} aria={caption} />}
+      {spec.kind === 'stack' && <Stack spec={spec} aria={caption} />}
       {spec.kind === 'qq' && <Points points={spec.points} line={spec.line} xLabel={t('analysis.chart.theoretical')} yLabel={spec.column} aria={caption} />}
       <p className="small muted" style={{ margin: '4px 0 0' }}>{t(`analysis.chart.hint.${spec.kind}`)}</p>
     </figure>

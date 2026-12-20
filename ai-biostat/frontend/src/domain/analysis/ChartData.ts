@@ -10,6 +10,9 @@ export interface BoxStats { group: string; n: number; min: number; q1: number; m
 export interface Bar { label: string; n: number; pct: number }
 export interface Point { x: number; y: number }
 /** Ступенчатая кривая Каплана–Мейера: точки (время, S(t)) после каждого события; censored — моменты цензурирования. */
+/** Строка «столбика 100%»: группа (строка таблицы сопряженности) и доли уровней столбца. */
+export interface StackRow { label: string; n: number; parts: Bar[] }
+
 export interface KmCurve { label: string; n: number; events: number; steps: Point[]; censored: Point[] }
 
 /** Оценка Каплана–Мейера (как survfit в R): S(t) = Π (1 − dᵢ/nᵢ). */
@@ -35,6 +38,7 @@ export type ChartSpec =
   | { kind: 'scatter'; x: string; y: string; points: Point[]; line: { a: number; b: number } | null; r: number }
   | { kind: 'qq'; column: string; points: Point[]; line: { a: number; b: number } }
   | { kind: 'km'; time: string; curves: KmCurve[] }
+  | { kind: 'stack'; row: string; col: string; levels: string[]; rows: StackRow[] }
 
 const nums = (ds: Dataset, col: string) => ds.rows.map(r => toNumber(r[col] ?? '')).filter(Number.isFinite)
 
@@ -129,7 +133,48 @@ export function chartFor(method: string, ds: Dataset, cols: Record<string, strin
     const b = (y2 - y1) / (x2 - x1)
     return { kind: 'qq', column: col, points, line: { a: y1 - b * x1, b } }
   }
+  // таблица сопряженности как «столбики 100%»: строки — группы, доли — уровни второй переменной (v0.45.1)
+  const stack = (row: string, col: string): ChartSpec | null => {
+    const cnt = new Map<string, Map<string, number>>(), colN = new Map<string, number>()
+    ds.rows.forEach(r => {
+      const a = (r[row] ?? '').trim(), b = (r[col] ?? '').trim()
+      if (!a || !b) return
+      const m = cnt.get(a) ?? new Map<string, number>(); m.set(b, (m.get(b) ?? 0) + 1); cnt.set(a, m)
+      colN.set(b, (colN.get(b) ?? 0) + 1)
+    })
+    const levels = [...colN.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).slice(0, 6)
+    const rows = [...cnt.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).slice(0, 12).map(([label, m]) => {
+      const n = [...m.values()].reduce((x, y) => x + y, 0)
+      return { label, n, parts: levels.map(l => ({ label: l, n: m.get(l) ?? 0, pct: n ? ((m.get(l) ?? 0) / n) * 100 : 0 })) }
+    })
+    return rows.length && levels.length ? { kind: 'stack', row, col, levels, rows } : null
+  }
+  const survival = (t: string, st: string, g: string): ChartSpec | null => {
+    if (!t || !st) return null
+    const groups = new Map<string, { t: number; e: boolean }[]>()
+    ds.rows.forEach(r => {
+      const time = toNumber(r[t] ?? ''), s = (r[st] ?? '').trim(), k = g ? (r[g] ?? '').trim() : ''
+      if (!Number.isFinite(time) || !s || (g && !k)) return
+      groups.set(k, [...(groups.get(k) ?? []), { t: time, e: s === (events.status ?? '') }])
+    })
+    const curves = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(0, 6).map(([k, v]) => kaplanMeier(k, v))
+    return curves.length ? { kind: 'km', time: t, curves } : null
+  }
+  const firstX = () => ([] as string[]).concat(cols.xs ?? [])[0] ?? ''
   switch (method) {
+    case 'chisq': case 'fisher': case 'mcnemar': return c('a') && c('b') ? stack(c('a'), c('b')) : null
+    case 'twoprops': return c('y') && c('g') ? stack(c('g'), c('y')) : null
+    case 'orrr': return c('exp') && c('out') ? stack(c('exp'), c('out')) : null
+    case 'diagnostic': return c('test') && c('ref') ? stack(c('ref'), c('test')) : null
+    case 'logreg': {
+      const x = firstX()
+      if (!c('y') || !x) return null
+      return isNum(x) ? box(x, c('y')) : stack(x, c('y'))
+    }
+    case 'cox': {
+      const g = ([] as string[]).concat(cols.xs ?? []).find(x => !isNum(x)) ?? ''
+      return survival(c('time'), c('status'), g)
+    }
     case 'describe': return c('y') ? (isNum(c('y')) ? hist(c('y')) : { kind: 'bar', column: c('y'), bars: frequencies(ds, c('y')) }) : null
     case 'histogram': case 'normality': return c('y') ? hist(c('y')) : null
     case 'qqplot': return c('y') ? qq(c('y')) : null
@@ -137,18 +182,8 @@ export function chartFor(method: string, ds: Dataset, cols: Record<string, strin
     case 'boxplot': case 'ttest': case 'mannwhitney': case 'anova': case 'kruskal': return c('y') && c('g') ? box(c('y'), c('g')) : null
     case 'scatter': case 'pearson': case 'spearman': return c('x') && c('y') ? scatter(c('x'), c('y')) : null
     case 'paired': case 'wilcoxon': return c('a') && c('b') ? pairedBox(c('a'), c('b')) : null
-    case 'km': case 'logrank': {
-      const t = c('time'), st = c('status'), g = method === 'logrank' ? c('g') : ''
-      if (!t || !st || (method === 'logrank' && !g)) return null
-      const groups = new Map<string, { t: number; e: boolean }[]>()
-      ds.rows.forEach(r => {
-        const time = toNumber(r[t] ?? ''), s = (r[st] ?? '').trim(), k = g ? (r[g] ?? '').trim() : ''
-        if (!Number.isFinite(time) || !s || (g && !k)) return
-        groups.set(k, [...(groups.get(k) ?? []), { t: time, e: s === (events.status ?? '') }])
-      })
-      const curves = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(0, 6).map(([k, v]) => kaplanMeier(k, v))
-      return curves.length ? { kind: 'km', time: t, curves } : null
-    }
+    case 'km': return survival(c('time'), c('status'), '')
+    case 'logrank': return c('g') ? survival(c('time'), c('status'), c('g')) : null
     case 'linreg': {
       const xs = ([] as string[]).concat(cols.xs ?? []).filter(x => isNum(x))
       return c('y') && xs.length ? scatter(xs[0], c('y')) : null
