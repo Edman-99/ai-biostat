@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChatMessage } from '@/api/TutorApi'
-import { useServices } from '@/app/ServicesContext'
+import { useAppState, useServices } from '@/app/ServicesContext'
 import { useLang } from '@/core/i18n'
 import { decodeCsv, parseCsv, toEngineCsv, type Dataset } from '@/domain/analysis/Dataset'
 import { describe, type Summary } from '@/domain/analysis/Descriptives'
@@ -18,6 +18,7 @@ import { PageHead } from '@/ui/AppShell'
 import { Chart } from '@/ui/Charts'
 import { Note } from '@/ui/common'
 import { AUTHOR_GPT, TutorChat, useTutorStatus } from '@/ui/TutorChat'
+import { AnalysisReport, printAnalysisReport } from './AnalysisReport'
 import { LearnerShell } from './LearnerShell'
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -72,6 +73,9 @@ function SummaryView({ s, column }: { s: Summary; column: string }) {
 export function AnalysisScreen() {
   const { t } = useTranslation()
   const { research, engines } = useServices()
+  const { me } = useAppState()
+  // v0.45.0: отчет PDF — специалистам и преподавателям (у студентов печать закрыта защитой от скриншотов)
+  const canReport = !!me && me.role !== 'student'
   const lang = useLang()
   const status = useTutorStatus()
   const [ds, setDs] = useState<Dataset | null>(null)
@@ -240,6 +244,14 @@ export function AnalysisScreen() {
                 )}
                 {!result.summary && <p className="small"><b>{t('analysis.read')}:</b> {t(`analysis.m.${result.method}.read`)}</p>}
                 {busy === 'running' && <p className="small muted">{t('analysis.running')}</p>}
+                {canReport && ds && !busy && !result.error && (
+                  <div className="row" style={{ flexWrap: 'wrap', gap: 10, alignItems: 'center', marginTop: 12 }}>
+                    <button className="btn" onClick={() => { research.trackSection('analysis_report', { method: result.method }); printAnalysisReport() }}>
+                      📄 {t('analysis.report.button')}
+                    </button>
+                    <span className="small muted">{t('analysis.report.hint')}</span>
+                  </div>
+                )}
               </>
             )}
             {result && tab !== 'results' && (
@@ -271,6 +283,11 @@ export function AnalysisScreen() {
           </div>
         ) : null}
       </div>
+
+      {canReport && ds && result && (
+        <AnalysisReport data={{ method: result.method, fileName: ds.name, rows: ds.rows.length, columns: ds.columns.length,
+          vars: usedVars, summary: result.summary, chart: result.chart, output: result.output, conclusion: result.conclusion, code: result.code }} />
+      )}
 
       <div className="flow-strip">
         <p className="eyebrow">{t('analysis.flowTitle')}</p>

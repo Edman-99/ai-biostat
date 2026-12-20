@@ -683,10 +683,22 @@
    "tutor": "tutor",
    "label": "What working on a case consists of: press to read the explanation",
    "info": {
-    "data": { "title": "Data · steps 1–3", "text": "You study the situation, find errors in the file and identify the variable types." },
-    "method": { "title": "Method · steps 4–6", "text": "You formulate the research question, choose a suitable method and get the calculation result." },
-    "conclusion": { "title": "Conclusion · steps 7–8", "text": "You write a conclusion: what the analysis showed and what it means for medicine. Then you check the AI’s conclusion." },
-    "tutor": { "title": "AI tutor", "text": "Answers biostatistics questions and helps you understand data, methods and results." }
+    "data": {
+     "title": "Data · steps 1–3",
+     "text": "You study the situation, find errors in the file and identify the variable types."
+    },
+    "method": {
+     "title": "Method · steps 4–6",
+     "text": "You formulate the research question, choose a suitable method and get the calculation result."
+    },
+    "conclusion": {
+     "title": "Conclusion · steps 7–8",
+     "text": "You write a conclusion: what the analysis showed and what it means for medicine. Then you check the AI’s conclusion."
+    },
+    "tutor": {
+     "title": "AI tutor",
+     "text": "Answers biostatistics questions and helps you understand data, methods and results."
+    }
    }
   },
   "routeTitle": "Four stages of learning biostatistics",
@@ -1180,7 +1192,17 @@
    "all": "All",
    "events": "events"
   },
-  "copyContext": "📋 Copy the analysis description for the GPT"
+  "copyContext": "📋 Copy the analysis description for the GPT",
+  "report": {
+   "button": "Save report (PDF)",
+   "hint": "A print window will open: choose “Save as PDF”.",
+   "title": "Data analysis report",
+   "file": "file {{name}}: {{rows}} observations, {{cols}} variables",
+   "vars": "Variables",
+   "result": "Result",
+   "code": "Code to reproduce the analysis",
+   "footer": "Computed in the browser (R — WebR, Python — Pyodide). The plain-language conclusion was generated automatically from the result; check it before use."
+  }
  },
  "aicheck": {
   "eyebrow": "Critical appraisal of AI",

@@ -244,6 +244,8 @@ h1.serif{font-size:34px; line-height:1.15}
   .r-answer{white-space:pre-wrap; border-left:2px solid #ccc; padding-left:8px; margin:0}
   .r-code{font-family:var(--mono); font-size:10px; white-space:pre-wrap; border:1px solid #ddd; padding:6px; margin:0; break-inside:avoid}
   .r-foot{margin-top:16px; font-size:10px}
+  .r-chart{max-width:560px; margin:10px 0; break-inside:avoid}
+  .report-print ul{margin:2px 0; padding-left:18px}
   @page{margin:14mm}
 }
 

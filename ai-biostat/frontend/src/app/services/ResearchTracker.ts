@@ -16,7 +16,7 @@ export class ResearchTracker {
   }
 
   /** Событие вне кейса: репетитор из меню, модуль «Анализ», тренажёр «Проверка ИИ». */
-  trackSection(type: 'tutor_open' | 'analysis_run' | 'aicheck_answer', payload?: Record<string, unknown>) {
+  trackSection(type: 'tutor_open' | 'analysis_run' | 'analysis_report' | 'aicheck_answer', payload?: Record<string, unknown>) {
     this.api.event({ case_id: null, step: null, type, payload: { source: 'section', ...payload } }).catch(() => {})
   }
 
