@@ -204,9 +204,10 @@ function Points({ points, line, xLabel, yLabel, aria }: { points: Point[]; line:
   )
 }
 
-/** Кривые выживаемости Каплана–Мейера: ступеньки, «+» — цензурирование; группы различаются цветом и штрихом. */
+/** Кривые выживаемости Каплана–Мейера: ступеньки, «+» — цензурирование; группы различаются цветом. */
 const KM_SERIES = ['var(--accent)', 'var(--warn)', 'var(--bad)', 'var(--ink-2)', 'var(--ok)', 'var(--chart)']
-const KM_DASH = ['', '7 4', '2 3', '10 3 2 3', '4 2', '1 2']
+// сплошные линии, кривые различаются цветом: пунктир на ступеньках выглядит рваным (как в Word)
+const KM_DASH = ['']
 function KmChart({ curves, time, aria }: { curves: KmCurve[]; time: string; aria: string }) {
   const { t } = useTranslation()
   const tMax = Math.max(1, ...curves.flatMap(c => [...c.steps, ...c.censored].map(p => p.x)))

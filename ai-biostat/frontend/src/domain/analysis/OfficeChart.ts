@@ -79,7 +79,8 @@ export function officeModel(spec: ChartSpec, title: string, t: (k: string, p?: R
         const last = Math.max(c.steps[c.steps.length - 1].x, ...c.censored.map(p => p.x))
         xs.push(last); ys.push(ys[ys.length - 1])
         const name = c.label || t('analysis.chart.all')
-        series.push({ name: `${name} (n = ${c.n})`, x: xs, y: ys, marker: 'none', line: true, dash: i > 0, color: PALETTE[i % PALETTE.length] })
+        // В Word пунктир на ступенчатой кривой рвется (узор начинается заново в каждой точке) — линии сплошные, различаются цветом
+        series.push({ name: `${name} (n = ${c.n})`, x: xs, y: ys, marker: 'none', line: true, color: PALETTE[i % PALETTE.length] })
         if (c.censored.length) series.push({ name: `${name}: +`, x: c.censored.map(p => p.x), y: c.censored.map(p => p.y), marker: 'plus', line: false, color: PALETTE[i % PALETTE.length], hideInLegend: true })
       })
       const tMax = Math.max(...spec.curves.flatMap(c => [...c.steps, ...c.censored].map(p => p.x)))
