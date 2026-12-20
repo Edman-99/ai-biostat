@@ -468,10 +468,15 @@ export function levelsOf(ds: Dataset, col: string): string[] {
   return vals.every(x => Number.isFinite(toNumber(x))) ? vals.sort((a, b) => toNumber(a) - toNumber(b)) : vals.sort((a, b) => a.localeCompare(b))
 }
 
-/** «Событие» по умолчанию: 1 / да / yes / иә, иначе последнее значение. */
+/**
+ * «Событие» по умолчанию: 1 / да / есть / положительный / болен / умер / yes / иә / бар / оң, иначе последнее значение.
+ * v0.46.0: «Есть» и «Положительный» тоже событие — иначе у пары «Есть/Нет» событием становилось «Нет»
+ * (по алфавиту последнее) и чувствительность/специфичность выходили перевернутыми.
+ */
+const EVENT_WORDS = ['1', 'да', 'есть', 'положительный', 'положительная', 'положительно', 'болен', 'больна', 'умер', 'умерла', 'летальный',
+  'yes', 'y', 'true', 'positive', 'pos', 'present', 'event', 'dead', 'died', '+', 'иә', 'бар', 'оң', 'ауырады', 'қайтыс болды']
 export function defaultEvent(levels: string[]): string {
-  const prefer = ['1', 'да', 'Да', 'yes', 'Yes', 'иә', 'Иә', 'true', 'TRUE', 'positive', 'pos', '+']
-  return levels.find(l => prefer.includes(l)) ?? levels[levels.length - 1] ?? ''
+  return levels.find(l => EVENT_WORDS.includes(l.trim().toLowerCase())) ?? levels[levels.length - 1] ?? ''
 }
 
 /** Почему выбор не подходит методу: ключ сообщения analysis.problem.* и параметры. */

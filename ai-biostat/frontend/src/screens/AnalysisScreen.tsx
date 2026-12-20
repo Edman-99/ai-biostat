@@ -11,6 +11,7 @@ import {
 } from '@/domain/analysis/Methods'
 import { chartFor, type ChartSpec } from '@/domain/analysis/ChartData'
 import { conclude, concludeDescribe, splitFacts, withFacts } from '@/domain/analysis/Conclusion'
+import { article, articleDescribe } from '@/domain/analysis/Article'
 import { RUN_TIMEOUT_MS, shortError } from '@/domain/code/BrowserCodeRunner'
 import type { CodeLang } from '@/domain/progress/types'
 import { CopyContext, TUTOR_URL } from '@/screens/player/TutorPanel'
@@ -97,6 +98,24 @@ function ChartTools({ figure, method }: { figure: RefObject<HTMLDivElement | nul
   )
 }
 
+/** v0.46.0: «Для статьи и отчета» — предложение для раздела «Результаты» + копирование. */
+function ArticleBox({ text }: { text: string }) {
+  const { t } = useTranslation()
+  const [done, setDone] = useState(false)
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setDone(true) } catch { setDone(false) } }
+  return (
+    <div className="an-concl an-article">
+      <b>{t('analysis.art.title')}</b>
+      <p style={{ margin: '6px 0' }}>{text}</p>
+      <p className="small muted">{t('analysis.art.hint')}</p>
+      <div className="row" style={{ gap: 8, alignItems: 'center', marginTop: 8 }}>
+        <button className="btn" onClick={copy}>📋 {t('analysis.art.copy')}</button>
+        {done && <span className="small muted" role="status">{t('analysis.art.copied')}</span>}
+      </div>
+    </div>
+  )
+}
+
 /** v0.45.1: вывод словами — в буфер обмена (для Word). */
 function CopyConclusion({ lines }: { lines: string[] }) {
   const { t } = useTranslation()
@@ -127,7 +146,7 @@ export function AnalysisScreen() {
   const [events, setEvents] = useState<Record<string, string>>({})
   const [runLang, setRunLang] = useState<CodeLang>('Python')
   const [busy, setBusy] = useState<'' | 'loading' | 'running'>('')
-  const [result, setResult] = useState<{ method: string; summary?: { column: string; s: Summary }; chart?: ChartSpec | null; output?: string; error?: string; code: CodePair; conclusion?: string[] } | null>(null)
+  const [result, setResult] = useState<{ method: string; summary?: { column: string; s: Summary }; chart?: ChartSpec | null; output?: string; error?: string; code: CodePair; conclusion?: string[]; article?: string } | null>(null)
   const [tab, setTab] = useState<Tab>('results')
   const [chat, setChat] = useState<ChatMessage[]>([])
   const figure = useRef<HTMLDivElement>(null)
@@ -168,10 +187,10 @@ export function AnalysisScreen() {
     if (methodKey === 'describe') {
       const column = String(cols.y)
       setResult({ method: methodKey, summary: { column, s: describe(ds, column, !isNum(column)) }, chart, code,
-        conclusion: concludeDescribe(ds, column, isNum(column), t, lang) })
+        conclusion: concludeDescribe(ds, column, isNum(column), t, lang), article: articleDescribe(methodKey, ds, cols, isNum, t, lang) })
       return
     }
-    if (method.chartOnly) { setResult({ method: methodKey, chart, code }); return }
+    if (method.chartOnly) { setResult({ method: methodKey, chart, code, article: articleDescribe(methodKey, ds, cols, isNum, t, lang) }); return }
     setResult({ method: methodKey, chart, code })
     const engine = engines[runLang]
     try {
@@ -183,7 +202,7 @@ export function AnalysisScreen() {
     setBusy('')
     const { output, facts } = splitFacts(res.output)
     setResult(res.ok
-      ? { method: methodKey, chart, output, code, conclusion: conclude(methodKey, facts, ds, vars, t, lang) }
+      ? { method: methodKey, chart, output, code, conclusion: conclude(methodKey, facts, ds, vars, t, lang), article: article(methodKey, facts, ds, vars, t, lang) }
       : { method: methodKey, chart, output, error: t('analysis.runError', { err: shortError(res.error ?? (res.timeout ? 'timeout' : '')) }), code })
   }
 
@@ -287,6 +306,7 @@ export function AnalysisScreen() {
                     {canReport && <CopyConclusion lines={result.conclusion} />}
                   </div>
                 )}
+                {canReport && result.article && <ArticleBox text={result.article} />}
                 {!result.summary && <p className="small"><b>{t('analysis.read')}:</b> {t(`analysis.m.${result.method}.read`)}</p>}
                 {busy === 'running' && <p className="small muted">{t('analysis.running')}</p>}
                 {canReport && ds && !busy && !result.error && (
@@ -331,7 +351,7 @@ export function AnalysisScreen() {
 
       {canReport && ds && result && (
         <AnalysisReport data={{ method: result.method, fileName: ds.name, rows: ds.rows.length, columns: ds.columns.length,
-          vars: usedVars, summary: result.summary, chart: result.chart, output: result.output, conclusion: result.conclusion, code: result.code }} />
+          vars: usedVars, summary: result.summary, chart: result.chart, output: result.output, conclusion: result.conclusion, article: result.article, code: result.code }} />
       )}
 
       <div className="flow-strip">

@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseCsv, toCsv } from './analysis/Dataset'
+import { parseCsv, toCsv, type Dataset } from './analysis/Dataset'
 import { chartFor, histogram, kaplanMeier, normQuantile } from './analysis/ChartData'
 import { coefName, conclude, splitFacts, withFacts } from './analysis/Conclusion'
 import ru from '@/i18n/locales/ru.json'
 import kk from '@/i18n/locales/kk.json'
 import en from '@/i18n/locales/en.json'
+import { article, articleDescribe } from './analysis/Article'
 import { checkChoice, defaultEvent, levelsOf, METHODS, numericChecker, storedNumberChecker, type Vars } from './analysis/Methods'
 
 /** Небольшой набор со всеми типами столбцов (кириллица в названиях — как бывает у студентов). */
@@ -58,6 +59,11 @@ describe('модуль анализа: статистические методы
     expect(defaultEvent(['0', '1'])).toBe('1')
     expect(defaultEvent(['да', 'нет'])).toBe('да')
     expect(defaultEvent(['A', 'B'])).toBe('B')
+    // v0.46.0: «Есть/Нет», «Положительный/Отрицательный», казахские — событие не «Нет»
+    expect(defaultEvent(['Есть', 'Нет'])).toBe('Есть')
+    expect(defaultEvent(['Отрицательный', 'Положительный'])).toBe('Положительный')
+    expect(defaultEvent(['Бар', 'Жоқ'])).toBe('Бар')
+    expect(defaultEvent(['No', 'Yes'])).toBe('Yes')
   })
 
   it('код читает data.csv, обращается к столбцам по имени, событие — с нужным типом', () => {
@@ -177,5 +183,31 @@ describe.runIf(!!process.env.AIB_OUT)('выводы по настоящим ре
       }
     }
     writeFileSync(join(dir, 'conclusions.txt'), lines.join('\n'))
+  })
+})
+
+describe('«Для статьи» (v0.46.0)', () => {
+  const tt = (k: string, p: Record<string, unknown> = {}) => `${k}|${Object.entries(p).map(([a, b]) => `${a}=${b}`).join('|')}`
+  const ds: Dataset = { name: 'x.csv', delimiter: ',', columns: ['y', 'g'], rows: [
+    { y: '10', g: 'A' }, { y: '12', g: 'A' }, { y: '14', g: 'A' }, { y: '20', g: 'B' }, { y: '22', g: 'B' }, { y: '24', g: 'B' }] }
+  const v: Vars = { cols: { y: 'y', g: 'g' }, event: {}, isNum: c => c === 'y', isStoredNumber: () => false }
+  it('t-критерий: M ± SD и n по группам, ДИ с одинаковым числом знаков, p', () => {
+    const f = { num: { ma: 12, mb: 22, lo: -13.2, hi: -6.8, t: -6.12, df: 4, p: 0.0036 }, str: { la: 'A', lb: 'B' }, rows: [] }
+    const s = article('ttest', f, ds, v, tt, 'ru')
+    expect(s).toContain('va=12,00 ± 2,00'); expect(s).toContain('na=3'); expect(s).toContain('vb=22,00 ± 2,00')
+    expect(s).toContain('sig=analysis.art.sigYes'); expect(s).toContain('t(4) = −6,12'); expect(s).toContain('p = 0,004')
+    expect(s).toContain('−13,20'); expect(s).toContain('−6,80')
+  })
+  it('Манн–Уитни: Me [Q1; Q3]', () => {
+    const f = { num: { ma: 12, mb: 22, p: 0.08 }, str: { la: 'A', lb: 'B' }, rows: [] }
+    const s = article('mannwhitney', f, ds, v, tt, 'ru')
+    expect(s).toContain('va=12,00 [11,00; 13,00]'); expect(s).toContain('sig=analysis.art.sigNo')
+  })
+  it('без p — пусто (блок не показываем)', () => {
+    expect(article('ttest', { num: {}, str: {}, rows: [] }, ds, v, tt, 'ru')).toBe('')
+  })
+  it('описательная: M ± SD и Me [Q1; Q3]', () => {
+    const s = articleDescribe('describe', ds, { y: 'y' }, c => c === 'y', tt, 'en')
+    expect(s).toContain('n=6'); expect(s).toContain('msd=17.00 ± 5.76'); expect(s).toContain('miqr=17.00 [12.50; 21.50]')
   })
 })

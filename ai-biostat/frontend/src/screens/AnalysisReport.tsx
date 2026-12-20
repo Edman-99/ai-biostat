@@ -16,6 +16,7 @@ export interface AnalysisReportData {
   chart?: ChartSpec | null
   output?: string
   conclusion?: string[]
+  article?: string
   code: CodePair
 }
 
@@ -63,6 +64,13 @@ export function AnalysisReport({ data }: { data: AnalysisReportData }) {
         <>
           <h2>{t('analysis.concl.title')}</h2>
           <ul>{data.conclusion.map(x => <li key={x}>{x}</li>)}</ul>
+        </>
+      )}
+
+      {data.article && (
+        <>
+          <h2>{t('analysis.art.title')}</h2>
+          <p className="r-answer">{data.article}</p>
         </>
       )}
 
