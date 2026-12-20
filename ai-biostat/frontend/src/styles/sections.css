@@ -336,16 +336,16 @@ html.screen-guard input, html.screen-guard textarea{-webkit-user-select:text; us
 .chart-fig{margin:0 0 14px}
 .chart-fig figcaption{margin-bottom:6px}
 .chart{width:100%; height:auto; display:block; font-family:var(--font); font-size:12px}
-.chart text{fill:var(--ink-2)}
-.chart .ch-label{fill:var(--ink-3); font-size:12px}
-.chart .ch-grid{stroke:var(--line); stroke-width:1}
-.chart .ch-base{stroke:var(--ink-3); stroke-width:1}
+.chart text{fill:var(--ink)}
+.chart .ch-label{fill:var(--ink-2); font-size:13px; font-weight:500}
+.chart .ch-grid{stroke:var(--line); stroke-width:0.8}
+.chart .ch-base, .chart .ch-axis{stroke:var(--ink); stroke-width:1.2}
 .chart .ch-mark{fill:var(--accent); opacity:.85}
 .chart .ch-mark:hover{opacity:1}
 .chart .ch-boxfill{fill:var(--accent-soft); stroke:var(--accent); stroke-width:2; opacity:1}
 .chart .ch-box:hover .ch-boxfill{fill:var(--accent-line)}
 .chart .ch-median{stroke:var(--accent); stroke-width:3}
-.chart .ch-whisker{stroke:var(--ink-3); stroke-width:1.5}
+.chart .ch-whisker{stroke:var(--ink-2); stroke-width:1.5}
 .chart .ch-outlier{fill:var(--surface); stroke:var(--ink-2); stroke-width:1.5}
 .chart .ch-dot{fill:var(--accent); fill-opacity:.55; stroke:var(--surface); stroke-width:1}
 .chart .ch-dot:hover{fill-opacity:1}

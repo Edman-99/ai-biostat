@@ -12,10 +12,27 @@ const SCALE = 4                                 // ~2700 px по ширине �
 
 export interface ExportedChart { svg: string; width: number; height: number }
 
+/**
+ * «Журнальный» вид (v0.47.1): темные четкие подписи, черные оси, светлая сетка — поверх цветов страницы.
+ * Ключ — класс элемента на странице (ui/Charts.tsx), '' — элемент без класса.
+ */
+const PUBLICATION: Record<string, string> = {
+  'ch-label': 'fill:#1a1a1a;font-size:13px',
+  'ch-grid': 'stroke:#e6e6e6;stroke-width:0.8',
+  'ch-base': 'stroke:#1a1a1a;stroke-width:1.2',
+  'ch-axis': 'stroke:#1a1a1a;stroke-width:1.2',
+  'ch-whisker': 'stroke:#333333',
+  'ch-outlier': 'fill:#ffffff;stroke:#333333',
+}
+const INK = '#262626'
+
 function inlineStyles(src: Element, dst: Element) {
   const cs = getComputedStyle(src)
+  const cls = (src.getAttribute('class') ?? '').split(/\s+/).find(c => c in PUBLICATION)
+  // текст без класса (числа на осях, подписи групп) — темный; белые проценты внутри столбиков не трогаем
+  const ink = src.tagName === 'text' && !cls && cs.fill !== 'rgb(255, 255, 255)' ? `;fill:${INK}` : ''
   const style = PROPS.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';')
-  dst.setAttribute('style', `${style};font-family:${FONT}`)
+  dst.setAttribute('style', `${style};font-family:${FONT}${ink}${cls ? `;${PUBLICATION[cls]}` : ''}`)
   dst.removeAttribute('class')
   const a = src.children, b = dst.children
   for (let i = 0; i < a.length && i < b.length; i++) inlineStyles(a[i], b[i])
@@ -61,7 +78,7 @@ export function exportChart(figure: HTMLElement): ExportedChart | null {
       const l = item.line!
       out.appendChild(el('line', { x1: PAD, x2: PAD + 28, y1: y, y2: y, stroke: getComputedStyle(l).stroke || '#000',
         'stroke-width': 2.5, 'stroke-dasharray': l.getAttribute('stroke-dasharray') ?? '' }))
-      out.appendChild(el('text', { x: PAD + 36, y: y + 4, 'font-family': FONT, 'font-size': 12, fill: '#333333' }, item.text))
+      out.appendChild(el('text', { x: PAD + 36, y: y + 4, 'font-family': FONT, 'font-size': 12.5, fill: INK }, item.text))
     })
     return { svg: new XMLSerializer().serializeToString(out), width: W, height: H }
   } finally {

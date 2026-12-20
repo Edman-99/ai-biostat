@@ -39,6 +39,10 @@ function Axes({ y, yTicks, x, xTicks, xLabel, yLabel }: {
         </g>
       ))}
       {x && xTicks?.map(v => <text key={`x${v}`} x={x(v)} y={H - M.b + 18} textAnchor="middle">{fmt(v)}</text>)}
+      {/* v0.47.1: оси и засечки — график читается четко и на сайте, и в выгрузке */}
+      {x && xTicks?.map(v => <line key={`xt${v}`} x1={x(v)} x2={x(v)} y1={H - M.b} y2={H - M.b + 5} className="ch-axis" />)}
+      {yTicks.map(v => <line key={`yt${v}`} x1={M.l - 5} x2={M.l} y1={y(v)} y2={y(v)} className="ch-axis" />)}
+      {yTicks.length > 0 && <line x1={M.l} x2={M.l} y1={Math.min(...yTicks.map(y))} y2={H - M.b} className="ch-axis" />}
       <line x1={M.l} x2={W - M.r} y1={H - M.b} y2={H - M.b} className="ch-base" />
       <text className="ch-label" x={(M.l + W - M.r) / 2} y={H - 6} textAnchor="middle">{xLabel}</text>
       <text className="ch-label" transform={`translate(14 ${(M.t + H - M.b) / 2}) rotate(-90)`} textAnchor="middle">{yLabel}</text>
