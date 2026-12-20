@@ -1275,6 +1275,14 @@
    "descCat": "“{{y}}” (n = {{n}}): {{list}}.",
    "boxDesc": "“{{y}}” by group (median [Q1; Q3]): {{list}}.",
    "scatterDesc": "Pearson’s correlation coefficient between “{{x}}” and “{{y}}” was r = {{r}} (n = {{n}}). To test significance, choose “Pearson correlation” or “Spearman correlation”."
+  },
+  "word": {
+   "button": "Word (editable chart)",
+   "hint": "A Word file with a native Word chart: change colours, labels, fonts and the numbers themselves (Edit Data). Copy the chart into your document.",
+   "done": "Word file downloaded: open it, click the chart and copy it into your article (Ctrl+C, Ctrl+V).",
+   "note": "The chart is editable: click it to open the Chart Design and Format tabs; numbers — right-click → Edit Data. Created with AI-Biostat.",
+   "fit": "Regression line",
+   "qqline": "Normal distribution line"
   }
  },
  "aicheck": {

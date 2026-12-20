@@ -18,6 +18,7 @@ import { CopyContext, TUTOR_URL } from '@/screens/player/TutorPanel'
 import { PageHead } from '@/ui/AppShell'
 import { Chart } from '@/ui/Charts'
 import { chartPng, copyChart, downloadBlob, exportChart } from '@/ui/ChartExport'
+import { chartDocx, officeModel } from '@/domain/analysis/OfficeChart'
 import { Note } from '@/ui/common'
 import { AUTHOR_GPT, TutorChat, useTutorStatus } from '@/ui/TutorChat'
 import { AnalysisReport, printAnalysisReport } from './AnalysisReport'
@@ -73,11 +74,21 @@ function SummaryView({ s, column }: { s: Summary; column: string }) {
 }
 
 /** v0.45.1: копировать график / PNG / SVG — специалистам и преподавателям. */
-function ChartTools({ figure, method }: { figure: RefObject<HTMLDivElement | null>; method: string }) {
+function ChartTools({ figure, method, spec }: { figure: RefObject<HTMLDivElement | null>; method: string; spec: ChartSpec }) {
   const { t } = useTranslation()
+  const lang = useLang()
   const { research } = useServices()
   const [msg, setMsg] = useState('')
   const get = () => { const f = figure.current?.querySelector<HTMLElement>('figure.chart-fig'); return f ? exportChart(f) : null }
+  const word = () => {
+    research.trackSection('analysis_chart', { method, kind: 'docx' })
+    try {
+      const title = figure.current?.querySelector('figcaption')?.textContent?.trim() ?? ''
+      const bytes = chartDocx(officeModel(spec, title, t, lang), t('analysis.word.note'))
+      downloadBlob(new Blob([bytes as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), `chart_${method}.docx`)
+      setMsg(t('analysis.word.done'))
+    } catch { setMsg(t('analysis.chartExport.fail')) }
+  }
   const act = async (kind: 'copy' | 'png' | 'svg') => {
     const c = get()
     if (!c) return
@@ -90,6 +101,7 @@ function ChartTools({ figure, method }: { figure: RefObject<HTMLDivElement | nul
   }
   return (
     <div className="row" style={{ flexWrap: 'wrap', gap: 8, alignItems: 'center', margin: '-4px 0 14px' }}>
+      <button className="btn primary" onClick={word} title={t('analysis.word.hint')}>⬇ {t('analysis.word.button')}</button>
       <button className="btn" onClick={() => act('copy')}>📋 {t('analysis.chartExport.copy')}</button>
       <button className="btn" onClick={() => act('png')} title={t('analysis.chartExport.pngHint')}>⬇ PNG</button>
       <button className="btn" onClick={() => act('svg')} title={t('analysis.chartExport.svgHint')}>⬇ SVG</button>
@@ -295,7 +307,7 @@ export function AnalysisScreen() {
                 <p className="eyebrow">{t(`analysis.m.${result.method}.name`)}</p>
                 {result.summary && <SummaryView s={result.summary.s} column={result.summary.column} />}
                 {result.chart && <div ref={figure}><Chart spec={result.chart} /></div>}
-                {result.chart && canReport && <ChartTools figure={figure} method={result.method} />}
+                {result.chart && canReport && <ChartTools figure={figure} method={result.method} spec={result.chart} />}
                 {result.error && <Note kind="bad">{result.error}</Note>}
                 {result.output !== undefined && result.output !== '' && <pre className="out" style={{ marginTop: 0 }}>{result.output}</pre>}
                 {!!result.conclusion?.length && (
